@@ -132,6 +132,11 @@ export function planear(now: Date, D: Any) {
       for (const v of Object.values(D.mvpvotos) as Any[]) { const x = v.v && v.v[gid]; if (!x || !cand.includes(x.nome) || !cand.includes(v.jogador) || x.nome === v.jogador || (x.t && x.t > fecho)) continue; cont[x.nome] = (cont[x.nome] || 0) + 1; }
       const max = Math.max(0, ...Object.values(cont)), venc = max > 0 ? Object.keys(cont).filter((n) => cont[n] === max) : [];
       add("mvp-venc", deJog(venc), "🏆 Foste eleito MVP!", `Parabéns! Foste o MVP do jogo de quinta (${fdt(qui)}) com ${max} voto${max === 1 ? "" : "s"}. Ganhaste +1 ponto na tabela.`, "/#classificacao");
+      // e a todos os outros: quem foi o MVP
+      if (venc.length) {
+        const nomes = venc.join(" e "), eleitos = new Set(deJog(venc));
+        add("mvp-todos", todos.filter((u) => !eleitos.has(u)), "🏆 MVP do jogo de quinta", `${venc.length > 1 ? "Os MVP do jogo de " + fdt(qui) + " foram " : "O MVP do jogo de " + fdt(qui) + " foi "}${nomes}, com ${max} voto${max === 1 ? "" : "s"}.`, "/#classificacao");
+      }
     }
   }
 
