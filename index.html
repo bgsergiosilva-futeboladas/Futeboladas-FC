@@ -278,6 +278,11 @@ details summary{list-style:none}details summary::-webkit-details-marker{display:
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .tl{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.tl b{display:block;font-size:20px;font-weight:800}.tl span{font-size:11px;color:var(--mute);line-height:1.2;display:block}
 .pc-line{margin:6px 0;font-size:14px}
+.cmp{margin-top:10px}.cmp-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center}.cmp-h span{display:flex;flex-direction:column;align-items:center;gap:4px}.cmp-h .av{width:48px;height:48px;display:grid;place-items:center;font-size:16px;line-height:1;padding:0;box-sizing:border-box;border-radius:50%;object-fit:cover}.cmp-h i{font:400 22px Anton,Impact,sans-serif;color:var(--red)}
+.cmp-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.cmp-t th{text-align:center;font-weight:500;color:var(--mute);font-size:12px;padding:5px 4px}.cmp-t td{width:30%;text-align:center;padding:5px 4px;font-weight:700;border-radius:8px}.cmp-t td.win{background:light-dark(#fff1cf,#3d3220);color:light-dark(#7a5a00,var(--gold))}.cmp-t tr+tr>*{border-top:1px solid var(--line)}
+.hof-ep{margin-bottom:10px}.hof-ep>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:32px;list-style:none}.hof-ep>summary::-webkit-details-marker{display:none}
+.hof-pod{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin:12px 0}.hp{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);text-align:center}.hp .av{width:44px;height:44px;display:grid;place-items:center;font-size:14px;line-height:1;border-radius:50%;object-fit:cover}.hp b{font-size:14px}.hp span:last-child{font-size:12px;color:var(--mute)}.hp.p1{padding-top:18px;border-color:var(--gold);background:linear-gradient(160deg,light-dark(#fff6dc,#3d3220),var(--glass2))}.hpm{font-size:22px;line-height:1}
+.hof-t{width:100%;margin-top:6px;font-size:13px}.hof-t td{padding:3px 4px;text-align:right}.hof-t td.l{text-align:left}
 #pcbody .pc-img{width:84px;height:84px;font-size:28px}#pcbody .pc-id h2{font-size:22px;line-height:1.1}.pc-gold{white-space:nowrap;font-size:11px!important}.pctabs .pcn{font:700 11px var(--f);margin-left:5px;padding:1px 6px;border-radius:999px;background:var(--gold);color:#2a1a00}
 .pctabs{display:flex;width:100%;margin-top:14px;box-sizing:border-box}.pctabs label{flex:1}.pctabs span{width:100%;justify-content:center;padding:0 6px;font-size:14px;box-sizing:border-box}
 .pc-grid.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}.pc-grid.g3{margin:8px 0}.pc-grid.g4 .tl{padding:6px 8px}.pc-grid.g4 .tl b{font-size:18px}.pc-grid.g4 .tl span{font-size:10.5px}
@@ -453,6 +458,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="row" style="margin:10px 0 0;justify-content:flex-end"><button class="btn" type="button" data-shtab>📤 Partilhar tabela</button></div>
 <h2>Prémios</h2><div class="grid" id="prizes"></div>
 <h2>Destaques</h2><div class="grid" id="stats"></div>
+<h2 class="hide">🏛️ Hall of Fame</h2><div id="hof"></div>
 <p class="tag" style="margin:16px 0 0">Pontos: vitória 3, empate 1, derrota 0; +1 ao capitão da equipa vencedora quando os capitães são sorteados e escolhem as equipas (com equipas automáticas não há este ponto); +1 ao MVP de cada jogo; −1 por atraso. Desempate pela % de vitórias. Os substitutos não entram na classificação.</p>
 </section>
 
@@ -813,6 +819,8 @@ const NOVIDADES={'1.3':{
     ['📚','As <b>épocas 2024/25 e 2025/26</b> entraram na app. No teu cartão vês agora a tua <b>carreira</b> completa.'],
     ['🥇','<b>Conquistas</b> no cartão: Membro Gold (50 jogos), Lenda (100), Em chamas, Muralha, Rei do MVP, Pontual e outras.'],
     ['🤝','<b>Duplas e rivais</b>: com quem ganhas mais, a tua dupla azarada, o teu freguês e o teu carrasco.'],
+    ['⚔️','<b>Comparar jogadores</b>: no cartão, em Carreira, escolhes outro jogador e vês o frente a frente e os números lado a lado.'],
+    ['🏛️','<b>Hall of Fame</b> no fim da Tabela: campeões, pódios e prémios de todas as épocas.'],
     ['✈️','<b>Vou estar fora</b>: na Convocatória marcas as datas de férias ou lesão e ficas como “Não vou” nesses jogos, sem lembretes.'],
     ['📰','<b>Crónica da jornada</b>: depois do resultado, as manchetes do jogo aparecem em Jogos.'],
     ['📤','<b>Partilhar como imagem</b> no WhatsApp: equipas, resultado e tabela.'],
@@ -2050,6 +2058,34 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#wrapgo');
     if(ev.target.closest('[data-wsh]'))await partilharImg(cv,'futeboladas-'+Y+'.png','O meu '+Y+' nas Futeboladas ⚽')})});
 var pctab='epoca';
 document.addEventListener('change',e=>{if(e.target.name!=='pctab')return;pctab=e.target.value;for(const d of document.querySelectorAll('#pcbody [data-pt]'))d.classList.toggle('hide',d.dataset.pt!==pctab)});
+/* ---------- Hall of Fame: campeões e prémios de cada época (as anteriores vêm do Excel oficial) ---------- */
+function renderHof(){const box=$('hof');if(!box)return;
+  const eps=Object.entries(hist).filter(([,h])=>h&&h.final).sort((a,b)=>a[0]<b[0]?1:-1);
+  if(!eps.length){box.innerHTML='';box.previousElementSibling.classList.add('hide');return}box.previousElementSibling.classList.remove('hide');
+  const S=standings(games,roster,MVP.win),P=S.prizes,cur=S.list.filter(s=>s.J>0);
+  /* palmarés: 1.º prémios (campeão) e pódios */
+  const tit={},pod={};for(const [,h] of eps){const t=h.final.tabela||[];if(t[0])tit[t[0].nome]=(tit[t[0].nome]||0)+1;for(const x of t.filter(x=>x.pos<=3))pod[x.nome]=(pod[x.nome]||0)+1}
+  const pal=Object.keys(pod).sort((a,b)=>(tit[b]||0)-(tit[a]||0)||pod[b]-pod[a]||a.localeCompare(b,'pt'));
+  const MED=['🥇','🥈','🥉'];
+  const podio=t=>`<div class="hof-pod">${[1,0,2].map(i=>t[i]?`<div class="hp p${i+1}"><span class="hpm">${MED[i]}</span>${avatar(t[i].nome,'av')}<b>${esc(shortName(t[i].nome))}</b><span>${t[i].pts} pts</span></div>`:'').join('')}</div>`;
+  const season=(ep,h,open)=>{const f=h.final;return `<details class="card hof-ep"${open?' open':''}><summary><b>Época ${esc(h.epoca||ep)}</b><span class="tag" style="margin:0">🏆 ${esc((f.tabela[0]||{}).nome||'—')}</span></summary>
+    ${podio(f.tabela)}
+    <ul class="plist">${(f.premios||[]).map(([o,t,n])=>`<li><span><b>${esc(o)}</b> · ${esc(t)}</span><span>${esc(n)}</span></li>`).join('')}${(f.destaques||[]).map(([t,v,n])=>`<li><span>${esc(t)} <span class="tag" style="margin:0">${esc(v)}</span></span><span>${esc(n)}</span></li>`).join('')}</ul>
+    <details style="margin-top:8px"><summary class="tag" style="cursor:pointer">Ver a classificação final</summary><table class="hof-t"><tbody>${f.tabela.map(x=>`<tr><td>${x.pos}</td><td class="l">${esc(x.nome)}</td><td><b>${x.pts}</b></td><td>${x.J} J</td><td>${x.V}-${x.E}-${x.D}</td></tr>`).join('')}</tbody></table></details></details>`};
+  box.innerHTML=(pal.length?`<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 6px;font-size:15px">Palmarés</h3><ul class="plist">${pal.map(n=>`<li><span>${avatar(n,'av')} ${esc(n)}</span><span>${tit[n]?'🏆 ×'+tit[n]+' · ':''}${pod[n]} pódio${pod[n]>1?'s':''}</span></li>`).join('')}</ul></div>`:'')
+    +(cur.length?`<details class="card hof-ep"><summary><b>Época ${EPOCA}</b><span class="tag" style="margin:0">em curso · lidera ${esc(shortName(cur[0].nome))}</span></summary>${podio(cur)}<p class="tag" style="margin:6px 0 0">A classificação só fica no Hall of Fame no fim da época.</p></details>`:'')
+    +eps.map(([ep,h],i)=>season(ep,h,i===0)).join('')}
+/* ---------- comparar dois jogadores (carreira toda) ---------- */
+function cmpNomes(nome){const s=new Set();for(const g of careerGames())for(const n of [...g.a,...g.b])if(n!==SUB&&n!==nome)s.add(n);
+  const act=n=>roster.some(r=>r.nome===n&&r.ativo!==false);return [...s].sort((a,b)=>act(b)-act(a)||a.localeCompare(b,'pt'))}
+function compararHTML(a,b){if(!b)return'';const G=careerGames(),A=career(a,G),B=career(b,G),o=A.opp[b]||{j:0,v:0,d:0},m=A.mates[b]||{j:0,v:0,d:0};
+  const qa=conquistas(A).filter(x=>x.ok).length,qb=conquistas(B).filter(x=>x.ok).length;
+  const row=(l,x,y,fx=v=>v)=>`<tr><td class="${x>y?'win':''}">${fx(x)}</td><th>${l}</th><td class="${y>x?'win':''}">${fx(y)}</td></tr>`;
+  const pv=c=>c.J?c.V/c.J:0;
+  return `<div class="cmp"><div class="cmp-h"><span>${avatar(a,'av')}<b>${esc(shortName(a))}</b></span><i>vs</i><span>${avatar(b,'av')}<b>${esc(shortName(b))}</b></span></div>
+  <p class="pc-line" style="text-align:center">${o.j?`⚔️ Frente a frente: <b>${o.v}</b> vitória${o.v===1?'':'s'} de ${esc(shortName(a))}, <b>${o.j-o.v-o.d}</b> empate${o.j-o.v-o.d===1?'':'s'}, <b>${o.d}</b> de ${esc(shortName(b))} <span class="tag" style="margin:0">(${o.j} jogos)</span>`:'⚔️ Nunca jogaram um contra o outro.'}<br>${m.j?`🤝 Juntos: <b>${m.v}</b> vitórias em ${m.j} jogos (${pct(m.v/m.j)})`:'🤝 Nunca jogaram na mesma equipa.'}</p>
+  <table class="cmp-t"><tbody>${row('Jogos',A.J,B.J)}${row('Vitórias',A.V,B.V)}${row('% vitórias',Math.round(pv(A)*100),Math.round(pv(B)*100),v=>v+'%')}${row('MVP',A.mvp,B.mvp)}${row('Melhor série',A.bestW,B.bestW)}${row('Vitórias capitão',A.capW,B.capW)}${row('Conquistas',qa,qb)}</tbody></table></div>`}
+document.addEventListener('change',e=>{if(e.target.id!=='pccmpsel')return;$('pccmp').innerHTML=compararHTML($('pcard').dataset.n,e.target.value)});
 function openCard(nome){
   const s=playerStats(nome),r=roster.find(x=>x.nome===nome)||{};
   const c=career(nome),cq=conquistas(c),dr=duplasRivais(c);
@@ -2076,6 +2112,7 @@ function openCard(nome){
   ${dr.azar?`<p class="pc-line">🙈 Dupla azarada: <b>${esc(dr.azar[0])}</b> · ${dr.azar[1].v} vitórias em ${dr.azar[1].j} jogos juntos</p>`:''}
   ${dr.fregues?`<p class="pc-line">😎 Freguês: <b>${esc(dr.fregues[0])}</b> · ganhaste ${dr.fregues[1].v} de ${dr.fregues[1].j} jogos contra ele</p>`:''}
   ${dr.carrasco?`<p class="pc-line">😤 Carrasco: <b>${esc(dr.carrasco[0])}</b> · perdeste ${dr.carrasco[1].d} de ${dr.carrasco[1].j} jogos contra ele</p>`:''}`:''}`:'<p class="pc-line" style="margin-top:12px">Ainda sem jogos registados.</p>'}
+  <h3 class="pc-h3">Comparar</h3><select id="pccmpsel" aria-label="Comparar com outro jogador"><option value="">— comparar ${esc(shortName(nome))} com… —</option>${cmpNomes(nome).map(n=>`<option>${esc(n)}</option>`).join('')}</select><div id="pccmp"></div>
   </div>
   <div data-pt="conq"${pctab==='conq'?'':' class="hide"'}>
   <p class="pc-line" style="margin-top:12px"><b>${cq.filter(x=>x.ok).length} de ${cq.length}</b> conquistas desbloqueadas na carreira.</p>
@@ -2375,7 +2412,7 @@ function refresh(){
   syncPrivados();
   MVP=mvpResults(games,roster,mvpPub,Date.now(),g=>presence(g.data).go);
   for(const [g,n] of Object.entries(mvpAbertos))if(MVP.by[g]&&MVP.by[g].open)MVP.by[g].total=n;
-  renderAsk();renderMyCard();renderMVP();renderWrap();renderTable();renderGames();renderPending();renderConv();renderPay();renderRoster();refreshSelects();
+  renderAsk();renderMyCard();renderMVP();renderWrap();renderTable();renderHof();renderGames();renderPending();renderConv();renderPay();renderRoster();refreshSelects();
 }
 (async()=>{
   buildNav();
