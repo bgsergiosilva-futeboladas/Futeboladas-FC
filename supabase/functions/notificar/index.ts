@@ -6,7 +6,7 @@
 //   Terça 21h    · quem não respondeu · lembrete
 //   Quarta 21h   · quem não respondeu · último aviso (fecha às 23:59)
 //   Quinta 18h   · convocados         · equipas publicadas / capitães sorteados
-//   Quinta 12h–15h · convocados + admin · só se houver chuva forte prevista para as 21h (Open-Meteo)
+//   Quinta 12h–15h · convocados + admin · só se houver chuva forte, muito frio (≤4 °C) ou calor (>20 °C) às 21h (Open-Meteo)
 //   Sexta 21h    · quem jogou e ainda não votou · votar no MVP até domingo
 //   Dia 1 10h    · quem tem quotas de meses anteriores por pagar · alerta de atraso (+ resumo ao tesoureiro)
 //   Dias 1, 5, 10 21h · quem não pagou a quota do mês
@@ -272,18 +272,32 @@ async function tratarEspera(sb: Any, D: Any, data: string, agoraMs: number) {
 }
 const proxQuinta = (hoje: string, dow: number) => addDias(hoje, (4 - dow + 7) % 7);
 
-// Chuva forte: no dia do jogo (quinta, 12:00–14:59) vê a previsão do Open-Meteo para as 21h–22h no campo.
-// Só avisa os convocados (e o administrador) se houver mesmo chuva forte prevista: ≥ 2,5 mm/h com probabilidade ≥ 60%.
-export const CHUVA_MM = 2.5, CHUVA_PROB = 60;
-export function chuvaPlano(L: Any, D: Any, wx: Any) {
+// Tempo no dia do jogo (quinta, 12:00–14:59): previsão do Open-Meteo para as 21h–22h no campo.
+// Avisa os convocados (e o administrador) num só aviso se houver:
+//   chuva forte (≥ 2,5 mm/h com probabilidade ≥ 60%) · muito frio (≤ 4 °C) · calor (> 20 °C)
+export const CHUVA_MM = 2.5, CHUVA_PROB = 60, FRIO_C = 4, CALOR_C = 20;
+const n1 = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
+export function tempoPlano(L: Any, _D: Any, wx: Any) {
   if (!wx || !wx.hourly || !Array.isArray(wx.hourly.time)) return null;
   const h = wx.hourly, idx = h.time.map((t: string, i: number) => [t, i]).filter(([t]: Any) => t.startsWith(L.data + "T21") || t.startsWith(L.data + "T22")).map(([, i]: Any) => i);
   if (!idx.length) return null;
-  const mm = Math.max(...idx.map((i: number) => +h.precipitation[i] || 0)), prob = Math.max(...idx.map((i: number) => +(h.precipitation_probability || [])[i] || 0));
-  if (mm < CHUVA_MM || prob < CHUVA_PROB) return { mm, prob, enviar: false };
-  return { mm, prob, enviar: true, titulo: "🌧️ Chuva forte prevista para o jogo", texto: `A previsão para hoje às 21h no campo é de ${String(Math.round(mm * 10) / 10).replace(".", ",")} mm/h (probabilidade ${prob}%). Leva roupa extra e calçado para piso molhado.` };
+  const val = (k: string) => idx.map((i: number) => +((h[k] || [])[i])).filter((x: number) => isFinite(x));
+  const mm = Math.max(0, ...val("precipitation")), prob = Math.max(0, ...val("precipitation_probability"));
+  const ts = val("temperature_2m"), tmin = ts.length ? Math.min(...ts) : null, tmax = ts.length ? Math.max(...ts) : null;
+  const chuva = mm >= CHUVA_MM && prob >= CHUVA_PROB, frio = tmin != null && tmin <= FRIO_C, calor = tmax != null && tmax > CALOR_C;
+  const base = { mm, prob, tmin, tmax, chuva, frio, calor };
+  if (!chuva && !frio && !calor) return { ...base, enviar: false };
+  const partes: string[] = [];
+  if (chuva) partes.push(`chuva forte (${n1(mm)} mm/h, probabilidade ${prob}%)`);
+  if (frio) partes.push(`muito frio (${n1(tmin!)} °C)`);
+  if (calor) partes.push(`calor (${n1(tmax!)} °C)`);
+  const conselho = [chuva ? "calçado para piso molhado e roupa extra" : "", frio ? "roupa quente para antes e depois do jogo" : "", calor ? "água a mais" : ""].filter(Boolean).join(", ");
+  const titulo = chuva ? "🌧️ Chuva forte prevista para o jogo" : frio ? "🥶 Muito frio previsto para o jogo" : "🥵 Calor previsto para o jogo";
+  return { ...base, enviar: true, titulo, texto: `Previsão para hoje às 21h no campo: ${partes.join(" e ")}. Leva ${conselho}.` };
 }
-async function tratarChuva(sb: Any, D: Any, agora: Date) {
+// compatível com o nome antigo
+export const chuvaPlano = tempoPlano;
+async function tratarTempo(sb: Any, D: Any, agora: Date) {
   const L = lisboa(agora);
   if (L.dow !== 4 || L.hora < 12 || L.hora >= 15) return [];
   const g = D.jogos[`g${L.data.replace(/-/g, "")}`];
@@ -291,27 +305,27 @@ async function tratarChuva(sb: Any, D: Any, agora: Date) {
   // sem coordenadas guardadas em "Dados do campo", usa Palmeira (Braga): a previsão é por zona, chega
   const lat = parseFloat(D.campo.lat || "41.592"), lon = parseFloat(D.campo.lon || "-8.427");
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return [];
-  const { data: ja } = await sb.from("notif_log").select("chave").eq("chave", "chuva@" + L.data);
+  const { data: ja } = await sb.from("notif_log").select("chave").eq("chave", "tempo@" + L.data);
   if (ja && ja.length) return [];
   let wx: Any = null;
   try {
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=precipitation,precipitation_probability&timezone=Europe%2FLisbon&forecast_days=2`, { signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=precipitation,precipitation_probability,temperature_2m&timezone=Europe%2FLisbon&forecast_days=2`, { signal: AbortSignal.timeout(8000) });
     if (r.ok) wx = await r.json();
-  } catch (_) { return [{ chuva: "previsão indisponível" }]; }
-  const pl = chuvaPlano(L, D, wx);
-  if (!pl || !pl.enviar) return pl ? [{ chuva: "sem aviso", mm: pl.mm, prob: pl.prob }] : [];
+  } catch (_) { return [{ tempo: "previsão indisponível" }]; }
+  const pl = tempoPlano(L, D, wx);
+  if (!pl || !pl.enviar) return pl ? [{ tempo: "sem aviso", mm: pl.mm, prob: pl.prob, tmin: pl.tmin, tmax: pl.tmax }] : [];
   const P = presenca(D, L.data);
   const { data: dn } = await sb.from("donos").select("user_id");
   const papeis = (a: Any) => Array.isArray(a.papeis) ? a.papeis : a.papel ? [a.papel] : [];
   const para = [...new Set([
     ...Object.entries(D.acessos as Record<string, Any>).filter(([, a]) => a && (P.go.includes(a.jogador) || papeis(a).includes("admin"))).map(([u]) => u),
     ...(dn || []).map((d: Any) => d.user_id)])];
-  const { error } = await sb.from("notif_log").insert({ chave: "chuva@" + L.data });
+  const { error } = await sb.from("notif_log").insert({ chave: "tempo@" + L.data });
   if (error) return [];
   const det: Record<string, Any> = {};
   const n = await enviar(sb, para, { title: pl.titulo, body: pl.texto, url: "/#convocatoria" }, det);
-  await sb.from("notif_log").update({ n, det }).eq("chave", "chuva@" + L.data);
-  return [{ chuva: "avisado", mm: pl.mm, prob: pl.prob, enviados: n }];
+  await sb.from("notif_log").update({ n, det }).eq("chave", "tempo@" + L.data);
+  return [{ tempo: "avisado", mm: pl.mm, prob: pl.prob, tmin: pl.tmin, tmax: pl.tmax, enviados: n }];
 }
 
 if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
@@ -516,6 +530,6 @@ if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
   }
   const agora = body.agora ? new Date(body.agora) : new Date(), Lh = lisboa(agora);
   feito.push(...await tratarEspera(sb, D, proxQuinta(Lh.data, Lh.dow), agora.getTime()));
-  feito.push(...await tratarChuva(sb, D, agora));
+  feito.push(...await tratarTempo(sb, D, agora));
   return json({ hora: lisboa(new Date()), feito });
 });
