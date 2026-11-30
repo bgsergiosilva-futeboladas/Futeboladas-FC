@@ -484,6 +484,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div data-ct="jogo">
 <div class="card" id="mine" style="margin-top:14px"></div>
 <p class="tag hide" id="cjsum" style="margin:10px 4px 0"></p>
+<details class="card hide" id="cfora" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">✈️ Vou estar fora</summary><div id="cforab" style="margin-top:8px"></div></details>
 <div class="card hide" id="cteams" style="margin-top:14px"></div>
 </div>
 <div data-ct="lista" class="hide">
@@ -805,7 +806,9 @@ const NOVIDADES={'1.3':{
     ['🛠️','Convocatória com o separador <b>Gestão</b> (vagas, desistências e avisos).','apo'],
     ['🔁','Sorteio de capitães com rotação: saem os que foram capitães menos vezes.','apo'],
     ['🔑','Repor a password de um jogador e ver quem recebeu os avisos das equipas.','adm']]}};
-function mostraNovidades(){const N=NOVIDADES[APPVER];if(!N||!me.id||!roles.length)return;let visto='';try{visto=localStorage.getItem('novVista')||''}catch(x){}if(visto===APPVER)return;
+/* NOVID muda sempre que há novidades novas, mesmo sem mudar a versão: quem já viu volta a ver o quadro */
+const NOVID='1.3b';
+function mostraNovidades(){const N=NOVIDADES[APPVER];if(!N||!me.id||!roles.length)return;let visto='';try{visto=localStorage.getItem('novVista')||''}catch(x){}if(visto===NOVID)return;
   const ok=r=>r==='adm'?isAdm():r==='tes'?isTes():r==='apo'?isApo():true;
   const g=N.gestao.filter(x=>ok(x[2])),li=([i,t])=>`<li style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)"><span style="flex:none;font-size:20px;line-height:1.3">${i}</span><span style="font-size:15px;line-height:1.4">${t}</span></li>`;
   const el=document.createElement('div');el.className='sheet';el.id='novid';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Novidades da versão '+APPVER);
@@ -815,7 +818,7 @@ function mostraNovidades(){const N=NOVIDADES[APPVER];if(!N||!me.id||!roles.lengt
     ${g.length?`<h3 style="margin:16px 0 0;font-size:15px;color:var(--mute)">Para ti, na gestão</h3><ul style="list-style:none;margin:0;padding:0">${g.map(li).join('')}</ul>`:''}
     <button class="btn pri" type="button" data-novx style="width:100%;margin-top:16px">Fechar</button></div>`;
   document.body.appendChild(el);
-  const fecha=()=>{try{localStorage.setItem('novVista',APPVER)}catch(x){}el.remove()};
+  const fecha=()=>{try{localStorage.setItem('novVista',NOVID)}catch(x){}el.remove()};
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-novx]'))fecha()});
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'){fecha();document.removeEventListener('keydown',k)}})}
 const roleLabel=()=>roles.length?roles.map(r=>PAPEL[r]).join(' + '):'Sem acesso aprovado';
@@ -1087,6 +1090,8 @@ function presence(date){
   const map={};
   const opn=convOpenAt(date);
   for(const v of Object.values(votos)){const x=v.v&&v.v[date];if(x&&v.jogador&&!(x.t>lim)&&!(x.t<opn)&&(!map[v.jogador]||x.t>map[v.jogador].t))map[v.jogador]=x}
+  /* "Estou fora": ausência marcada para um intervalo de datas conta como "Não vou" (até alguém responder outra coisa depois) */
+  for(const v of Object.values(votos)){if(!v.jogador||!Array.isArray(v.fora))continue;for(const f of v.fora)if(f&&f.de<=date&&date<=f.ate&&!(f.t>lim)&&(!map[v.jogador]||f.t>map[v.jogador].t))map[v.jogador]={vai:false,t:f.t,fora:f}}
   /* marcações do admin antes de abrirem as inscrições não contam (só para jogos que ainda não passaram) */
   const futuro=date>=today();
   for(const [n,x] of Object.entries(man))if(!(futuro&&x.t<opn)&&(!map[n]||x.t>map[n].t))map[n]=x;
@@ -1256,8 +1261,9 @@ function renderConv(){
   const fimJ=games.some(x=>x.data===cdate&&(x.r||x.cancelado));
   const closeTxt=notOpen?(isAdm()?'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30. Até lá ninguém pode responder nem ser marcado, nem pelo administrador.':'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30.'):fimJ?'Jogo terminado. Quem jogou fica no registo do jogo, em Jogos.':closed?(isAdm()?'Convocatória fechada para os jogadores. Como administrador ainda podes alterar a lista.':'Convocatória fechada: já não é possível responder nem mudar a resposta.'):'Respostas até '+DIA[new Date(convCloseAt(cdate)).getDay()]+', '+fdt(iso(new Date(convCloseAt(cdate))))+' às 23:59.';
   $('mine').innerHTML=!me.id?'<p style="margin:0">Inicia sessão para responder à convocatória.</p>':!mp?'<p style="margin:0">A tua conta ainda não está associada a um jogador. Pede acesso no topo da Tabela.</p>':
-   `<div class="row" style="justify-content:space-between"><div><b>${esc(mp)}</b>, vais jogar?<br><span class="tag" style="margin:0">${mine?mine.vai?(P.go.includes(mp)?'Estás confirmado.':'Estás em lista de espera ('+(P.wait.indexOf(mp)+1)+'.º). Só vais se alguém desistir; recebes um aviso se fores convocado.'):'Disseste que não vais.':'Ainda não respondeste.'}<br>${closeTxt}</span></div>
+   `<div class="row" style="justify-content:space-between"><div><b>${esc(mp)}</b>, vais jogar?<br><span class="tag" style="margin:0">${mine?mine.vai?(P.go.includes(mp)?'Estás confirmado.':'Estás em lista de espera ('+(P.wait.indexOf(mp)+1)+'.º). Só vais se alguém desistir; recebes um aviso se fores convocado.'):(mine.fora?'Estás marcado como fora ('+foraTxt(mine.fora)+').':'Disseste que não vais.'):'Ainda não respondeste.'}<br>${closeTxt}</span></div>
    <div class="row"><button class="btn ${mine&&mine.vai?'ok':''}" data-v="1" ${lock?'disabled':''}>Vou</button><button class="btn ${mine&&!mine.vai?'pri':''}" data-v="0" ${lock?'disabled':''}>Não vou</button></div></div>`;
+  renderFora();
   $('ccount').textContent=(P.go.length+P.subs.length)+'/'+MAXJ;
   const ctl=n=>isAdm()&&!fimJ&&!notOpen?`<span class="mini"><button class="btn" data-m="${esc(n)}" data-x="1" aria-label="${esc(n)} vai">✓</button><button class="btn" data-m="${esc(n)}" data-x="0" aria-label="${esc(n)} não vai">✕</button></span>`:'';
   const pendS=Object.entries(propostas).filter(([,p])=>p.tipo==='substituto'&&p.alvo===cdate&&p.estado==='pendente');
@@ -1372,6 +1378,33 @@ $('cyes').addEventListener('click',async e=>{const b=e.target.closest('button');
   if(!isAdm())return;
   if(b.dataset.sa)await aprovarProp(b.dataset.sa,(document.querySelector(`[data-sk2="${b.dataset.sa}"]`)||{}).value);
   if(b.dataset.sr){const p=propostas[b.dataset.sr];if(p)await save('propostas/'+b.dataset.sr,{...p,estado:'rejeitada',nota:''})}});
+/* ---------- "Estou fora": ausência para um intervalo de datas (conta como "Não vou" em todos os jogos desse período) ---------- */
+const foraTxt=f=>f.de===f.ate?fdt(f.de):fdt(f.de)+' a '+fdt(f.ate);
+const minhaFora=()=>{const v=votos[me.id]||{};return (Array.isArray(v.fora)?v.fora:[]).filter(f=>f&&f.ate>=today()).sort((a,b)=>a.de<b.de?-1:1)};
+function renderFora(){const box=$('cfora'),mp=myPlayer();box.classList.toggle('hide',!me.id||!mp);if(!me.id||!mp)return;
+  const L=minhaFora(),b=$('cforab');if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  if(L.length&&!box.dataset.init){box.dataset.init=1;box.open=true}
+  b.innerHTML=`<p class="tag" style="margin:0 0 8px">Férias, lesão ou trabalho? Marca as datas e ficas como “Não vou” em todos os jogos desse período, sem receber lembretes. Se depois responderes “Vou” a um jogo, essa resposta é que conta.</p>
+  ${L.length?`<ul class="plist" style="margin-bottom:10px">${L.map(f=>`<li><span>✈️ <b>${foraTxt(f)}</b></span><button class="btn no" type="button" data-foradel="${f.de}|${f.ate}">Retirar</button></li>`).join('')}</ul>`:''}
+  <div class="row" style="gap:8px;align-items:flex-end"><div style="flex:1 1 9em"><label for="fde" style="margin-top:0">De</label><input type="date" id="fde" min="${today()}"></div><div style="flex:1 1 9em"><label for="fate" style="margin-top:0">Até</label><input type="date" id="fate" min="${today()}"></div><button class="btn pri" type="button" id="foraok">Marcar ausência</button></div><p class="err" id="foraerr" style="margin:6px 0 0"></p>`}
+$('cfora').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!me.id||!myPlayer())return;
+  const cur=votos[me.id]||{},mp=myPlayer();
+  if(b.dataset.foradel){const [de,ate]=b.dataset.foradel.split('|'),fora=minhaFora().filter(f=>!(f.de===de&&f.ate===ate));
+    b.disabled=true;if(await save('votos/'+me.id,{...cur,jogador:mp,v:cur.v||{},fora})){votos[me.id]={...cur,jogador:mp,fora};note('Ausência retirada.');renderConv()}else b.disabled=false;return}
+  if(b.id!=='foraok')return;const de=$('fde').value,ate=$('fate').value||de,err=t=>{$('foraerr').textContent=t||''};
+  if(!de)return err('Escolhe a data de início.');if(ate<de)return err('A data de fim tem de ser depois da de início.');if(ate<today())return err('Essas datas já passaram.');
+  if((dobj(ate)-dobj(de))/864e5>120)return err('No máximo 4 meses de cada vez.');
+  const L=minhaFora();if(L.length>=5)return err('Já tens 5 ausências marcadas. Retira uma primeiro.');
+  /* jogos com a convocatória aberta onde estava confirmado: passa a desistência (avisa admin e lista de espera) */
+  const afet=[];for(let d=nextThu(de);d<=ate;d=addD(d,7)){const P=presence(d);if(!convNotOpen(d)&&!convClosed(d)&&P.map[mp]&&P.map[mp].vai)afet.push(d)}
+  if(afet.length&&!confirm('Estavas confirmado no jogo de '+afet.map(fdt).join(', ')+'. Ao marcar a ausência sais da convocatória. Continuar?'))return;
+  b.disabled=true;err();const fora=[...L,{de,ate,t:Date.now()}];
+  if(!await save('votos/'+me.id,{...cur,jogador:mp,v:cur.v||{},fora})){b.disabled=false;return}
+  votos[me.id]={...cur,jogador:mp,fora};note('Ausência marcada: '+foraTxt({de,ate})+'.');
+  for(const d of afet){pingEspera(d);const id='d'+Date.now()+Math.random().toString(36).slice(2,6);
+    if(await save('propostas/'+id,{tipo:'desistencia',alvo:d,doc:{nome:mp},por:me.id,autor:mp,t:Date.now(),estado:'aviso'}))
+      try{window.SB&&window.SB.functions.invoke('notificar',{body:{desistencia:id}}).catch(()=>{})}catch(x){}}
+  renderConv()});
 $('cprev').addEventListener('click',()=>{cAuto=false;cdate=addD(cdate||convDefault(),-7);renderConv()});
 $('cnext').addEventListener('click',()=>{cAuto=false;cdate=addD(cdate||convDefault(),7);renderConv()});
 /* avisa o servidor para notificar quem sai da lista de espera (e registar quem entra nela) */
@@ -1382,15 +1415,15 @@ $('mine').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!me.id)return;
   if(convNotOpen(cdate)&&(b.dataset.v!==undefined||b.dataset.vx!==undefined)){renderConv();return note('As inscrições para este jogo abrem na segunda-feira às 08:30.')}
   if(b.dataset.vx!==undefined){if(convClosed(cdate)&&!isAdm()){renderConv();return note('A convocatória já fechou (quarta às 23:59).')}
-    b.disabled=true;const cur=votos[me.id]||{},v={...(cur.v||{})};delete v[cdate];await save('votos/'+me.id,{jogador:myPlayer(),v});
+    b.disabled=true;const cur=votos[me.id]||{},v={...(cur.v||{})};delete v[cdate];await save('votos/'+me.id,{...cur,jogador:myPlayer(),v});
     const c=conv[cdate]||{};if(isAdm()&&c.manual&&c.manual[myPlayer()]){const man={...c.manual};delete man[myPlayer()];await save('conv/'+cdate,{...c,manual:man})}
     pingEspera(cdate);note('Resposta retirada.');return}
   if(convClosed(cdate)){if(!isAdm()){renderConv();return note('A convocatória já fechou (quarta às 23:59).')}
     const c=conv[cdate]||{},man={...(c.manual||{})};man[myPlayer()]={vai:b.dataset.v==='1',t:Date.now(),adm:true};if(await save('conv/'+cdate,{...c,manual:man})){conv[cdate]={...c,manual:man};pingEspera(cdate);if(b.dataset.v==='1')avisoEspera(cdate)}return}
   const cur=votos[me.id]||{},v={...(cur.v||{})},antes=presence(cdate).map[myPlayer()];v[cdate]={vai:b.dataset.v==='1',t:Date.now()};
   if(antes&&antes.vai===(b.dataset.v==='1'))return;   /* já estava assim */
-  b.disabled=true;const ok=await save('votos/'+me.id,{jogador:myPlayer(),v});b.disabled=false;
-  if(ok){votos[me.id]={jogador:myPlayer(),v};pingEspera(cdate);if(b.dataset.v==='1')avisoEspera(cdate);
+  b.disabled=true;const ok=await save('votos/'+me.id,{...cur,jogador:myPlayer(),v});b.disabled=false;
+  if(ok){votos[me.id]={...cur,jogador:myPlayer(),v};pingEspera(cdate);if(b.dataset.v==='1')avisoEspera(cdate);
     /* mudou de "Vou" para "Não vou": fica o aviso na app e o admin e os apontadores são notificados */
     if(antes&&antes.vai&&b.dataset.v==='0'){const id='d'+Date.now()+Math.random().toString(36).slice(2,6);
       if(await save('propostas/'+id,{tipo:'desistencia',alvo:cdate,doc:{nome:myPlayer()},por:me.id,autor:myPlayer()||'',t:Date.now(),estado:'aviso'}))

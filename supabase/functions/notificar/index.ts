@@ -6,6 +6,7 @@
 //   Terça 21h    · quem não respondeu · lembrete
 //   Quarta 21h   · quem não respondeu · último aviso (fecha às 23:59)
 //   Quinta 18h   · convocados         · equipas publicadas / capitães sorteados
+//   Quinta 12h–15h · convocados + admin · só se houver chuva forte prevista para as 21h (Open-Meteo)
 //   Sexta 21h    · quem jogou e ainda não votou · votar no MVP até domingo
 //   Dia 1 10h    · quem tem quotas de meses anteriores por pagar · alerta de atraso (+ resumo ao tesoureiro)
 //   Dias 1, 5, 10 21h · quem não pagou a quota do mês
@@ -59,6 +60,8 @@ export function presenca(D: Any, data: string) {
   const man = ((D.conv[data] || {}).manual) || {};
   const map: Record<string, Any> = {};
   for (const v of Object.values(D.votos) as Any[]) { const x = v.v && v.v[data]; if (x && v.jogador && !(x.t > lim) && !(x.t < opn) && (!map[v.jogador] || x.t > map[v.jogador].t)) map[v.jogador] = x; }
+  // "Estou fora": ausência para um intervalo de datas conta como "Não vou" (sem lembretes)
+  for (const v of Object.values(D.votos) as Any[]) { if (!v.jogador || !Array.isArray(v.fora)) continue; for (const f of v.fora) if (f && f.de <= data && data <= f.ate && !(f.t > lim) && (!map[v.jogador] || f.t > map[v.jogador].t)) map[v.jogador] = { vai: false, t: f.t }; }
   const futuro = data >= lisboa(new Date()).data; // marcações do admin antes de abrir não contam
   for (const [n, x] of Object.entries(man) as Any) if (!(futuro && x.t < opn) && (!map[n] || x.t > map[n].t)) map[n] = x;
   const act = D.roster.filter((r: Any) => r.ativo !== false).map((r: Any) => r.nome);
@@ -228,7 +231,7 @@ async function enviar(sb: Any, para: string[], msg: Any, det?: Record<string, An
 
 async function carregar(sb: Any) {
   const { data: rows } = await sb.from("docs").select("col,id,data");
-  const D: Any = { roster: [], acessos: {}, conv: {}, votos: {}, mvpvotos: {}, jogos: {}, pags: {}, propostas: {}, donos: [] };
+  const D: Any = { roster: [], acessos: {}, conv: {}, votos: {}, mvpvotos: {}, jogos: {}, pags: {}, propostas: {}, donos: [], campo: {} };
   for (const r of rows || []) {
     if (r.col === "config" && r.id === "plantel") D.roster = r.data.roster || [];
     else if (r.col === "config" && r.id === "acessos") D.acessos = r.data.map || {};
@@ -238,6 +241,7 @@ async function carregar(sb: Any) {
     else if (r.col === "jogos") D.jogos[r.id] = r.data;
     else if (r.col === "pagamentos") D.pags[r.id] = r.data;
     else if (r.col === "propostas") D.propostas[r.id] = r.data;
+    else if (r.col === "config" && r.id === "campo") D.campo = r.data || {};
   }
   return D;
 }
@@ -267,6 +271,48 @@ async function tratarEspera(sb: Any, D: Any, data: string, agoraMs: number) {
   return feito;
 }
 const proxQuinta = (hoje: string, dow: number) => addDias(hoje, (4 - dow + 7) % 7);
+
+// Chuva forte: no dia do jogo (quinta, 12:00–14:59) vê a previsão do Open-Meteo para as 21h–22h no campo.
+// Só avisa os convocados (e o administrador) se houver mesmo chuva forte prevista: ≥ 2,5 mm/h com probabilidade ≥ 60%.
+export const CHUVA_MM = 2.5, CHUVA_PROB = 60;
+export function chuvaPlano(L: Any, D: Any, wx: Any) {
+  if (!wx || !wx.hourly || !Array.isArray(wx.hourly.time)) return null;
+  const h = wx.hourly, idx = h.time.map((t: string, i: number) => [t, i]).filter(([t]: Any) => t.startsWith(L.data + "T21") || t.startsWith(L.data + "T22")).map(([, i]: Any) => i);
+  if (!idx.length) return null;
+  const mm = Math.max(...idx.map((i: number) => +h.precipitation[i] || 0)), prob = Math.max(...idx.map((i: number) => +(h.precipitation_probability || [])[i] || 0));
+  if (mm < CHUVA_MM || prob < CHUVA_PROB) return { mm, prob, enviar: false };
+  return { mm, prob, enviar: true, titulo: "🌧️ Chuva forte prevista para o jogo", texto: `A previsão para hoje às 21h no campo é de ${String(Math.round(mm * 10) / 10).replace(".", ",")} mm/h (probabilidade ${prob}%). Leva roupa extra e calçado para piso molhado.` };
+}
+async function tratarChuva(sb: Any, D: Any, agora: Date) {
+  const L = lisboa(agora);
+  if (L.dow !== 4 || L.hora < 12 || L.hora >= 15) return [];
+  const g = D.jogos[`g${L.data.replace(/-/g, "")}`];
+  if (g && g.cancelado) return [];
+  // sem coordenadas guardadas em "Dados do campo", usa Palmeira (Braga): a previsão é por zona, chega
+  const lat = parseFloat(D.campo.lat ?? "41.592"), lon = parseFloat(D.campo.lon ?? "-8.427");
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return [];
+  const { data: ja } = await sb.from("notif_log").select("chave").eq("chave", "chuva@" + L.data);
+  if (ja && ja.length) return [];
+  let wx: Any = null;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=precipitation,precipitation_probability&timezone=Europe%2FLisbon&forecast_days=2`, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) wx = await r.json();
+  } catch (_) { return [{ chuva: "previsão indisponível" }]; }
+  const pl = chuvaPlano(L, D, wx);
+  if (!pl || !pl.enviar) return pl ? [{ chuva: "sem aviso", mm: pl.mm, prob: pl.prob }] : [];
+  const P = presenca(D, L.data);
+  const { data: dn } = await sb.from("donos").select("user_id");
+  const papeis = (a: Any) => Array.isArray(a.papeis) ? a.papeis : a.papel ? [a.papel] : [];
+  const para = [...new Set([
+    ...Object.entries(D.acessos as Record<string, Any>).filter(([, a]) => a && (P.go.includes(a.jogador) || papeis(a).includes("admin"))).map(([u]) => u),
+    ...(dn || []).map((d: Any) => d.user_id)])];
+  const { error } = await sb.from("notif_log").insert({ chave: "chuva@" + L.data });
+  if (error) return [];
+  const det: Record<string, Any> = {};
+  const n = await enviar(sb, para, { title: pl.titulo, body: pl.texto, url: "/#convocatoria" }, det);
+  await sb.from("notif_log").update({ n, det }).eq("chave", "chuva@" + L.data);
+  return [{ chuva: "avisado", mm: pl.mm, prob: pl.prob, enviados: n }];
+}
 
 if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return json({});
@@ -470,5 +516,6 @@ if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
   }
   const agora = body.agora ? new Date(body.agora) : new Date(), Lh = lisboa(agora);
   feito.push(...await tratarEspera(sb, D, proxQuinta(Lh.data, Lh.dow), agora.getTime()));
+  feito.push(...await tratarChuva(sb, D, agora));
   return json({ hora: lisboa(new Date()), feito });
 });
