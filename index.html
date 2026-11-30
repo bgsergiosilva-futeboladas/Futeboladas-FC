@@ -278,6 +278,14 @@ details summary{list-style:none}details summary::-webkit-details-marker{display:
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .tl{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.tl b{display:block;font-size:20px;font-weight:800}.tl span{font-size:11px;color:var(--mute);line-height:1.2;display:block}
 .pc-line{margin:6px 0;font-size:14px}
+#rtab{width:100%}#rtab td.l{max-width:0;width:100%}#rtab .pname{max-width:100%;min-width:0}#rtab .pname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}#rtab td.l .tag{margin-left:4px}
+@media(max-width:700px){#rtab th,#rtab td{padding-left:4px;padding-right:4px}#rtab select{width:3.6em!important;padding-left:6px;padding-right:2px}#rtab .btn{min-height:34px;padding:0 10px;font-size:13px}}
+#mtab .mt{width:100%;table-layout:auto}#mtab .mt td.nm{max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}#mtab .mt .mb{display:none}
+@media(max-width:700px){#mtab .mt .dk{display:none}#mtab .mt .mb{display:table-cell}#mtab .mt span.mb{display:inline}#mtab .mt th,#mtab .mt td{padding-left:6px;padding-right:6px}}
+.fora-it{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);margin-bottom:8px}.fora-ic{font-size:22px}.fora-tx{flex:1;min-width:0;display:flex;flex-direction:column}.fora-tx b{font-size:16px}.fora-tx span{font-size:13px;color:var(--mute)}
+.fora-form{padding:12px;border-radius:16px;border:1px dashed var(--line);margin-top:4px}.fora-pre{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px;overflow:visible!important}.fora-pre button{padding:0 6px;font-size:14px;white-space:nowrap;min-width:0}
+.fora-dt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fora-dt label{margin:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);min-width:0}
+.fora-dt input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;min-height:46px;margin:0;text-align:left;font-size:16px}.fora-dt input::-webkit-date-and-time-value{text-align:left}
 .cmp{margin-top:10px}.cmp-h{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;text-align:center}.cmp-h span{display:flex;flex-direction:column;align-items:center;gap:4px}.cmp-h .av{width:48px;height:48px;display:grid;place-items:center;font-size:16px;line-height:1;padding:0;box-sizing:border-box;border-radius:50%;object-fit:cover}.cmp-h i{font:400 22px Anton,Impact,sans-serif;color:var(--red)}
 .cmp-t{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.cmp-t th{text-align:center;font-weight:500;color:var(--mute);font-size:12px;padding:5px 4px}.cmp-t td{width:30%;text-align:center;padding:5px 4px;font-weight:700;border-radius:8px}.cmp-t td.win{background:light-dark(#fff1cf,#3d3220);color:light-dark(#7a5a00,var(--gold))}.cmp-t tr+tr>*{border-top:1px solid var(--line)}
 .hof-ep{margin-bottom:10px}.hof-ep>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;min-height:32px;list-style:none}.hof-ep>summary::-webkit-details-marker{display:none}
@@ -470,7 +478,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="seg hide" id="gview" role="tablist" aria-label="Que jogos ver" style="margin-bottom:12px"><label><input type="radio" name="gview" value="todos" checked><span>Todos</span></label><label><input type="radio" name="gview" value="meus"><span>Os meus jogos</span></label></div>
 <div class="card hide" id="mygames"></div>
 <div data-gv="todos">
-<div class="card scroll" id="mtab"></div>
+<div class="card" id="mtab"></div>
 <div class="row" style="justify-content:space-between;align-items:end;margin:18px 0 10px"><h2 id="mtitle" style="margin:0">Jogos</h2><div style="flex:0 1 16em"><label for="gsel" style="margin:0 0 4px">Jogo</label><select id="gsel"></select></div></div>
 <div id="glist"></div>
 </div>
@@ -587,7 +595,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="card" id="conta" style="margin-bottom:16px"></div>
 <div class="seg jtabs adm" id="jtabs" role="tablist" aria-label="Secções dos jogadores" style="margin-bottom:14px"><label><input type="radio" name="jtab" value="p" checked><span>Plantel</span></label><label><input type="radio" name="jtab" value="a"><span>Contas</span></label><label><input type="radio" name="jtab" value="b"><span>Cópias</span></label></div>
 <div data-jt="p">
-<div class="card"><h2>Jogadores</h2><div class="scroll"><table id="rtab"></table></div>
+<div class="card"><h2>Jogadores</h2><div><table id="rtab"></table></div>
 <div class="adm"><h3 style="margin:18px 0 0">Acrescentar jogador</h3>
 <div class="row" style="align-items:end"><div style="flex:2 1 12em"><label for="rnew">Nome</label><input type="text" id="rnew" autocomplete="off"></div><div style="flex:1 1 6em"><label for="rsk">Skill (0–5)</label><select id="rsk"></select></div><button class="btn pri" id="radd" type="button">Adicionar</button></div><p class="err" id="rerr"></p></div></div>
 </div>
@@ -938,8 +946,8 @@ function renderGames(){
   $('msel').innerHTML=[...keys].reverse().map(k=>`<option value="${k}"${k===month?' selected':''}>${mname(k)}</option>`).join('');
   const mg=games.filter(g=>mkey(g.data)===month).sort((a,b)=>a.data<b.data?-1:1);
   const S=compute(mg,roster,MVP.win),rows=S.list.filter(s=>s.J>0);
-  $('mtab').innerHTML=rows.length?`<table><thead><tr><th>#</th><th class="l">Jogador</th><th>Pts</th><th>J</th><th>V</th><th>E</th><th>D</th><th class="hm">+Cap</th><th>Atr.</th></tr></thead><tbody>`+
-    rows.map((s,i)=>`<tr><td class="pos">${i+1}</td><td class="l">${esc(s.nome)}</td><td class="pts">${s.pts}</td><td>${s.J}</td><td>${s.V}</td><td>${s.E}</td><td>${s.D}</td><td class="hm">${s.capW}</td><td>${s.atr?'−'+s.atr:'0'}</td></tr>`).join('')+'</tbody></table>':'<p style="margin:0">Sem jogos disputados neste mês.</p>';
+  $('mtab').innerHTML=rows.length?`<table class="mt"><thead><tr><th>#</th><th class="l">Jogador</th><th>Pts</th><th>J</th><th class="dk">V</th><th class="dk">E</th><th class="dk">D</th><th class="mb">V-E-D</th><th class="dk">+Cap</th><th>Atr.</th></tr></thead><tbody>`+
+    rows.map((s,i)=>`<tr><td class="pos">${i+1}</td><td class="l nm"><span class="dk">${esc(s.nome)}</span><span class="mb">${esc(shortName(s.nome))}</span></td><td class="pts">${s.pts}</td><td>${s.J}</td><td class="dk">${s.V}</td><td class="dk">${s.E}</td><td class="dk">${s.D}</td><td class="mb">${s.V}-${s.E}-${s.D}</td><td class="dk">${s.capW}</td><td>${s.atr?'−'+s.atr:'0'}</td></tr>`).join('')+'</tbody></table>':'<p style="margin:0">Sem jogos disputados neste mês.</p>';
   $('mtitle').textContent='Jogos de '+mname(month);
   const resl={V:['Vitória','var(--win)'],E:['Empate','var(--draw)'],D:['Derrota','var(--loss)']};
   const team=(t,r,lbl,atr)=>`<div class="team"><h4>${lbl} ${r?`<span class="res" style="background:${resl[r][1]}">${resl[r][0]}</span>`:''}</h4><ol>${t.map((n,i)=>`<li class="${inRoster(n)?'':'g'}">${esc(n)}${i===0?'<span class="cap">C</span>':''}${atr.includes(n)?'<span class="late">atrasado</span>':''}</li>`).join('')}</ol></div>`;
@@ -1421,18 +1429,36 @@ $('cyes').addEventListener('click',async e=>{const b=e.target.closest('button');
 /* ---------- "Estou fora": ausência para um intervalo de datas (conta como "Não vou" em todos os jogos desse período) ---------- */
 const foraTxt=f=>f.de===f.ate?fdt(f.de):fdt(f.de)+' a '+fdt(f.ate);
 const minhaFora=()=>{const v=votos[me.id]||{};return (Array.isArray(v.fora)?v.fora:[]).filter(f=>f&&f.ate>=today()).sort((a,b)=>a.de<b.de?-1:1)};
+let foraForm=false,foraSel={de:'',ate:''};
+const quintasEntre=(de,ate)=>{const L=[];for(let d=nextThu(de);d<=ate;d=addD(d,7))L.push(d);return L};
+const fdtc=d=>{const [,m,dd]=d.split('-');return +dd+' '+MES[m-1].slice(0,3).toLowerCase()};
 function renderFora(){const box=$('cfora'),mp=myPlayer();box.classList.toggle('hide',!me.id||!mp);if(!me.id||!mp)return;
   const L=minhaFora(),b=$('cforab');if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   if(L.length&&!box.dataset.init){box.dataset.init=1;box.open=true}
-  b.innerHTML=`<p class="tag" style="margin:0 0 8px">Férias, lesão ou trabalho? Marca as datas e ficas como “Não vou” em todos os jogos desse período, sem receber lembretes. Se depois responderes “Vou” a um jogo, essa resposta é que conta.</p>
-  ${L.length?`<ul class="plist" style="margin-bottom:10px">${L.map(f=>`<li><span>✈️ <b>${foraTxt(f)}</b></span><button class="btn no" type="button" data-foradel="${f.de}|${f.ate}">Retirar</button></li>`).join('')}</ul>`:''}
-  <div class="row" style="gap:8px;align-items:flex-end"><div style="flex:1 1 9em"><label for="fde" style="margin-top:0">De</label><input type="date" id="fde" min="${today()}"></div><div style="flex:1 1 9em"><label for="fate" style="margin-top:0">Até</label><input type="date" id="fate" min="${today()}"></div><button class="btn pri" type="button" id="foraok">Marcar ausência</button></div><p class="err" id="foraerr" style="margin:6px 0 0"></p>`}
+  const q1=nextThu(today()),PRE=[['Próximo jogo',q1,q1],['2 semanas',q1,addD(q1,7)],['1 mês',today(),addD(today(),30)]];
+  const prev=foraSel.de&&foraSel.ate&&foraSel.ate>=foraSel.de?quintasEntre(foraSel.de,foraSel.ate):[];
+  b.innerHTML=`<p class="tag" style="margin:0 0 10px">Férias, lesão ou trabalho? Ficas como “Não vou” nos jogos desse período e não recebes lembretes.</p>
+  ${L.map(f=>{const n=quintasEntre(f.de,f.ate).length;return `<div class="fora-it"><span class="fora-ic">✈️</span><span class="fora-tx"><b>${fdtc(f.de)}${f.de===f.ate?'':' → '+fdtc(f.ate)}</b><span>${n?n+' jogo'+(n>1?'s':'')+' de fora':'Sem jogos neste período'}</span></span><button class="btn no" type="button" data-foradel="${f.de}|${f.ate}">Cancelar</button></div>`}).join('')}
+  ${!foraForm?`<button class="btn${L.length?'':' pri'}" type="button" id="foranew" style="width:100%;margin-top:${L.length?'10px':'0'}">＋ Marcar ausência</button>`:`
+  <div class="fora-form">
+    <div class="chips fora-pre">${PRE.map(([l,de,ate])=>`<button type="button" class="${foraSel.de===de&&foraSel.ate===ate?'on':''}" data-forapre="${de}|${ate}">${l}</button>`).join('')}</div>
+    <div class="fora-dt"><label>De<input type="date" id="fde" min="${today()}" value="${foraSel.de}"></label><label>Até<input type="date" id="fate" min="${foraSel.de||today()}" value="${foraSel.ate}"></label></div>
+    <p class="tag" id="foraprev" style="margin:8px 0 0">${prev.length?'Ficas fora de '+prev.length+' jogo'+(prev.length>1?'s':'')+': '+prev.map(fdtc).join(', ')+'.':foraSel.de?'Não há jogos nessas datas.':'Escolhe uma opção acima ou as datas.'}</p>
+    <p class="err" id="foraerr" style="margin:6px 0 0"></p>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" type="button" id="foraok" style="flex:1">Guardar</button><button class="btn" type="button" id="foracancel" style="flex:1">Cancelar</button></div>
+  </div>`}`}
+$('cfora').addEventListener('change',e=>{if(e.target.id==='fde'){foraSel.de=e.target.value;if(!foraSel.ate||foraSel.ate<foraSel.de)foraSel.ate=foraSel.de}else if(e.target.id==='fate')foraSel.ate=e.target.value;else return;e.target.blur();renderFora()});
 $('cfora').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!me.id||!myPlayer())return;
   const cur=votos[me.id]||{},mp=myPlayer();
-  if(b.dataset.foradel){const [de,ate]=b.dataset.foradel.split('|'),fora=minhaFora().filter(f=>!(f.de===de&&f.ate===ate));
-    b.disabled=true;if(await save('votos/'+me.id,{...cur,jogador:mp,v:cur.v||{},fora})){votos[me.id]={...cur,jogador:mp,fora};note('Ausência retirada.');renderConv()}else b.disabled=false;return}
-  if(b.id!=='foraok')return;const de=$('fde').value,ate=$('fate').value||de,err=t=>{$('foraerr').textContent=t||''};
-  if(!de)return err('Escolhe a data de início.');if(ate<de)return err('A data de fim tem de ser depois da de início.');if(ate<today())return err('Essas datas já passaram.');
+  if(b.id==='foranew'){foraForm=true;foraSel={de:'',ate:''};renderFora();return}
+  if(b.id==='foracancel'){foraForm=false;foraSel={de:'',ate:''};renderFora();return}
+  if(b.dataset.forapre){const [de,ate]=b.dataset.forapre.split('|');foraSel={de,ate};renderFora();return}
+  if(b.dataset.foradel){const [de,ate]=b.dataset.foradel.split('|');
+    if(!confirm('Cancelar a ausência de '+fdtc(de)+(de===ate?'':' a '+fdtc(ate))+'? Voltas a receber os lembretes desses jogos.'))return;
+    const fora=minhaFora().filter(f=>!(f.de===de&&f.ate===ate));
+    b.disabled=true;if(await save('votos/'+me.id,{...cur,jogador:mp,v:cur.v||{},fora})){votos[me.id]={...cur,jogador:mp,fora};note('Ausência cancelada.');renderConv()}else b.disabled=false;return}
+  if(b.id!=='foraok')return;const de=foraSel.de,ate=foraSel.ate||de,err=t=>{$('foraerr').textContent=t||''};
+  if(!de)return err('Escolhe uma opção ou a data de início.');if(ate<de)return err('A data de fim tem de ser depois da de início.');if(ate<today())return err('Essas datas já passaram.');
   if((dobj(ate)-dobj(de))/864e5>120)return err('No máximo 4 meses de cada vez.');
   const L=minhaFora();if(L.length>=5)return err('Já tens 5 ausências marcadas. Retira uma primeiro.');
   /* jogos com a convocatória aberta onde estava confirmado: passa a desistência (avisa admin e lista de espera) */
@@ -1440,7 +1466,7 @@ $('cfora').addEventListener('click',async e=>{const b=e.target.closest('button')
   if(afet.length&&!confirm('Estavas confirmado no jogo de '+afet.map(fdt).join(', ')+'. Ao marcar a ausência sais da convocatória. Continuar?'))return;
   b.disabled=true;err();const fora=[...L,{de,ate,t:Date.now()}];
   if(!await save('votos/'+me.id,{...cur,jogador:mp,v:cur.v||{},fora})){b.disabled=false;return}
-  votos[me.id]={...cur,jogador:mp,fora};note('Ausência marcada: '+foraTxt({de,ate})+'.');
+  votos[me.id]={...cur,jogador:mp,fora};foraForm=false;foraSel={de:'',ate:''};note('Ausência marcada: '+foraTxt({de,ate})+'.');
   for(const d of afet){pingEspera(d);const id='d'+Date.now()+Math.random().toString(36).slice(2,6);
     if(await save('propostas/'+id,{tipo:'desistencia',alvo:d,doc:{nome:mp},por:me.id,autor:mp,t:Date.now(),estado:'aviso'}))
       try{window.SB&&window.SB.functions.invoke('notificar',{body:{desistencia:id}}).catch(()=>{})}catch(x){}}
@@ -2280,7 +2306,7 @@ $('rsk').innerHTML=skOpts(SKDEF);
 function renderRoster(){
   const S=compute(games,roster),J=Object.fromEntries(S.list.map(s=>[s.nome,s.J]));
   const rs=[...roster].sort((a,b)=>(b.ativo!==false)-(a.ativo!==false)||a.nome.localeCompare(b.nome,'pt'));
-  $('rtab').innerHTML=`<thead><tr><th class="l">Nome</th><th>Jogos</th>${isAdm()?'<th>Skill 0–5</th><th></th>':''}</tr></thead><tbody>`+rs.map(r=>`<tr><td class="l"><button type="button" class="pname" data-card="${esc(r.nome)}">${avatar(r.nome)}<span>${esc(r.nome)}</span></button>${r.ativo===false?'<span class="tag">saiu</span>':''}</td><td>${J[r.nome]||0}</td>${isAdm()?`<td><select data-sk="${esc(r.nome)}" style="width:4.5em" aria-label="Skill de ${esc(r.nome)}">${skOpts(skillOf(r.nome))}</select></td><td><button class="btn" data-n="${esc(r.nome)}">${r.ativo===false?'Voltou':'Saiu'}</button></td>`:''}</tr>`).join('')+'</tbody>';
+  $('rtab').innerHTML=`<thead><tr><th class="l">Nome</th><th>Jogos</th>${isAdm()?'<th>Skill</th><th></th>':''}</tr></thead><tbody>`+rs.map(r=>`<tr><td class="l"><button type="button" class="pname" data-card="${esc(r.nome)}">${avatar(r.nome)}<span>${esc(r.nome)}</span></button>${r.ativo===false?'<span class="tag">saiu</span>':''}</td><td>${J[r.nome]||0}</td>${isAdm()?`<td><select data-sk="${esc(r.nome)}" style="width:4.5em" aria-label="Skill de ${esc(r.nome)}">${skOpts(skillOf(r.nome))}</select></td><td><button class="btn" data-n="${esc(r.nome)}">${r.ativo===false?'Voltou':'Saiu'}</button></td>`:''}</tr>`).join('')+'</tbody>';
   if(!isAdm())return;
   renderAccess();
 }
