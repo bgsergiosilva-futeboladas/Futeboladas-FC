@@ -69,13 +69,15 @@ export function presenca(D: Any, data: string) {
 // deno-lint-ignore no-explicit-any
 export function planear(now: Date, D: Any) {
   const L = lisboa(now), out: Any[] = [];
-  const abre = L.dow === 1 && L.hora === 8 && L.min >= 30;
-  const mvpAbre = L.dow === 4 && L.hora === 22 && L.min < 30; // quinta 22h: fim do jogo, abre a votação do MVP
+  // janelas de 2–3 horas em vez de uma só meia hora: se uma chamada do agendamento falhar, a seguinte ainda envia
+  // (cada aviso tem uma chave por dia em notif_log, por isso nunca sai repetido)
+  const abre = L.dow === 1 && ((L.hora === 8 && L.min >= 30) || (L.hora >= 9 && L.hora < 12));
+  const mvpAbre = L.dow === 4 && L.hora >= 22; // quinta 22h–23:59 // quinta 22h: fim do jogo, abre a votação do MVP
   const manha = L.dow === 5 && L.hora >= 8 && L.hora % 2 === 0 && L.min < 30; // sexta: 8h, 10h, 12h … 22h
   const mvpLembra = (L.dow === 5 || L.dow === 6 || L.dow === 0) && [10, 15, 20].includes(L.hora) && L.min < 30; // sex/sáb/dom: 3 lembretes por dia
-  const mvpVencedor = L.dow === 1 && L.hora === 9 && L.min < 30; // segunda 09:00: parabéns ao MVP
-  const atraso = L.dia === 1 && L.hora === 10 && L.min < 30; // dia 1, 10:00: alerta a quem ficou com quotas de meses anteriores por pagar
-  if (!abre && !manha && !mvpAbre && !mvpLembra && !mvpVencedor && !atraso && !((L.hora === 21 || L.hora === 18) && L.min < 30)) return out;
+  const mvpVencedor = L.dow === 1 && L.hora >= 9 && L.hora < 12; // segunda 09:00–11:59 // segunda 09:00: parabéns ao MVP
+  const atraso = L.dia === 1 && L.hora >= 10 && L.hora < 13; // dia 1, 10:00: alerta a quem ficou com quotas de meses anteriores por pagar
+  if (!abre && !manha && !mvpAbre && !mvpLembra && !mvpVencedor && !atraso && !((L.hora === 21 && L.min < 30) || (L.dow === 4 && L.hora >= 18 && L.hora < 21))) return out;
   // contas → jogador e perfis
   const contas = Object.entries(D.acessos as Record<string, Any>).map(([uid, a]) => ({
     uid, jogador: a.jogador || "", papeis: Array.isArray(a.papeis) ? a.papeis : a.papel ? [a.papel] : [],
@@ -187,7 +189,7 @@ export function planear(now: Date, D: Any) {
     if (nAdm) add("aprovar", admins, "Registos para aprovar", `Tens ${nAdm} registo${nAdm > 1 ? "s" : ""} à espera de aprovação.`, "/#jogos");
     if (nTes) add("mbway", tes.length ? tes : admins, "Pagamentos MB WAY por confirmar", `${nTes} pagamento${nTes > 1 ? "s" : ""} avisado${nTes > 1 ? "s" : ""} por MB WAY. Confirma se o dinheiro chegou.`, "/#pagamentos");
   }
-  if (L.hora === 18 && L.dow === 4) {
+  if (L.hora >= 18 && L.hora < 21 && L.dow === 4) {
     const e = (D.conv[L.data] || {}).equipas;
     if (e) {
       const P = presenca(D, L.data);
