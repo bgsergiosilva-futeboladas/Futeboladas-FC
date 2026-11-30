@@ -703,8 +703,8 @@ const $=id=>document.getElementById(id);
 const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
-const APPVER='1.2';
-const BUILD='20261127145746';
+const APPVER='1.3';
+const BUILD='20261130110339';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -788,7 +788,10 @@ document.addEventListener('click',e=>{const img=e.target.closest('.brand img');i
   egg=now-egg.t<700?{n:egg.n+1,t:now}:{n:1,t:now};
   if(egg.n>=3){egg={n:0,t:0};img.classList.remove('shake');void img.offsetWidth;img.classList.add('shake');roast()}});
 /* ---------- novidades da versão: aparece uma vez por versão, ao entrar ---------- */
-const NOVIDADES={'1.2':{
+const NOVIDADES={'1.3':{
+  todos:[['📊','MVP: quando a votação fecha vês <b>todos os votos</b> num gráfico, sem se saber quem votou em quem.'],
+    ['🏆','Na segunda de manhã <b>todos recebem uma notificação</b> com o MVP da semana.']],
+  gestao:[]},'1.2':{
   todos:[['📋','Convocatória arrumada em separadores: <b>Jogo</b> (a tua resposta e as equipas) e <b>Lista</b> (quem vai, quem não vai e quem falta responder).'],
     ['🏆','No fim do jogo o campo mostra a <b>equipa vencedora</b> em destaque.'],
     ['🗳️','MVP: <b>só vota quem jogou</b> e os votos ficam secretos até a votação fechar.'],
@@ -2102,7 +2105,7 @@ let lastRole=null;
 let mvpPub={},mvpAbertos={},privT=0,privBusy=false,pagsSnap={},caixaSnap={};
 async function syncPrivados(force){if(!window.SB||privBusy||(!force&&Date.now()-privT<60e3))return;privBusy=true;privT=Date.now();
   try{const [mv,mq]=await Promise.all([window.SB.rpc('mvp_votos'),isTes()?Promise.resolve(null):window.SB.rpc('minhas_quotas')]);
-    if(mv&&!mv.error){const pub={},ab={};(mv.data||[]).forEach((r,i)=>{if(r.nome){pub['r'+i]={ok:r.ok,v:{[r.g]:{nome:r.nome,t:r.t}}}}else ab[r.g]=(ab[r.g]||0)+1});mvpPub=pub;mvpAbertos=ab}
+    if(mv&&!mv.error){const pub={},ab={};(mv.data||[]).forEach((r,i)=>{if(r.nome){pub['r'+i]={ok:r.ok,jogador:r.jogador,v:{[r.g]:{nome:r.nome,t:r.t}}}}else ab[r.g]=(ab[r.g]||0)+1});mvpPub=pub;mvpAbertos=ab}
     if(isTes()){pags=pagsSnap;caixa=caixaSnap}else if(mq&&!mq.error&&mq.data){pags=mq.data.pags||{};caixa=mq.data.caixa||{}}
   }catch(x){}privBusy=false;refresh()}
 function refresh(){
