@@ -6,7 +6,7 @@
 //   Terça 21h    · quem não respondeu · lembrete
 //   Quarta 21h   · quem não respondeu · último aviso (fecha às 23:59)
 //   Quinta 18h   · convocados         · equipas publicadas / capitães sorteados
-//   Quinta 12h–15h · convocados + admin · só se houver chuva forte, muito frio (≤4 °C) ou calor (>20 °C) às 21h (Open-Meteo)
+//   Quinta 12h–15h · convocados + admin · só se houver chuva forte, muito frio (≤4 °C) ou calor (>25 °C) às 21h (Open-Meteo)
 //   Sexta 21h    · quem jogou e ainda não votou · votar no MVP até domingo
 //   Dia 1 10h    · quem tem quotas de meses anteriores por pagar · alerta de atraso (+ resumo ao tesoureiro)
 //   Dias 1, 5, 10 21h · quem não pagou a quota do mês
@@ -274,8 +274,8 @@ const proxQuinta = (hoje: string, dow: number) => addDias(hoje, (4 - dow + 7) % 
 
 // Tempo no dia do jogo (quinta, 12:00–14:59): previsão do Open-Meteo para as 21h–22h no campo.
 // Avisa os convocados (e o administrador) num só aviso se houver:
-//   chuva forte (≥ 2,5 mm/h com probabilidade ≥ 60%) · muito frio (≤ 4 °C) · calor (> 20 °C)
-export const CHUVA_MM = 2.5, CHUVA_PROB = 60, FRIO_C = 4, CALOR_C = 20;
+//   chuva forte (≥ 2,5 mm/h com probabilidade ≥ 60%) · muito frio (≤ 4 °C) · calor (> 25 °C)
+export const CHUVA_MM = 2.5, CHUVA_PROB = 60, FRIO_C = 4, CALOR_C = 25;
 const n1 = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 export function tempoPlano(L: Any, _D: Any, wx: Any) {
   if (!wx || !wx.hourly || !Array.isArray(wx.hourly.time)) return null;

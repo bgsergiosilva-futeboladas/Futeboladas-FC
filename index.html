@@ -466,6 +466,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="row" style="justify-content:space-between;margin-bottom:12px"><div style="flex:1 1 12em;max-width:16em"><label for="msel" style="margin:0 0 4px">Mês</label><select id="msel"></select></div><button class="btn pri apo hide" id="newGame" type="button"></button></div>
 <div class="card hide" id="ppanel" style="margin-bottom:14px"></div>
 <div id="mvpB"></div>
+<div id="gtop"></div>
 <div class="seg hide" id="gview" role="tablist" aria-label="Que jogos ver" style="margin-bottom:12px"><label><input type="radio" name="gview" value="todos" checked><span>Todos</span></label><label><input type="radio" name="gview" value="meus"><span>Os meus jogos</span></label></div>
 <div class="card hide" id="mygames"></div>
 <div data-gv="todos">
@@ -727,7 +728,7 @@ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
 const APPVER='1.3';
-const BUILD='20261130220719';
+const BUILD='20261130221216';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -824,7 +825,7 @@ const NOVIDADES={'1.3':{
     ['✈️','<b>Vou estar fora</b>: na Convocatória marcas as datas de férias ou lesão e ficas como “Não vou” nesses jogos, sem lembretes.'],
     ['📰','<b>Crónica da jornada</b>: depois do resultado, as manchetes do jogo aparecem em Jogos.'],
     ['📤','<b>Partilhar como imagem</b> no WhatsApp: equipas, resultado e tabela.'],
-    ['🌦️','No dia do jogo recebes um aviso se a previsão para as 21h for de <b>chuva forte</b>, <b>muito frio</b> (4 °C ou menos) ou <b>calor</b> (mais de 20 °C).'],
+    ['🌦️','No dia do jogo recebes um aviso se a previsão para as 21h for de <b>chuva forte</b>, <b>muito frio</b> (4 °C ou menos) ou <b>calor</b> (mais de 25 °C).'],
     ['🎁','Em dezembro chega <b>o teu ano nas Futeboladas</b>, pronto para partilhar no Instagram.']],
   gestao:[]},'1.2':{
   todos:[['📋','Convocatória arrumada em separadores: <b>Jogo</b> (a tua resposta e as equipas) e <b>Lista</b> (quem vai, quem não vai e quem falta responder).'],
@@ -932,7 +933,7 @@ function renderTable(){
 function renderGames(){
   renderNewGame();renderMyGames();
   const keys=[...new Set(games.map(g=>mkey(g.data)))].sort();
-  if(!keys.length){$('msel').innerHTML='';$('gsel').innerHTML='';$('mtab').innerHTML='<p>Ainda não há jogos.</p>';$('glist').innerHTML='';return}
+  if(!keys.length){$('msel').innerHTML='';$('gsel').innerHTML='';$('mtab').innerHTML='<p>Ainda não há jogos.</p>';$('glist').innerHTML='';$('gtop').innerHTML='';return}
   if(!keys.includes(month))month=keys[keys.length-1];
   $('msel').innerHTML=[...keys].reverse().map(k=>`<option value="${k}"${k===month?' selected':''}>${mname(k)}</option>`).join('');
   const mg=games.filter(g=>mkey(g.data)===month).sort((a,b)=>a.data<b.data?-1:1);
@@ -948,8 +949,12 @@ function renderGames(){
   if(!mg.some(g=>g.id===gsel))gsel=mg.length?mg[mg.length-1].id:null;
   $('gsel').innerHTML=[...mg].reverse().map(g=>`<option value="${g.id}"${g.id===gsel?' selected':''}>${fdt(g.data)}${g.cancelado?' · não houve jogo':g.r?'':' · falta o resultado'}</option>`).join('');
   const sg=mg.filter(g=>g.id===gsel);
+  /* no topo: a crónica e os votos do MVP do jogo escolhido */
+  {const g=sg[0],m=g&&MVP.by[g.id],C=g&&g.r&&!g.cancelado?cronicaHTML(g):'',bars=m&&!m.open&&m.total?mvpBars(m):'';
+   $('gtop').classList.toggle('hide',gview==='meus');
+   $('gtop').innerHTML=C||bars?`<div class="card" style="margin-bottom:14px">${C}${bars?`<h3 style="margin:${C?'16px':'0'} 0 0;font-size:15px">🏆 MVP do jogo de ${fdt(g.data)}</h3>${mvpBars(m)}`:m&&m.open?`<p class="tag" style="margin:12px 0 0">🏆 Votação do MVP a decorrer: os votos aparecem quando fechar.</p>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" data-shg="${g.id}">📤 Partilhar resultado</button></div></div>`:''}
   $('glist').innerHTML=sg.map(g=>g.cancelado?`<div class="card game"><h3>${fdt(g.data)} · Não houve jogo${acts(g)}</h3>${g.motivo?`<p style="margin:0;grid-column:1/-1" class="tag">${esc(g.motivo)}</p>`:''}</div>`:
-    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${MVP.by[g.id]&&!MVP.by[g.id].open&&MVP.by[g.id].total?`<div style="grid-column:1/-1">${mvpBars(MVP.by[g.id])}</div>`:''}${g.r?`<div style="grid-column:1/-1">${cronicaHTML(g)}</div>`:''}<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn" type="button" data-shg="${g.id}">📤 Partilhar ${g.r?'resultado':'equipas'}</button></div>${team(g.a,g.r,eqNome(g.coletes,'a'),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b'),g.atr||[])}</div>`).join('');
+    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn" type="button" data-shg="${g.id}">📤 Partilhar equipas</button></div>`}${team(g.a,g.r,eqNome(g.coletes,'a'),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b'),g.atr||[])}</div>`).join('');
 }
 var gsel=null;
 /* Jogos → "Os meus jogos": só os jogos de quem está ligado, com o resultado do seu lado */
@@ -2213,8 +2218,9 @@ function renderMVP(){
     h+=`<div class="card mvp" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vota no MVP</h2><span class="tag" style="margin:0">Jogo de ${fdt(g.data)} · fecha ${fdt(iso(new Date(m.closeAt)))} às 23:59 · ${m.total} voto${m.total===1?'':'s'}</span></div>${mine?`<span class="tag">O teu voto: <b>${esc(mine.nome)}</b></span>`:''}</div>
     ${!me.id?'<p class="tag" style="margin:8px 0 0">Inicia sessão para votar.</p>':!mp?'<p class="tag" style="margin:8px 0 0">A tua conta tem de estar associada a um jogador para votar.</p>':!m.cand.includes(mp)?'<p class="tag" style="margin:8px 0 0">Só vota quem jogou neste jogo.</p>':
     (()=>{const sv=mvpSel[g.id]??(mine?mine.nome:'');return `<div class="row" style="margin:10px 0 0;gap:8px;flex-wrap:nowrap"><select data-mvs="${g.id}" aria-label="Escolhe o MVP" style="flex:1 1 auto;min-width:0"><option value="">— escolhe o jogador —</option>${m.cand.filter(n=>n!==mp).sort((a,b)=>a.localeCompare(b,'pt')).map(n=>`<option${n===sv?' selected':''}>${esc(n)}</option>`).join('')}</select><button type="button" class="btn pri" style="white-space:nowrap;flex:none" data-mv="${g.id}" ${!sv||(mine&&mine.nome===sv)?'disabled':''}>${mine?'Mudar voto':'Confirmar'}</button></div><p class="tag" style="margin:6px 0 0">Podes mudar o voto até fechar. Os resultados só aparecem no fim. Não podes votar em ti.</p>`})()}</div>`}
+  const hOpen=h;
   if(lastClosed&&MVP.by[lastClosed.id].total){const m=MVP.by[lastClosed.id];h+=`<div class="card mvp" style="margin-bottom:14px"><span class="tag" style="margin:0">MVP do jogo de ${fdt(lastClosed.data)}</span><p class="big" style="margin:2px 0 0">${m.winners.length?esc(m.winners.join(' e '))+' <span class="tag">+1 ponto · '+m.max+' voto'+(m.max>1?'s':'')+'</span>':'Sem votos'}</p>${mvpBars(m)}</div>`}
-  $('mvpA').innerHTML=h;$('mvpB').innerHTML=h;
+  $('mvpA').innerHTML=h;$('mvpB').innerHTML=hOpen;
 }
 var mvpSel={};
 document.addEventListener('change',e=>{const s=e.target;if(!s.dataset||!s.dataset.mvs)return;mvpSel[s.dataset.mvs]=s.value;renderMVP()});
