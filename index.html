@@ -656,7 +656,7 @@ function mvpResults(games,roster,mvpvotos,now,extra){
   const names=new Set(roster.map(r=>r.nome)),by={},win={};
   for(const g of games.filter(g=>mvpGame(g,now))){
     const base=[...g.a,...g.b];const cand=[...new Set(base.length<10&&extra?[...base,...extra(g)]:base)].filter(n=>names.has(n)),closeAt=mvpCloseAt(g.data),counts={};let total=0;
-    for(const v of Object.values(mvpvotos||{})){const x=v.v&&v.v[g.id];if(!x||!cand.includes(x.nome)||!cand.includes(v.jogador)||x.nome===v.jogador||(x.t&&x.t>closeAt))continue;/* só conta o voto de quem jogou */counts[x.nome]=(counts[x.nome]||0)+1;total++}
+    for(const v of Object.values(mvpvotos||{})){const x=v.v&&v.v[g.id];if(!x||!cand.includes(x.nome)||v.ok===false||(v.ok!==true&&(!cand.includes(v.jogador)||x.nome===v.jogador))||(x.t&&x.t>closeAt))continue;/* só conta o voto de quem jogou */counts[x.nome]=(counts[x.nome]||0)+1;total++}
     const open=now<=closeAt,max=Math.max(0,...Object.values(counts));
     const winners=!open&&max>0?Object.keys(counts).filter(n=>counts[n]===max):[];
     by[g.id]={open,closeAt,counts,total,winners,cand,max};if(winners.length)win[g.id]=winners;
@@ -909,7 +909,7 @@ function renderGames(){
   $('gsel').innerHTML=[...mg].reverse().map(g=>`<option value="${g.id}"${g.id===gsel?' selected':''}>${fdt(g.data)}${g.cancelado?' · não houve jogo':g.r?'':' · falta o resultado'}</option>`).join('');
   const sg=mg.filter(g=>g.id===gsel);
   $('glist').innerHTML=sg.map(g=>g.cancelado?`<div class="card game"><h3>${fdt(g.data)} · Não houve jogo${acts(g)}</h3>${g.motivo?`<p style="margin:0;grid-column:1/-1" class="tag">${esc(g.motivo)}</p>`:''}</div>`:
-    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${team(g.a,g.r,'Equipa 1'+(g.coletes==='a'?' · coletes':''),g.atr||[])}${team(g.b,INV[g.r],'Equipa 2'+(g.coletes==='b'?' · coletes':''),g.atr||[])}</div>`).join('');
+    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${MVP.by[g.id]&&!MVP.by[g.id].open&&MVP.by[g.id].total?`<div style="grid-column:1/-1">${mvpBars(MVP.by[g.id])}</div>`:''}${team(g.a,g.r,'Equipa 1'+(g.coletes==='a'?' · coletes':''),g.atr||[])}${team(g.b,INV[g.r],'Equipa 2'+(g.coletes==='b'?' · coletes':''),g.atr||[])}</div>`).join('');
 }
 var gsel=null;
 /* Jogos → "Os meus jogos": só os jogos de quem está ligado, com o resultado do seu lado */
@@ -1900,6 +1900,10 @@ function renderMyCard(){renderConta();renderInvites();renderPushAsk();const mp=m
   $('mycard').innerHTML=`<div class="row" style="justify-content:space-between"><div class="row">${avatar(mp,'av big-av')}<div><b>${esc(mp)}</b><br><span class="tag" style="margin:0">O teu perfil</span></div></div><button class="btn pri" data-card="${esc(mp)}" type="button">Ver o meu cartão</button></div>`}
 
 /* ---------- MVP ---------- */
+/* todos os votos do MVP, sem dizer quem votou em quem */
+function mvpBars(m){const L=Object.entries(m.counts||{}).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt'));if(!L.length)return'';
+  return `<div style="margin-top:10px;display:grid;gap:6px" aria-label="Votos do MVP">${L.map(([n,c])=>{const w=m.winners.includes(n);
+    return `<div style="display:grid;grid-template-columns:minmax(0,7.5em) 1fr 2.2em;gap:8px;align-items:center;font-size:14px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${w?'font-weight:800':''}">${w?'🏆 ':''}${esc(shortName(n))}</span><span style="height:12px;border-radius:6px;background:light-dark(rgba(0,0,0,.07),rgba(255,255,255,.08));overflow:hidden"><i style="display:block;height:100%;width:${Math.round(c/m.max*100)}%;border-radius:6px;background:${w?'var(--gold)':'light-dark(#c9b9b3,#5a4a4a)'}"></i></span><b style="text-align:right">${c}</b></div>`}).join('')}<span class="tag" style="margin:2px 0 0">${m.total} voto${m.total===1?'':'s'} no total · os votos são anónimos</span></div>`}
 function renderMVP(){
   const mp=myPlayer(),now=Date.now();
   const open=games.filter(g=>MVP.by[g.id]&&MVP.by[g.id].open).sort((a,b)=>a.data<b.data?-1:1);
@@ -1909,7 +1913,7 @@ function renderMVP(){
     h+=`<div class="card mvp" style="margin-bottom:14px"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">Vota no MVP</h2><span class="tag" style="margin:0">Jogo de ${fdt(g.data)} · fecha ${fdt(iso(new Date(m.closeAt)))} às 23:59 · ${m.total} voto${m.total===1?'':'s'}</span></div>${mine?`<span class="tag">O teu voto: <b>${esc(mine.nome)}</b></span>`:''}</div>
     ${!me.id?'<p class="tag" style="margin:8px 0 0">Inicia sessão para votar.</p>':!mp?'<p class="tag" style="margin:8px 0 0">A tua conta tem de estar associada a um jogador para votar.</p>':!m.cand.includes(mp)?'<p class="tag" style="margin:8px 0 0">Só vota quem jogou neste jogo.</p>':
     (()=>{const sv=mvpSel[g.id]??(mine?mine.nome:'');return `<div class="row" style="margin:10px 0 0;gap:8px;flex-wrap:nowrap"><select data-mvs="${g.id}" aria-label="Escolhe o MVP" style="flex:1 1 auto;min-width:0"><option value="">— escolhe o jogador —</option>${m.cand.filter(n=>n!==mp).sort((a,b)=>a.localeCompare(b,'pt')).map(n=>`<option${n===sv?' selected':''}>${esc(n)}</option>`).join('')}</select><button type="button" class="btn pri" style="white-space:nowrap;flex:none" data-mv="${g.id}" ${!sv||(mine&&mine.nome===sv)?'disabled':''}>${mine?'Mudar voto':'Confirmar'}</button></div><p class="tag" style="margin:6px 0 0">Podes mudar o voto até fechar. Os resultados só aparecem no fim. Não podes votar em ti.</p>`})()}</div>`}
-  if(lastClosed&&MVP.by[lastClosed.id].total){const m=MVP.by[lastClosed.id];h+=`<div class="card mvp" style="margin-bottom:14px"><span class="tag" style="margin:0">MVP do jogo de ${fdt(lastClosed.data)}</span><p class="big" style="margin:2px 0 0">${m.winners.length?esc(m.winners.join(' e '))+' <span class="tag">+1 ponto · '+m.max+' voto'+(m.max>1?'s':'')+'</span>':'Sem votos'}</p></div>`}
+  if(lastClosed&&MVP.by[lastClosed.id].total){const m=MVP.by[lastClosed.id];h+=`<div class="card mvp" style="margin-bottom:14px"><span class="tag" style="margin:0">MVP do jogo de ${fdt(lastClosed.data)}</span><p class="big" style="margin:2px 0 0">${m.winners.length?esc(m.winners.join(' e '))+' <span class="tag">+1 ponto · '+m.max+' voto'+(m.max>1?'s':'')+'</span>':'Sem votos'}</p>${mvpBars(m)}</div>`}
   $('mvpA').innerHTML=h;$('mvpB').innerHTML=h;
 }
 var mvpSel={};
@@ -2098,7 +2102,7 @@ let lastRole=null;
 let mvpPub={},mvpAbertos={},privT=0,privBusy=false,pagsSnap={},caixaSnap={};
 async function syncPrivados(force){if(!window.SB||privBusy||(!force&&Date.now()-privT<60e3))return;privBusy=true;privT=Date.now();
   try{const [mv,mq]=await Promise.all([window.SB.rpc('mvp_votos'),isTes()?Promise.resolve(null):window.SB.rpc('minhas_quotas')]);
-    if(mv&&!mv.error){const pub={},ab={};(mv.data||[]).forEach((r,i)=>{if(r.nome){pub['r'+i]={jogador:r.jogador,v:{[r.g]:{nome:r.nome,t:r.t}}}}else ab[r.g]=(ab[r.g]||0)+1});mvpPub=pub;mvpAbertos=ab}
+    if(mv&&!mv.error){const pub={},ab={};(mv.data||[]).forEach((r,i)=>{if(r.nome){pub['r'+i]={ok:r.ok,v:{[r.g]:{nome:r.nome,t:r.t}}}}else ab[r.g]=(ab[r.g]||0)+1});mvpPub=pub;mvpAbertos=ab}
     if(isTes()){pags=pagsSnap;caixa=caixaSnap}else if(mq&&!mq.error&&mq.data){pags=mq.data.pags||{};caixa=mq.data.caixa||{}}
   }catch(x){}privBusy=false;refresh()}
 function refresh(){

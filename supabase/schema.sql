@@ -226,15 +226,21 @@ revoke all on function public.minhas_quotas() from public, anon;
 grant execute on function public.minhas_quotas() to authenticated;
 
 -- Votos do MVP: enquanto a votação está aberta só se sabe quantos votaram;
--- depois de fechar (3 dias após o jogo, 23:59 de Lisboa) devolve os votos para contar o vencedor
+-- depois de fechar (3 dias após o jogo, 23:59 de Lisboa) devolve cada voto SEM dizer quem votou:
+-- só o nome votado e "ok" (o voto conta: quem votou jogou nesse jogo e não votou em si próprio)
 create or replace function public.mvp_votos() returns jsonb
 language sql stable security definer set search_path = public as $$
   select case when not public.membro() then '[]'::jsonb else coalesce(jsonb_agg(x), '[]'::jsonb) end from (
     select case when f.fechado
-             then jsonb_build_object('g', e.key, 'jogador', d.data->>'jogador', 'nome', e.value->>'nome', 't', e.value->'t')
+             then jsonb_build_object('g', e.key, 'nome', e.value->>'nome', 't', e.value->'t',
+                    'ok', (d.data->>'jogador') is distinct from (e.value->>'nome')
+                          and (jsonb_array_length(coalesce(j.data->'a', '[]')) + jsonb_array_length(coalesce(j.data->'b', '[]')) < 10
+                               or coalesce(j.data->'a', '[]') ? (d.data->>'jogador') or coalesce(j.data->'b', '[]') ? (d.data->>'jogador')))
              else jsonb_build_object('g', e.key) end as x
-    from public.docs d, jsonb_each(coalesce(d.data->'v', '{}'::jsonb)) e,
-         lateral (select e.key ~ '^g[0-9]{8}$' and
+    from public.docs d
+    cross join lateral jsonb_each(coalesce(d.data->'v', '{}'::jsonb)) e
+    left join public.docs j on j.col = 'jogos' and j.id = e.key
+    cross join lateral (select e.key ~ '^g[0-9]{8}$' and
                   (to_date(substr(e.key, 2), 'YYYYMMDD') + 4)::timestamp at time zone 'Europe/Lisbon' <= now() as fechado) f
     where d.col = 'mvpvotos') q
 $$;
