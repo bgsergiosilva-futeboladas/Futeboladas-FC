@@ -1435,7 +1435,7 @@ const fdtc=d=>{const [,m,dd]=d.split('-');return +dd+' '+MES[m-1].slice(0,3).toL
 function renderFora(){const box=$('cfora'),mp=myPlayer();box.classList.toggle('hide',!me.id||!mp);if(!me.id||!mp)return;
   const L=minhaFora(),b=$('cforab');if(document.activeElement&&b.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   if(L.length&&!box.dataset.init){box.dataset.init=1;box.open=true}
-  const q1=nextThu(today()),PRE=[['Próximo jogo',q1,q1],['2 semanas',q1,addD(q1,7)],['1 mês',today(),addD(today(),30)]];
+  const q1=nextThu(today()),PRE=[['1 jogo',q1,q1],['2 semanas',q1,addD(q1,7)],['1 mês',today(),addD(today(),30)]];
   const prev=foraSel.de&&foraSel.ate&&foraSel.ate>=foraSel.de?quintasEntre(foraSel.de,foraSel.ate):[];
   b.innerHTML=`<p class="tag" style="margin:0 0 10px">Férias, lesão ou trabalho? Ficas como “Não vou” nos jogos desse período e não recebes lembretes.</p>
   ${L.map(f=>{const n=quintasEntre(f.de,f.ate).length;return `<div class="fora-it"><span class="fora-ic">✈️</span><span class="fora-tx"><b>${fdtc(f.de)}${f.de===f.ate?'':' → '+fdtc(f.ate)}</b><span>${n?n+' jogo'+(n>1?'s':'')+' de fora':'Sem jogos neste período'}</span></span><button class="btn no" type="button" data-foradel="${f.de}|${f.ate}">Cancelar</button></div>`}).join('')}
