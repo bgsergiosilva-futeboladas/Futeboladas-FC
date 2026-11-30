@@ -2139,8 +2139,8 @@ function renderHof(){const box=$('hof');if(!box)return;
     +(cur.length?`<details class="card hof-ep"><summary><b>Época ${EPOCA}</b><span class="tag" style="margin:0">em curso · lidera ${esc(shortName(cur[0].nome))}</span></summary>${podio(cur)}<p class="tag" style="margin:6px 0 0">A classificação só fica no Hall of Fame no fim da época.</p></details>`:'')
     +eps.map(([ep,h],i)=>season(ep,h,i===0)).join('')}
 /* ---------- comparar dois jogadores (carreira toda) ---------- */
-function cmpNomes(nome){const s=new Set();for(const g of careerGames())for(const n of [...g.a,...g.b])if(n!==SUB&&n!==nome)s.add(n);
-  const act=n=>roster.some(r=>r.nome===n&&r.ativo!==false);return [...s].sort((a,b)=>act(b)-act(a)||a.localeCompare(b,'pt'))}
+function cmpNomes(nome){/* só jogadores que ainda jogam (plantel ativo) */
+  return roster.filter(r=>r.ativo!==false&&r.nome!==nome).map(r=>r.nome).sort((a,b)=>a.localeCompare(b,'pt'))}
 function compararHTML(a,b){if(!b)return'';const G=careerGames(),A=career(a,G),B=career(b,G),o=A.opp[b]||{j:0,v:0,d:0},m=A.mates[b]||{j:0,v:0,d:0};
   const qa=conquistas(A).filter(x=>x.ok).length,qb=conquistas(B).filter(x=>x.ok).length;
   const row=(l,x,y,fx=v=>v)=>`<tr><td class="${x>y?'win':''}">${fx(x)}</td><th>${l}</th><td class="${y>x?'win':''}">${fx(y)}</td></tr>`;
@@ -2209,7 +2209,7 @@ function openCard(nome){
   ${dr.azar?`<p class="pc-line">🙈 Dupla azarada: <b>${esc(dr.azar[0])}</b> · ${dr.azar[1].v} vitórias em ${dr.azar[1].j} jogos juntos</p>`:''}
   ${dr.fregues?`<p class="pc-line">😎 Freguês: <b>${esc(dr.fregues[0])}</b> · ganhaste ${dr.fregues[1].v} de ${dr.fregues[1].j} jogos contra ele</p>`:''}
   ${dr.carrasco?`<p class="pc-line">😤 Carrasco: <b>${esc(dr.carrasco[0])}</b> · perdeste ${dr.carrasco[1].d} de ${dr.carrasco[1].j} jogos contra ele</p>`:''}`:''}`:'<p class="pc-line" style="margin-top:12px">Ainda sem jogos registados.</p>'}
-  <h3 class="pc-h3">Comparar</h3><select id="pccmpsel" aria-label="Comparar com outro jogador"><option value="">— comparar ${esc(shortName(nome))} com… —</option>${cmpNomes(nome).map(n=>`<option>${esc(n)}</option>`).join('')}</select><div id="pccmp"></div>
+  ${r.ativo!==false&&roster.some(x=>x.nome===nome)?`<h3 class="pc-h3">Comparar</h3><select id="pccmpsel" aria-label="Comparar com outro jogador"><option value="">— comparar ${esc(shortName(nome))} com… —</option>${cmpNomes(nome).map(n=>`<option>${esc(n)}</option>`).join('')}</select><div id="pccmp"></div>`:''}
   </div>
   <div data-pt="conq"${pctab==='conq'?'':' class="hide"'}>
   <p class="pc-line" style="margin-top:12px"><b>${cq.filter(x=>x.ok).length} de ${cq.length}</b> conquistas desbloqueadas na carreira.</p>
