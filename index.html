@@ -278,7 +278,7 @@ details summary{list-style:none}details summary::-webkit-details-marker{display:
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .tl{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.tl b{display:block;font-size:20px;font-weight:800}.tl span{font-size:11px;color:var(--mute);line-height:1.2;display:block}
 .pc-line{margin:6px 0;font-size:14px}
-.itabs{display:flex;width:100%;box-sizing:border-box}.itabs label{flex:1}.itabs span{width:100%;justify-content:center;padding:0 6px;box-sizing:border-box}
+.itabs{display:flex;width:100%;box-sizing:border-box}.itabs label{flex:1}.itabs span{width:100%;justify-content:center;padding:0 4px;box-sizing:border-box;white-space:nowrap;font-size:14px}
 .hnext{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}.hn-d{flex:none;width:58px;height:62px;border-radius:16px;background:linear-gradient(160deg,var(--red),var(--red2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.hn-d b{font:400 28px/1 Anton,Impact,sans-serif}.hn-d span{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .hn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hn-t>b{font-size:17px}.hn-t>span:last-child{font-size:14px;color:var(--mute)}.hn-go{font-size:22px;color:var(--mute);flex:none}
 .hav a{display:flex;align-items:center;gap:10px;padding:8px 0;text-decoration:none;color:inherit;font-size:15px}.hav a+a{border-top:1px solid var(--line)}.hav a span:nth-child(2){flex:1}
@@ -463,26 +463,29 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="card hide" id="pushAsk" style="margin-bottom:16px"></div>
 
 <section id="v-classificacao">
-<div class="seg itabs" role="tablist" aria-label="Secções do início" style="margin-bottom:14px"><label><input type="radio" name="itab" value="inicio" checked><span>Início</span></label><label><input type="radio" name="itab" value="tabela"><span>Tabela</span></label><label><input type="radio" name="itab" value="hof"><span>Hall of Fame</span></label></div>
+<div class="seg itabs" role="tablist" aria-label="Secções do início" style="margin-bottom:14px"><label><input type="radio" name="itab" value="inicio" checked><span>Início</span></label><label><input type="radio" name="itab" value="jogo"><span>Último jogo</span></label><label><input type="radio" name="itab" value="tabela"><span>Tabela</span></label><label><input type="radio" name="itab" value="premios"><span>Prémios</span></label></div>
 <div data-it="inicio">
 <div id="hnext"></div>
 <div id="havisos"></div>
+<div class="card hide" id="mypos" style="margin-bottom:12px;display:flex;align-items:center;gap:14px"></div>
 <div id="wrapA"></div>
+</div>
+<div data-it="jogo" class="hide">
 <div id="mvpA"></div>
 <div id="hcron"></div>
-<div class="card hide" id="mypos" style="margin-bottom:12px;display:flex;align-items:center;gap:14px"></div>
-<div id="htop"></div>
-<h2>Prémios</h2><div class="grid" id="prizes"></div>
 </div>
 <div data-it="tabela" class="hide">
+<div id="htop"></div>
 <div class="card stand-w"><table id="tab"></table></div>
 <p class="tag mbh hide" id="tabhint" style="margin:8px 0 0">Toca num jogador para ver forma, MVP, capitão, atrasos e todas as estatísticas.</p>
 <div class="row" style="margin:10px 0 0;justify-content:flex-end"><button class="btn" type="button" data-shtab>📤 Partilhar tabela</button></div>
 <h2>Destaques</h2><div class="grid" id="stats"></div>
 <p class="tag" style="margin:16px 0 0">Pontos: vitória 3, empate 1, derrota 0; +1 ao capitão da equipa vencedora quando os capitães são sorteados e escolhem as equipas (com equipas automáticas não há este ponto); +1 ao MVP de cada jogo; −1 por atraso. Desempate pela % de vitórias. Os substitutos não entram na classificação.</p>
 </div>
-<div data-it="hof" class="hide">
-<h2 class="hide">🏛️ Hall of Fame</h2><div id="hof"></div>
+<div data-it="premios" class="hide">
+<h2 style="margin-top:0">Prémios da época</h2><div class="grid" id="prizes"></div>
+<h2>🏛️ Hall of Fame</h2><div id="hof"></div>
+</div>
 </div>
 </section>
 
@@ -2171,18 +2174,19 @@ function renderHome(){
   const av=[];
   if(mp){const r=roster.find(x=>x.nome===mp),k=today().slice(0,7);
     if(r&&typeof cellState==='function'){const dev=monthsList().filter(m=>m<=k&&cellState(r,m)==='falta');if(dev.length)av.push(['💶',`${dev.length>1?'Tens '+dev.length+' quotas por pagar':'Quota de '+mname(dev[0]).split(' ')[0]+' por pagar'} (${euro(dev.reduce((x,m)=>x+feeOf(m),0))})`,'#pagamentos'])}
-    for(const f of minhaFora())av.push(['✈️',`Ausência marcada: ${foraTxt(f)}`,'#convocatoria'])}
-  $('havisos').innerHTML=av.length?`<div class="card hav" style="margin-bottom:14px">${av.map(([i,tx,h])=>`<a href="${h}"><span>${i}</span><span>${esc(tx)}</span><span class="hn-go">›</span></a>`).join('')}</div>`:'';
+    for(const f of minhaFora())av.push(['✈️',`Ausência marcada: ${foraTxt(f)}`,'#convocatoria'])
+    for(const g of games.filter(g=>MVP.by[g.id]&&MVP.by[g.id].open&&MVP.by[g.id].cand.includes(mp)&&!(((mvpvotos[me.id]||{}).v||{})[g.id])))av.unshift(['🏆',`Vota no MVP do jogo de ${fdtc(g.data)}`,'#jogo'])}
+  $('havisos').innerHTML=av.length?`<div class="card hav" style="margin-bottom:14px">${av.map(([i,tx,h])=>`<a href="${h}"${h==='#jogo'?' data-goitab="jogo"':''}><span>${i}</span><span>${esc(tx)}</span><span class="hn-go">›</span></a>`).join('')}</div>`:'';
   /* crónica do último jogo */
   const ult=[...games].filter(played).sort((a,b)=>a.data<b.data?1:-1)[0],C=ult?cronica(ult):null;
-  $('hcron').innerHTML=C?`<div class="card" style="margin-bottom:14px"><article class="cron" style="margin:0"><span class="cron-k">Crónica · ${fdt(ult.data)}</span><h4>${esc(C.titulo)}</h4><p class="lead">${esc(C.P[0])}</p></article><div class="row" style="justify-content:space-between;margin-top:10px"><a href="#jogos" class="tag" data-hcron="${ult.id}" style="margin:0">Ler a crónica toda ›</a><button class="btn" type="button" data-shg="${ult.id}">📤 Partilhar</button></div></div>`:'';
+  $('hcron').innerHTML=C?`<div class="card" style="margin-bottom:14px">${cronicaHTML(ult)}<div class="row" style="justify-content:space-between;margin-top:12px"><a href="#jogos" class="tag" data-hcron="${ult.id}" style="margin:0">Ver o jogo em Jogos ›</a><button class="btn" type="button" data-shg="${ult.id}">📤 Partilhar</button></div></div>`:(MVP&&$('mvpA').innerHTML?'':'<div class="card"><p style="margin:0">Ainda não há jogos com resultado nesta época.</p></div>');
   /* top 3 */
   const S=standings(games,roster,MVP.win).list.filter(x=>x.J>0);
-  $('htop').innerHTML=S.length>=3?`<div class="card" style="margin-bottom:6px"><div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:15px">Top 3 da época</h3><a href="#" data-gotabela class="tag" style="margin:0">Ver a tabela ›</a></div><div class="hof-pod">${[1,0,2].map(i=>`<button type="button" class="hp p${i+1}" data-card="${esc(S[i].nome)}"><span class="hpm">${['🥇','🥈','🥉'][i]}</span>${avatar(S[i].nome,'av')}<b>${esc(shortName(S[i].nome))}</b><span>${S[i].pts} pts</span></button>`).join('')}</div></div>`:'';
+  $('htop').innerHTML=S.length>=3?`<div class="card" style="margin-bottom:14px"><h3 style="margin:0;font-size:15px">Top 3 da época</h3><div class="hof-pod">${[1,0,2].map(i=>`<button type="button" class="hp p${i+1}" data-card="${esc(S[i].nome)}"><span class="hpm">${['🥇','🥈','🥉'][i]}</span>${avatar(S[i].nome,'av')}<b>${esc(shortName(S[i].nome))}</b><span>${S[i].pts} pts</span></button>`).join('')}</div></div>`:'';
 }
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-hv]');if(v){e.preventDefault();cAuto=false;cdate=proxJogoData();renderConv();const b=$('mine').querySelector(`[data-v="${v.dataset.hv}"]`);if(b&&!b.disabled)b.click();setTimeout(renderHome,600);return}
-  if(e.target.closest('[data-gotabela]')){e.preventDefault();itab='tabela';renderHome();window.scrollTo({top:0});return}
+  const gi=e.target.closest('[data-goitab]');if(gi){e.preventDefault();itab=gi.dataset.goitab;renderHome();window.scrollTo({top:0});return}
   const h=e.target.closest('[data-hcron]');if(h){const g=games.find(x=>x.id===h.dataset.hcron);if(g){gview='todos';month=mkey(g.data);gsel=g.id}}});
 function openCard(nome){
   const s=playerStats(nome),r=roster.find(x=>x.nome===nome)||{};
