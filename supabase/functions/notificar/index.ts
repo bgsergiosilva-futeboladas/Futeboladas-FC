@@ -1,7 +1,8 @@
 // Futeboladas FC — envio de notificações no telemóvel (Supabase Edge Function "notificar")
 //
 // É chamada a cada 30 minutos pelo agendamento (pg_cron) e só envia nestas horas de Lisboa:
-//   Segunda 08:30· todos              · inscrições abertas para quinta
+//   Segunda 08:30–11:59 · todos       · inscrições abertas para quinta
+//   Segunda 09:00–11:59 · MVP eleito (parabéns) e todos (quem ganhou)
 //   Terça 21h    · quem não respondeu · lembrete
 //   Quarta 21h   · quem não respondeu · último aviso (fecha às 23:59)
 //   Quinta 18h   · convocados         · equipas publicadas / capitães sorteados
@@ -72,10 +73,10 @@ export function planear(now: Date, D: Any) {
   // janelas de 2–3 horas em vez de uma só meia hora: se uma chamada do agendamento falhar, a seguinte ainda envia
   // (cada aviso tem uma chave por dia em notif_log, por isso nunca sai repetido)
   const abre = L.dow === 1 && ((L.hora === 8 && L.min >= 30) || (L.hora >= 9 && L.hora < 12));
-  const mvpAbre = L.dow === 4 && L.hora >= 22; // quinta 22h–23:59 // quinta 22h: fim do jogo, abre a votação do MVP
+  const mvpAbre = L.dow === 4 && L.hora >= 22; // quinta 22h–23:59: fim do jogo, abre a votação do MVP
   const manha = L.dow === 5 && L.hora >= 8 && L.hora % 2 === 0 && L.min < 30; // sexta: 8h, 10h, 12h … 22h
   const mvpLembra = (L.dow === 5 || L.dow === 6 || L.dow === 0) && [10, 15, 20].includes(L.hora) && L.min < 30; // sex/sáb/dom: 3 lembretes por dia
-  const mvpVencedor = L.dow === 1 && L.hora >= 9 && L.hora < 12; // segunda 09:00–11:59 // segunda 09:00: parabéns ao MVP
+  const mvpVencedor = L.dow === 1 && L.hora >= 9 && L.hora < 12; // segunda 09:00–11:59: MVP eleito (parabéns + anúncio a todos)
   const atraso = L.dia === 1 && L.hora >= 10 && L.hora < 13; // dia 1, 10:00: alerta a quem ficou com quotas de meses anteriores por pagar
   if (!abre && !manha && !mvpAbre && !mvpLembra && !mvpVencedor && !atraso && !((L.hora === 21 && L.min < 30) || (L.dow === 4 && L.hora >= 18 && L.hora < 21))) return out;
   // contas → jogador e perfis
