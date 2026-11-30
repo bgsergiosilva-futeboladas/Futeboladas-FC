@@ -289,7 +289,7 @@ async function tratarChuva(sb: Any, D: Any, agora: Date) {
   const g = D.jogos[`g${L.data.replace(/-/g, "")}`];
   if (g && g.cancelado) return [];
   // sem coordenadas guardadas em "Dados do campo", usa Palmeira (Braga): a previsão é por zona, chega
-  const lat = parseFloat(D.campo.lat ?? "41.592"), lon = parseFloat(D.campo.lon ?? "-8.427");
+  const lat = parseFloat(D.campo.lat || "41.592"), lon = parseFloat(D.campo.lon || "-8.427");
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return [];
   const { data: ja } = await sb.from("notif_log").select("chave").eq("chave", "chuva@" + L.data);
   if (ja && ja.length) return [];
