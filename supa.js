@@ -276,14 +276,22 @@ const resolveReady = window.__fbReady;
 window.FB = { sair: async () => { try { localStorage.removeItem('fbLoginAt'); } catch (e) {} await sb.auth.signOut({ scope: 'local' }); location.replace(location.pathname); }, email: () => user && user.email, vapid: VAPID_PUBLIC };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(e => console.warn('sw', e));
 
+// ao abrir a app o Supabase pode avisar duas vezes da sessão (ex.: renovação do token); só a primeira entrada conta,
+// senão a segunda escondia o ecrã de entrada antes de os dados chegarem
+let entrando = false;
 async function enter(session) {
+  if (entrando) return;
+  entrando = true;
+  try { return await entrar(session); } finally { entrando = false; }
+}
+async function entrar(session) {
   user = session.user;
   marcaLogin();
   if (session.user.app_metadata && session.user.app_metadata.mudar_pass) return forcedPasswordScreen();
   let acc;
   try { acc = await access(); } catch (e) { return show(`<h2>Sem ligação</h2><p class="au-txt">Não foi possível contactar o servidor. Verifica a internet e volta a abrir a app.</p>`); }
   if (!acc.member && !acc.pending) return blockedScreen();
-  if (started) { hideAuth(); return; }
+  if (started) { if (!window.__hideSplash) hideAuth(); return; }
   started = true;
   const espera = new Promise((r) => setTimeout(r, Math.max(0, MIN_ENTRADA - (Date.now() - T0))));
   await loadAll(); subscribe();
