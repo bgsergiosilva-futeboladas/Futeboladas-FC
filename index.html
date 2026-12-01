@@ -1991,42 +1991,46 @@ function cronicaFactos(g){if(!g||!played(g))return null;
 function cronica(g){const F=cronicaFactos(g);if(!F)return null;
   const lista=L=>L.length<=1?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
   let h=0;for(const ch of g.id)h=(h*31+ch.charCodeAt(0))>>>0;let u=0;const pick=a=>a[(h+(u++)*7)%a.length];
-  const dd=DIA[dobj(g.data).getDay()],dia=dd==='sábado'||dd==='domingo'?dd:dd+'-feira';
-  const quando=pick([`Na noite de ${dia}, ${+g.data.slice(8)} de ${MES[+g.data.slice(5,7)-1].toLowerCase()}`,`${dia[0].toUpperCase()+dia.slice(1)} à noite, ${+g.data.slice(8)} de ${MES[+g.data.slice(5,7)-1].toLowerCase()}`]);
-  /* "a Equipa Coletes de Gonçalo Brás" / "a Equipa S/ Coletes" */
-  const eq=k=>`a ${F.lab[k]}`+(F.cap[k]?` de ${F.cap[k]}`:''),nomeEq=k=>F.lab[k];
+  const sh=shortName,dd=DIA[dobj(g.data).getDay()],dia=dd==='sábado'||dd==='domingo'?dd:dd+'-feira';
+  const D2=dia[0].toUpperCase()+dia.slice(1),dm=`${+g.data.slice(8)} de ${MES[+g.data.slice(5,7)-1].toLowerCase()}`;
+  const quando=pick([`${D2}, ${dm}, 21h, relva sintética a brilhar`,`Mais uma ${dia} à noite no FUT7 Palmeira`,`${D2}, 21h, catorze heróis e uma bola`,`Noite de ${dia} em Palmeira, ${dm}`]);
+  /* "a malta de coletes do Gonçalo" / "a Equipa S/ Coletes" */
+  const eq=k=>`a ${F.lab[k]}`+(F.cap[k]?` do ${sh(F.cap[k])}`:'');
   let titulo;const P1=[],P2=[],P3=[];
-  if(!F.w){titulo=pick(['Tudo igual no FUT7','Ninguém levou a melhor','Empate na quinta à noite']);
-    P1.push(`${quando}, ${eq('a')} e ${eq('b')} não se conseguiram separar no FUT7 Palmeira e o jogo terminou empatado.`)}
-  else{const W=nomeEq(F.w);
-    titulo=F.surpresa?pick([`A ${W} contra todas as previsões`,`Tomba-gigantes: a ${W} surpreende`]):pick([`Noite da ${W}`,`A ${W} leva a melhor`,`Vitória para a ${W}`]);
-    P1.push(`${quando}, ${eq(F.w)} ${pick(['venceu','bateu','levou a melhor sobre'])} ${eq(F.l)} no FUT7 Palmeira.`);
-    if(F.surpresa)P1.push(pick(['Uma vitória com sabor a surpresa: olhando para os pontos por jogo de cada um, era a equipa mais fraca em campo.','No papel, olhando para os pontos por jogo de cada um, os vencedores eram os menos favoritos, mas o campo disse outra coisa.']))}
+  if(!F.w){titulo=pick(['Ninguém quis ir para casa triste','Empate: todos contentes, ninguém satisfeito','Muito suor, zero vencedores','Paz no balneário: empate']);
+    P1.push(`${quando}: ${eq('a')} e ${eq('b')} andaram uma hora a correr para no fim ficar tudo igual. ${pick(['Ao menos a cerveja sabe igual para todos.','Um empate daqueles que ninguém festeja nem lamenta.','Os árbitros, se houvesse, agradeciam.'])}`)}
+  else{const W=F.lab[F.w],L=F.lab[F.l];
+    titulo=F.surpresa?pick([`Contra tudo e contra todos: a ${W} manda`,`Tomba-gigantes! A ${W} faz das suas`,`Ninguém dava nada por eles: a ${W} ganha`]):pick([`A ${W} manda na quinta`,`Festa na ${W}`,`A ${W} leva os três pontos para casa`,`Quinta à noite é da ${W}`]);
+    {const v=pick(['despachou','passou por cima de','levou a melhor sobre','não deu hipóteses a']),r=eq(F.l).slice(2),lig=v==='passou por cima de'?'passou por cima da ':v==='não deu hipóteses a'?'não deu hipóteses à ':v+' a ';
+     P1.push(`${quando}: ${eq(F.w)} ${lig}${r}.`)}
+    if(F.surpresa)P1.push(pick(['E atenção, que nas contas dos pontos por jogo eram os menos favoritos. Dizem que a bola é redonda por algum motivo.','No papel eram os mais fracos. Felizmente ninguém joga em papel.','Os números diziam o contrário, mas os números nunca calçaram umas chuteiras.']));
+    else P1.push(pick([`Do lado da ${L}, já se ouvia a frase do costume: "para a semana é que é".`,`A ${L} ainda está a tentar perceber o que aconteceu.`,`A ${L} saiu de cabeça baixa e com promessas de vingança.`,'']))}
   if(F.mvp){const n=F.mvp.n,v=F.mvp.v+' voto'+(F.mvp.v>1?'s':'');
-    if(n.length===1){titulo+=', '+shortName(n[0])+' brilha';P1.push(pick([`A figura da noite foi ${n[0]}, eleito MVP pelos colegas com ${v}.`,`${n[0]} foi o homem do jogo: os colegas deram-lhe ${v} e o prémio de MVP.`]))}
-    else P1.push(`O prémio de MVP foi repartido por ${lista(n)}, com ${v} cada.`)}
+    if(n.length===1){titulo+=pick([`, ${sh(n[0])} de estrela`,`. ${sh(n[0])} em modo craque`,` e ${sh(n[0])} rouba o show`]);
+      P1.push(pick([`O craque da noite foi o ${n[0]}: ${v} da malta e o MVP no bolso. Vai ser insuportável no grupo durante uma semana.`,`${n[0]} esteve noutro campeonato e os colegas reconheceram: ${v} e MVP. Já pediu para lhe chamarem "mister".`,`MVP para o ${n[0]}, com ${v}. Diz-se que já está a treinar o discurso de agradecimento.`]))}
+    else P1.push(`O MVP foi a meias entre ${lista(n)}, com ${v} cada. Partilhar é bonito, mas a taça só há uma.`)}
   /* a tabela e as séries */
-  if(F.lider)P2.push(pick([`Na tabela, ${F.lider} aproveitou para subir ao primeiro lugar.`,`A jornada mexeu com a tabela: ${F.lider} é o novo líder.`]));
-  if(F.serieV.length){const [n,k]=F.serieV[0],o=F.serieV.slice(1),nm=n===F.lider?pick(['O novo líder','E não pára']):shortName(n);
-    P2.push(nm==='E não pára'?`E não pára: são já ${k} vitórias seguidas.`:pick([`${nm} está imparável e soma ${k} vitórias seguidas`,`${nm} continua em grande forma, com ${k} vitórias consecutivas`])+(o.length?`, e ${lista(o.map(([n,k])=>shortName(n)+' ('+k+')'))} também ${o.length>1?'seguem':'segue'} a ganhar.`:'.'))}
-  if(F.fimV.length)P2.push(`Do outro lado, chegou ao fim a série de ${lista(F.fimV.map(([n,k])=>k+' vitórias de '+shortName(n)))}.`);
-  if(F.fimD.length)P2.push(`${F.fimD.length>1?'Quem':'Quem'} respira de alívio ${F.fimD.length>1?'são':'é'} ${lista(F.fimD.map(([n,k])=>shortName(n)+', que acaba com '+k+' derrotas seguidas'))}.`);
-  if(F.serieD.length)P2.push(`Já ${lista(F.serieD.map(([n,k])=>shortName(n)+' ('+k+' derrotas seguidas)'))} ${F.serieD.length>1?'atravessam':'atravessa'} uma fase difícil.`);
+  if(F.lider)P2.push(pick([`Na tabela há novo dono da cadeira: o ${F.lider} sobe ao primeiro lugar e já anda de peito feito.`,`Mudança no topo: ${F.lider} é o novo líder. A coroa pesa, mas fica-lhe bem.`]));
+  if(F.serieV.length){const [n,k]=F.serieV[0],o=F.serieV.slice(1);
+    P2.push(pick([`O ${sh(n)} está on fire: ${k} vitórias seguidas. Alguém o pare, por favor.`,`${sh(n)} não sabe o que é perder há ${k} jogos e já se nota na maneira como entra no campo.`,`${k} vitórias seguidas para o ${sh(n)}. Comprem-lhe um bilhete do Euromilhões.`])+(o.length?` Também em boa onda: ${lista(o.map(([n,k])=>sh(n)+' ('+k+')'))}.`:''))}
+  for(const [n,k] of F.fimV)P2.push(pick([`Acabou a festa do ${sh(n)}: a série de ${k} vitórias foi à vida.`,`O ${sh(n)} vinha com ${k} vitórias seguidas e esta noite voltou à terra.`]));
+  for(const [n,k] of F.fimD)P2.push(pick([`Aleluia para o ${sh(n)}! Acabou o pesadelo de ${k} derrotas seguidas.`,`O ${sh(n)} já pode voltar a sorrir: ${k} derrotas depois, lá voltou a não perder.`]));
+  for(const [n,k] of F.serieD)P2.push(pick([`O ${sh(n)} vai em ${k} derrotas seguidas. Força, campeão, a maré há de virar.`,`${k} derrotas seguidas para o ${sh(n)}. Já se fala em mudar de chuteiras, ou de equipa, ou de desporto.`]));
   /* marcos de jogos com um retrato bem-disposto do jogador */
   const retrato=(n,c)=>{const pv=c.V/c.J,dr=duplasRivais(c),f=[];
-    f.push(`${c.V} vitórias em ${c.J} jogos (${pct(pv)}), ${pv>=.55?pick(['o que nesta casa já é dizer muito','números de quem não veio só para fazer exercício']):pv<.4?pick(['e a vitória ainda lhe deve umas quantas visitas','prova de que o importante é participar']):pick(['equilibrado como um 0-0 em janeiro','nem carne nem peixe, mas sempre presente','a meio caminho entre a glória e o balneário calado'])}`);
-    if(dr.dupla&&dr.carrasco&&dr.dupla[0]===dr.carrasco[0])f.push(`${shortName(dr.dupla[0])} é ao mesmo tempo a dupla de eleição e o carrasco de serviço: amigos, amigos, bola à parte`);
-    else{if(dr.dupla)f.push(`a dupla de eleição é ${shortName(dr.dupla[0])}`);if(dr.carrasco)f.push(`o carrasco de serviço é ${shortName(dr.carrasco[0])}`)}
-    if(c.mvp)f.push(`já foi MVP ${c.mvp} ${c.mvp>1?'vezes':'vez'}${c.mvp>1?', por isso não estranhem se pedir para marcar os livres':''}`);
+    f.push(`${c.V} vitórias em ${c.J} jogos (${pct(pv)}), ${pv>=.55?pick(['números de quem não veio só para fazer exercício','o que nesta casa já é dizer muito']):pv<.4?pick(['e a vitória ainda lhe deve umas quantas visitas','prova viva de que o importante é participar']):pick(['equilibrado como um 0-0 em janeiro','nem carne nem peixe, mas sempre presente','a meio caminho entre a glória e o balneário calado'])}`);
+    if(dr.dupla&&dr.carrasco&&dr.dupla[0]===dr.carrasco[0])f.push(`o ${sh(dr.dupla[0])} é ao mesmo tempo a dupla de eleição e o carrasco de serviço (amigos, amigos, bola à parte)`);
+    else{if(dr.dupla)f.push(`a alma gémea em campo é o ${sh(dr.dupla[0])}`);if(dr.carrasco)f.push(`o carrasco de estimação é o ${sh(dr.carrasco[0])}`)}
+    if(c.mvp)f.push(`já foi MVP ${c.mvp} ${c.mvp>1?'vezes, por isso não estranhem se pedir para marcar os livres':'vez e ainda fala disso'}`);
     if(c.atr>=3)f.push(`${c.atr} atrasos, mas o trânsito de Braga tem as costas largas`);else if(c.atr===0)f.push('nunca chegou atrasado, um exemplo para o balneário');
     return lista(f)};
   for(const [n,J] of F.marcos){const c=(F.conq.find(x=>x[0]===n)||[])[2]||career(n);
-    P3.push(`${n} completou ${J} jogos nas Futeboladas${J===50?' e entra no clube dos Membros Gold':J===100?' e passa a ser uma Lenda do grupo':''}. Em resumo: ${retrato(n,c)}.`)}
+    P3.push(`🎉 E há bolo! O ${n} chegou aos ${J} jogos${J===50?' e entra no clube dos Membros Gold':J===100?' e já é oficialmente uma Lenda do grupo':''}. O currículo em resumo: ${retrato(n,c)}.`)}
   /* outras conquistas individuais desbloqueadas neste jogo */
   const outras=F.conq.map(([n,L])=>[n,L.filter(x=>!['Membro Gold','Lenda'].includes(x.t))]).filter(([,L])=>L.length);
-  if(outras.length)P3.push(outras.map(([n,L],k)=>`${k?'':'Nas conquistas, '}${shortName(n)} desbloqueou ${L.map(x=>'«'+x.t+'» ('+x.d[0].toLowerCase()+x.d.slice(1)+')').join(' e ')}`).join('; ')+'.');
-  if(F.atr.length)P3.push(`Menos bem esteve${F.atr.length>1?'ram':''} ${lista(F.atr)}: ${F.atr.length>1?'chegaram':'chegou'} atrasado${F.atr.length>1?'s':''} e ${F.atr.length>1?'perdem':'perde'} um ponto.`);
-  return {titulo,P:[P1,P2,P3].filter(x=>x.length).map(x=>x.join(' '))}}
+  if(outras.length)P3.push(outras.map(([n,L],k)=>`${k?'':'Medalhas novas no peito: '}${sh(n)} desbloqueou ${L.map(x=>'«'+x.t+'» ('+x.d[0].toLowerCase()+x.d.slice(1)+')').join(' e ')}`).join('; ')+'.');
+  if(F.atr.length)P3.push(F.atr.length>1?`E a lista dos atrasados: ${lista(F.atr.map(sh))}. Menos um ponto para cada um e um despertador de Natal já encomendado.`:pick([`Nota de rodapé para o ${sh(F.atr[0])}, que chegou atrasado e perde um ponto. O despertador agradece a reforma.`,`O ${sh(F.atr[0])} chegou atrasado: menos um ponto e muita explicação para dar no grupo.`]));
+  return {titulo,P:[P1,P2,P3].filter(x=>x.length).map(x=>x.filter(Boolean).join(' '))}}
 function cronicaHTML(g){const C=cronica(g);if(!C)return'';
   return `<article class="cron"><span class="cron-k">Crónica da jornada</span><h4>${esc(C.titulo)}</h4>${C.P.map((p,i)=>`<p${i?'':' class="lead"'}>${esc(p)}</p>`).join('')}</article>`}
 /* ---------- imagens para partilhar (WhatsApp / Instagram) ---------- */
