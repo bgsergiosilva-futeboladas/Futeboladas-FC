@@ -278,7 +278,7 @@ details summary{list-style:none}details summary::-webkit-details-marker{display:
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .tl{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.tl b{display:block;font-size:20px;font-weight:800}.tl span{font-size:11px;color:var(--mute);line-height:1.2;display:block}
 .pc-line{margin:6px 0;font-size:14px}
-.shb.ig{background:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border:0;box-shadow:0 8px 20px rgba(221,42,123,.35)}.shb{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px!important;padding:0 13px!important;font-size:14px!important}.shb .shi{width:16px;height:16px;flex:none;margin-top:-2px}
+.shb.ig{background:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border:0;box-shadow:0 8px 20px rgba(221,42,123,.35)}.shb{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;flex:none}.shb .shi{width:19px;height:19px;flex:none;margin-top:-2px}.shb.ig{width:52px;height:52px}.shb.ig .shi{width:24px;height:24px}
 .itabs{display:flex;width:100%;box-sizing:border-box}.itabs label{flex:1}.itabs span{width:100%;justify-content:center;padding:0 4px;box-sizing:border-box;white-space:nowrap;font-size:14px}
 .hnext{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}.hn-d{flex:none;width:58px;height:62px;border-radius:16px;background:linear-gradient(160deg,var(--red),var(--red2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.hn-d b{font:400 28px/1 Anton,Impact,sans-serif}.hn-d span{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
 .hn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hn-t>b{font-size:17px}.hn-t>span:last-child{font-size:14px;color:var(--mute)}.hn-go{font-size:22px;color:var(--mute);flex:none}
@@ -478,7 +478,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div data-it="tabela" class="hide">
 <div class="card stand-w"><table id="tab"></table></div>
 <p class="tag mbh hide" id="tabhint" style="margin:8px 0 0">Toca num jogador para ver forma, MVP, capitão, atrasos e todas as estatísticas.</p>
-<div class="row" style="margin:10px 0 0;justify-content:flex-end"><button class="btn shb" type="button" data-shtab><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Partilhar tabela</button></div>
+<div class="row" style="margin:10px 0 0;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shtab><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <h2>Destaques</h2><div class="grid" id="stats"></div>
 <p class="tag" style="margin:16px 0 0">Pontos: vitória 3, empate 1, derrota 0; +1 ao capitão da equipa vencedora quando os capitães são sorteados e escolhem as equipas (com equipas automáticas não há este ponto); +1 ao MVP de cada jogo; −1 por atraso. Desempate pela % de vitórias. Os substitutos não entram na classificação.</p>
 </div>
@@ -534,7 +534,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <p class="tag hide" id="cjsum" style="margin:10px 4px 0"></p>
 <details class="card hide" id="cfora" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">✈️ Vou estar fora</summary><div id="cforab" style="margin-top:8px"></div></details>
 <div class="card hide" id="cteams" style="margin-top:14px"></div>
-<div class="row hide" id="cshare" style="margin:10px 0 0;justify-content:flex-end"><button class="btn shb" type="button" data-shconv><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Partilhar equipas</button></div>
+<div class="row hide" id="cshare" style="margin:10px 0 0;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shconv><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </div>
 <div data-ct="lista" class="hide">
 <div class="two" id="clists" style="margin-top:14px">
@@ -977,9 +977,9 @@ function renderGames(){
   /* no topo: a crónica e os votos do MVP do jogo escolhido */
   {const g=sg[0],m=g&&MVP.by[g.id],C=g&&g.r&&!g.cancelado?cronicaHTML(g):'',bars=m&&!m.open&&m.total?mvpBars(m):'';
    $('gtop').classList.toggle('hide',gview==='meus');
-   $('gtop').innerHTML=C||bars?`<div class="card" style="margin-bottom:14px">${C}${bars?`<h3 style="margin:${C?'16px':'0'} 0 0;font-size:15px">🏆 MVP do jogo de ${fdt(g.data)}</h3>${mvpBars(m)}`:m&&m.open?`<p class="tag" style="margin:12px 0 0">🏆 Votação do MVP a decorrer: os votos aparecem quando fechar. <a href="#classificacao" data-goitab="jogo">Votar ›</a></p>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn shb" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Partilhar resultado</button></div></div>`:''}
+   $('gtop').innerHTML=C||bars?`<div class="card" style="margin-bottom:14px">${C}${bars?`<h3 style="margin:${C?'16px':'0'} 0 0;font-size:15px">🏆 MVP do jogo de ${fdt(g.data)}</h3>${mvpBars(m)}`:m&&m.open?`<p class="tag" style="margin:12px 0 0">🏆 Votação do MVP a decorrer: os votos aparecem quando fechar. <a href="#classificacao" data-goitab="jogo">Votar ›</a></p>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:''}
   $('glist').innerHTML=sg.map(g=>g.cancelado?`<div class="card game"><h3>${fdt(g.data)} · Não houve jogo${acts(g)}</h3>${g.motivo?`<p style="margin:0;grid-column:1/-1" class="tag">${esc(g.motivo)}</p>`:''}</div>`:
-    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn shb" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Partilhar equipas</button></div>`}${team(g.a,g.r,eqNome(g.coletes,'a'),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b'),g.atr||[])}</div>`).join('');
+    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}${team(g.a,g.r,eqNome(g.coletes,'a'),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b'),g.atr||[])}</div>`).join('');
 }
 var gsel=null;
 /* Jogos → "Os meus jogos": só os jogos de quem está ligado, com o resultado do seu lado */
@@ -2108,19 +2108,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shg]
   finally{b.disabled=false}});
 /* ---------- Wrapped: o ano de cada jogador (ano civil), em dezembro e janeiro, imagem de story 1080×1920 ---------- */
 const wrapYear=()=>{const d=new Date(),m=d.getMonth();return m===11?d.getFullYear():m===0?d.getFullYear()-1:null};
-function wrapData(nome,Y){const G=careerGames().filter(g=>g.data.startsWith(Y+'-'));
-  const c=career(nome,G);if(!c.J)return null;
-  const tot={};for(const g of G)for(const n of [...g.a,...g.b])if(n!==SUB)tot[n]=(tot[n]||0)+1;
-  const rankJ=1+Object.values(tot).filter(v=>v>c.J).length;
-  const mes={};for(const g of G){const k=sideOf(g,nome);if(k&&resOf(g,k)==='V')mes[g.data.slice(5,7)]=(mes[g.data.slice(5,7)]||0)+1}
-  const bm=Object.entries(mes).sort((a,b)=>b[1]-a[1])[0];
-  const parceiro=Object.entries(c.mates).filter(([n])=>inRoster(n)).sort((a,b)=>b[1].v-a[1].v||b[1].j-a[1].j)[0];
-  const carrasco=Object.entries(c.opp).filter(([n,x])=>inRoster(n)&&x.d>0).sort((a,b)=>b[1].d-a[1].d||a[1].j-b[1].j)[0];
-  const pv=c.V/c.J,atr=G.reduce((s,g)=>s+(g.atr.includes(nome)?1:0),0);
-  /* variação por jogador e ano: cada um recebe frases diferentes */
-  let hh=0;for(const ch of nome+Y)hh=(hh*31+ch.charCodeAt(0))>>>0;let uu=0;const pick=L=>L[(hh+(uu++)*11)%L.length];
-  const capW=c.capW,E=c.E;
-  /* o "título" do ano: entre os que se aplicam, ganha o mais forte */
+/* títulos do Wrapped: candidatos de cada jogador (força, título, frase) */
+function wrapCands(nome,Y,G,tot){const c=career(nome,G);if(!c.J)return[];
+  const rankJ=1+Object.values(tot).filter(v=>v>c.J).length,pv=c.V/c.J,atr=G.reduce((s,g)=>s+(g.atr.includes(nome)?1:0),0),capW=c.capW,E=c.E;
+  let hh=0;for(const ch of nome+Y+'t')hh=(hh*31+ch.charCodeAt(0))>>>0;let uu=0;const pick=L=>L[(hh+(uu++)*11)%L.length];
   const T=[];
   if(c.J>=8&&pv>=.6)T.push([pv*10,'O Talismã',pick(['Quando jogas, a tua equipa sorri.','Ter-te na equipa é meio caminho andado.','Os capitães lutam por ti no sorteio.'])]);
   if(c.bestW>=5)T.push([c.bestW,'O Imparável',pick([`${c.bestW} vitórias seguidas. Alguém tinha de te parar e ninguém conseguiu.`,'Série de vitórias digna de capa de jornal.'])]);
@@ -2133,8 +2124,32 @@ function wrapData(nome,Y){const G=careerGames().filter(g=>g.data.startsWith(Y+'-
   if(atr>=3)T.push([atr,'O Atrasado Oficial',pick(['O trânsito de Braga já te conhece pelo nome.','Chegas sempre na hora... de outro fuso horário.'])]);
   if(c.J>=8&&pv<.35)T.push([3,'O Resiliente',pick(['Perdeste muito, mas voltaste sempre. Respeito.','A vitória fugiu, tu nunca.'])]);
   if(c.J<=5)T.push([2,'O Turista',pick(['Apareceste pouco, mas quando vieste, vieste.','Edição limitada: poucos jogos, muito estilo.'])]);
-  T.push([0,'O Guerreiro',pick(['Sempre lá, quinta após quinta.','Sem ti não havia 7 contra 7.','Coração na bola, pés no relvado.'])]);
-  const titulo=T.sort((a,b)=>b[0]-a[0])[0].slice(1);
+  return T}
+/* cada título só sai a um jogador: distribui pelos mais fortes primeiro; quem sobra recebe um título "de carácter" diferente dos outros */
+const WRAP_T={};
+function wrapTitulo(nome,Y){const G=careerGames().filter(g=>g.data.startsWith(Y+'-')),key=Y+'|'+G.length+'|'+G.map(g=>g.r).join('');
+  if(!WRAP_T[key]){const tot={};for(const g of G)for(const n of [...g.a,...g.b])if(n!==SUB)tot[n]=(tot[n]||0)+1;
+    const pares=[];for(const n of Object.keys(tot))for(const [sc,t,sub] of wrapCands(n,Y,G,tot))pares.push([sc,n,t,sub]);
+    pares.sort((a,b)=>b[0]-a[0]||a[1].localeCompare(b[1],'pt'));const dado={},usado=new Set();
+    for(const [,n,t,sub] of pares)if(!dado[n]&&!usado.has(t)){dado[n]=[t,sub];usado.add(t)}
+    const POOL=[['O Guerreiro','Sempre lá, quinta após quinta.'],['O Operário','Trabalho sujo feito sem pedir aplausos.'],['O Gladiador','Entra em campo como se fosse a final da Champions.'],['O Maestro','Quando a bola passa por ti, há música.'],['O Lutador','Cada bola dividida tem o teu nome.'],['O Polivalente','Defesa, meio-campo ou baliza: onde for preciso.'],['O Fiel','Faça chuva ou faça sol, a quinta é sagrada.'],['O Pulmão','Correste por dois, às vezes por três.'],['O Artista','Fintas a mais? Nunca são demais.'],['O Motor','Sem ti a equipa não arranca.'],['O Estratega','Pensas o jogo dois passes à frente.'],['O Coração','Dás tudo, mesmo quando o placard não ajuda.'],['O Bombeiro','Apagas fogos na defesa como ninguém.'],['O Furacão','Quando arrancas, ninguém te apanha.'],['O Cerebral','Pouco barulho, muita cabeça.'],['O Ponta-de-lança','Cheiras a baliza a quilómetros.']];
+    const resto=Object.keys(tot).filter(n=>!dado[n]).sort((a,b)=>a.localeCompare(b,'pt'));let hp=0;for(const ch of String(Y))hp=hp*31+ch.charCodeAt(0);
+    const livres=POOL.filter(([t])=>!usado.has(t));resto.forEach((n,k)=>{dado[n]=livres[(k+hp)%livres.length]||POOL[0]});
+    WRAP_T[key]=dado}
+  return WRAP_T[key][nome]||['O Guerreiro','Sempre lá, quinta após quinta.']}
+function wrapData(nome,Y){const G=careerGames().filter(g=>g.data.startsWith(Y+'-'));
+  const c=career(nome,G);if(!c.J)return null;
+  const tot={};for(const g of G)for(const n of [...g.a,...g.b])if(n!==SUB)tot[n]=(tot[n]||0)+1;
+  const rankJ=1+Object.values(tot).filter(v=>v>c.J).length;
+  const mes={};for(const g of G){const k=sideOf(g,nome);if(k&&resOf(g,k)==='V')mes[g.data.slice(5,7)]=(mes[g.data.slice(5,7)]||0)+1}
+  const bm=Object.entries(mes).sort((a,b)=>b[1]-a[1])[0];
+  const parceiro=Object.entries(c.mates).filter(([n])=>inRoster(n)).sort((a,b)=>b[1].v-a[1].v||b[1].j-a[1].j)[0];
+  const carrasco=Object.entries(c.opp).filter(([n,x])=>inRoster(n)&&x.d>0).sort((a,b)=>b[1].d-a[1].d||a[1].j-b[1].j)[0];
+  const pv=c.V/c.J,atr=G.reduce((s,g)=>s+(g.atr.includes(nome)?1:0),0);
+  /* variação por jogador e ano: cada um recebe frases diferentes */
+  let hh=0;for(const ch of nome+Y)hh=(hh*31+ch.charCodeAt(0))>>>0;let uu=0;const pick=L=>L[(hh+(uu++)*11)%L.length];
+  const capW=c.capW,E=c.E;
+  const titulo=wrapTitulo(nome,Y);
   const frases={
     jogos:rankJ===1?pick(['Ninguém jogou mais. Respeito.','Rei da presença: ninguém jogou mais.']):rankJ<=3?`Pódio da assiduidade: ${rankJ}.º lugar`:pick([`O ${rankJ}.º com mais jogos`,`${rankJ}.º no ranking da presença`,`Lugar ${rankJ} entre os mais presentes`]),
     parceiroT:pick(['Parceiro do ano','A tua alma gémea em campo','Dupla de ouro']),
@@ -2167,7 +2182,7 @@ function renderWrap(){const box=$('wrapA'),Y=wrapYear(),mp=myPlayer(),w=Y&&mp?wr
 document.addEventListener('click',async e=>{const b=e.target.closest('#wrapgo');if(!b)return;const Y=wrapYear(),w=wrapData(myPlayer(),Y);if(!w)return;b.disabled=true;
   const cv=await imgWrapped(w);b.disabled=false;
   const el=document.createElement('div');el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','O meu '+Y);
-  el.innerHTML=`<div class="pcard" style="max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;padding:16px"><button class="pc-x" type="button" data-wx aria-label="Fechar">✕</button><img src="${cv.toDataURL('image/png')}" alt="O meu ${Y} nas Futeboladas: ${w.c.J} jogos, ${w.c.V} vitórias" style="width:100%;max-width:320px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)"><button class="btn shb ig" type="button" data-wsh style="margin-top:14px"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Partilhar no Instagram</button><p class="tag" style="margin:8px 0 0">Escolhe Instagram e depois “Story”. No computador, a imagem é guardada.</p></div>`;
+  el.innerHTML=`<div class="pcard" style="max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;padding:16px"><button class="pc-x" type="button" data-wx aria-label="Fechar">✕</button><img src="${cv.toDataURL('image/png')}" alt="O meu ${Y} nas Futeboladas: ${w.c.J} jogos, ${w.c.V} vitórias" style="width:100%;max-width:320px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)"><button class="btn shb ig" aria-label="Partilhar no Instagram" title="Partilhar no Instagram" type="button" data-wsh style="margin-top:14px"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="tag" style="margin:8px 0 0">Escolhe Instagram e depois “Story”. No computador, a imagem é guardada.</p></div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';
   el.addEventListener('click',async ev=>{if(ev.target===el||ev.target.closest('[data-wx]')){el.remove();document.body.style.overflow='';return}
     if(ev.target.closest('[data-wsh]'))await partilharImg(cv,'futeboladas-wrapped-'+Y+'.png','Futeboladas Wrapped '+Y+' ⚽ #FuteboladasWrapped')})});
@@ -2228,7 +2243,7 @@ function renderHome(){
   $('havisos').innerHTML=av.length?`<div class="card hav" style="margin-bottom:14px">${av.map(([i,tx,h])=>`<a href="${h}"${h==='#jogo'?' data-goitab="jogo"':''}><span>${i}</span><span>${esc(tx)}</span><span class="hn-go">›</span></a>`).join('')}</div>`:'';
   /* crónica do último jogo */
   const ult=[...games].filter(played).sort((a,b)=>a.data<b.data?1:-1)[0],C=ult?cronica(ult):null;
-  $('hcron').innerHTML=C?`<div class="card" style="margin-bottom:14px">${cronicaHTML(ult)}<div class="row" style="justify-content:space-between;margin-top:12px"><a href="#jogos" class="tag" data-hcron="${ult.id}" style="margin:0">Ver o jogo em Jogos ›</a><button class="btn shb" type="button" data-shg="${ult.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Partilhar</button></div></div>`:(MVP&&$('mvpA').innerHTML?'':'<div class="card"><p style="margin:0">Ainda não há jogos com resultado nesta época.</p></div>');
+  $('hcron').innerHTML=C?`<div class="card" style="margin-bottom:14px">${cronicaHTML(ult)}<div class="row" style="justify-content:space-between;margin-top:12px"><a href="#jogos" class="tag" data-hcron="${ult.id}" style="margin:0">Ver o jogo em Jogos ›</a><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${ult.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:(MVP&&$('mvpA').innerHTML?'':'<div class="card"><p style="margin:0">Ainda não há jogos com resultado nesta época.</p></div>');
 
 }
 document.addEventListener('click',e=>{
