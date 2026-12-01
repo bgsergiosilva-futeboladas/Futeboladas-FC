@@ -2340,6 +2340,22 @@ function placarHTML(g,comNomes){if(!g||!played(g))return'';const INVR={V:'D',E:'
   const lado=k=>{const r=k==='a'?g.r:INVR[g.r],nm=g.coletes?eqNome(g.coletes,k):'Equipa do '+shortName((g.modo!=='auto'&&g[k][0]!==SUB?g[k][0]:g[k].find(n=>n!==SUB))||'');
     return `<div class="pl-l${r==='V'?' win':''}"><span class="pl-r ${r}">${r==='V'?'🏆 ':''}${RL[r]}</span><b>${esc(nm)}</b>${comNomes?`<span class="pl-n">${g[k].map(n=>esc(shortName(n))).join(' · ')}</span>`:''}</div>`};
   return `<div class="card placar" style="margin-bottom:12px"><span class="tag" style="margin:0 0 8px;display:block;text-align:center">${DIA[dobj(g.data).getDay()].replace(/^./,c=>c.toUpperCase())}, ${fdt(g.data)} · resultado final</span><div class="plc">${lado('a')}<span class="pl-vs">vs</span>${lado('b')}</div></div>`}
+/* ---------- arrastar para o lado muda de separador (Início, Convocatória, Quotas, Jogadores, Jogos e o cartão do jogador) ---------- */
+(()=>{let x0=null,y0=0,t0=0,alvo=null;
+  const vis=el=>el&&!el.classList.contains('hide')&&el.offsetParent!==null;
+  const lista=root=>[...root.querySelectorAll('.seg[role="tablist"]')].find(t=>vis(t)&&t.querySelector('input[type=radio]'));
+  addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.target;
+    if(t.closest('input,select,textarea,canvas,.ticker,.tk,.scroll,.stand-w,[data-noswipe]'))return x0=null;
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();alvo=t},{passive:true});
+  addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*.6||Date.now()-t0>700)return;
+    const sh=alvo.closest('.sheet'),root=sh||document.querySelector('main section:not(.hide)');if(!root)return;
+    const tl=lista(root);if(!tl)return;
+    const ins=[...tl.querySelectorAll('input[type=radio]')].filter(i=>vis(i.closest('label')));const k=ins.findIndex(i=>i.checked);
+    const n=ins[k+(dx<0?1:-1)];if(!n)return;
+    n.checked=true;n.dispatchEvent(new Event('change',{bubbles:true}));
+    const sc=sh?sh.querySelector('.pcard'):null;if(sc)sc.scrollTo({top:0});else window.scrollTo({top:0})},{passive:true});
+})();
 function openCard(nome){
   const s=playerStats(nome),r=roster.find(x=>x.nome===nome)||{};
   const c=career(nome),cq=conquistas(c),dr=duplasRivais(c);

@@ -251,6 +251,8 @@ const marcaLogin = () => { try { localStorage.removeItem('fbLoginAt'); } catch (
 
 /* ------------------------------------------------------------------ arranque */
 let user = null, started = false, owner = false;
+// o ecrã de entrada fica pelo menos 3 s quando o login já está memorizado (para se ler a frase)
+const T0 = Date.now(), MIN_ENTRADA = 3000;
 async function access() {
   const uid = user.id;
   const [{ data: d }, { data: a }, { data: p }] = await Promise.all([
@@ -281,10 +283,11 @@ async function enter(session) {
   let acc;
   try { acc = await access(); } catch (e) { return show(`<h2>Sem ligação</h2><p class="au-txt">Não foi possível contactar o servidor. Verifica a internet e volta a abrir a app.</p>`); }
   if (!acc.member && !acc.pending) return blockedScreen();
-  hideAuth();
-  if (started) return;
+  if (started) { hideAuth(); return; }
   started = true;
+  const espera = new Promise((r) => setTimeout(r, Math.max(0, MIN_ENTRADA - (Date.now() - T0))));
   await loadAll(); subscribe();
+  await espera; hideAuth();
   resolveReady({ db, U, me: { id: user.id, owner } });
   // o administrador pode retirar o acesso a qualquer momento (ex.: jogador "Saiu")
   const recheck = async () => { try { const a = await access(); if (!a.member && !a.pending) { await sb.auth.signOut({ scope: 'local' }); location.replace(location.pathname + '?saiu=1'); } } catch (e) {} };
