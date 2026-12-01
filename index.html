@@ -1703,11 +1703,12 @@ function renderPay(){
   const avs=Object.entries(propostas).filter(([,p])=>p.tipo==='pagamento'&&p.estado==='pendente').sort((a,b)=>a[1].t-b[1].t);
   $('pavisos').classList.toggle('hide',!avs.length);
   if(avs.length)keepSel($('pavisos'),()=>$('pavisos').innerHTML=`<h2 style="margin:0 0 6px">Pagamentos MB WAY avisados (${avs.length})</h2><p class="tag" style="margin:0 0 6px">Confirma na tua app MB WAY que o dinheiro chegou antes de aprovar.</p><ul class="plist">`+avs.map(([id,p])=>`<li style="flex-wrap:wrap"><span style="flex:1 1 14em"><b>${esc(p.autor)}</b> · ${euro(p.doc.valor)}<br><span class="tag" style="margin:0">${p.doc.meses.map(mname).join(', ')} · ${new Date(p.t).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></span><span class="mini" style="flex-wrap:wrap"><input type="text" data-mbnota="${id}" placeholder="Nota (se recusar)" style="width:10em;min-height:36px"><button class="btn ok" data-mba="${id}">Confirmar</button><button class="btn no" data-mbr="${id}">Não recebi</button></span></li>`).join('')+'</ul>');
-  /* quotas recebidas este mês pela data do pagamento (inclui meses pagos adiantados) */
-  const cc={rec:Object.entries(pags).reduce((t,[k,d])=>t+Object.values(d.pagos||{}).filter(p=>(p.data||'').slice(0,7)===cur).reduce((u,p)=>u+(p.valor??feeOf(k)),0),0)};
+  /* a quota do mês atual: quantos pagaram e quanto já entrou dessa quota, seja qual for o dia em que foi paga (inclui quem pagou adiantado) */
   const due=roster.filter(r=>['pago','falta'].includes(cellState(r,cur)));const paidN=due.filter(r=>cellState(r,cur)==='pago').length;
-  $('psum').innerHTML=[['Saldo em caixa',euro(L.saldo),L.saldo<0?'owe':''],['Quotas em dívida',euro(L.owe),'owe'],[mname(cur),paidN+'/'+due.length+' pagaram',''],['Quotas recebidas em '+MES[+cur.slice(5)-1].toLowerCase(),euro(cc.rec),'']]
-    .map(([t,v,c])=>`<div class="card stat"><span>${t}</span><b class="${c}">${v}</b></div>`).join('');
+  const recQ=Object.values((pags[cur]||{}).pagos||{}).reduce((u,p)=>u+(p.valor??feeOf(cur)),0),espQ=due.length*feeOf(cur);
+  const nome=MES[+cur.slice(5)-1].toLowerCase();
+  $('psum').innerHTML=[['Saldo em caixa',euro(L.saldo),L.saldo<0?'owe':'',''],['Quotas em dívida',euro(L.owe),'owe','Inclui a quota de '+nome],['Quota de '+nome,paidN+'/'+due.length+' pagaram','',''],['Recebido da quota de '+nome,euro(recQ),'','de '+euro(espQ)]]
+    .map(([t,v,c,sub])=>`<div class="card stat"><span>${t}</span><b class="${c}">${v}</b>${sub?`<div>${sub}</div>`:''}</div>`).join('');
   /* registo de quotas do mês */
   const nxt=mkAdd(cur,1),pmonths=[...new Set([...L.ms,nxt])];if(!pgFrom||pgAuto||!pmonths.includes(pgFrom))pgFrom=cur;/* no dia 1 passa sozinho para o mês novo */const K=pgFrom,fee=feeOf(K);
   renderPgWarn();
