@@ -278,6 +278,9 @@ details summary{list-style:none}details summary::-webkit-details-marker{display:
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .tl{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.tl b{display:block;font-size:20px;font-weight:800}.tl span{font-size:11px;color:var(--mute);line-height:1.2;display:block}
 .pc-line{margin:6px 0;font-size:14px}
+.plc{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}.pl-vs{align-self:center;font:400 20px Anton,Impact,sans-serif;color:var(--mute)}
+.pl-l{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);min-width:0}.pl-l.win{border-color:var(--gold);background:linear-gradient(160deg,light-dark(#fff6dc,#3d3220),var(--glass2))}
+.pl-l b{font:400 18px/1.1 Anton,Impact,sans-serif;letter-spacing:.01em}.pl-r{font:800 12px var(--f);color:#fff;padding:3px 10px;border-radius:999px}.pl-r.V{background:var(--win)}.pl-r.E{background:var(--draw)}.pl-r.D{background:var(--loss)}.pl-n{font-size:12px;color:var(--mute);line-height:1.4}
 body.inicio #foot{display:none}body.inicio main{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}body.inicio [data-it="inicio"]>:last-child>.card:last-child,body.inicio [data-it="inicio"]>.card:last-child{margin-bottom:0!important}
 [data-it="inicio"]>div>.card,[data-it="inicio"]>.card{margin-bottom:12px!important}
 .hav{padding-top:6px!important;padding-bottom:6px!important}
@@ -487,6 +490,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="wrapA"></div>
 </div>
 <div data-it="jogo" class="hide">
+<div id="hres"></div>
 <div id="mvpA"></div>
 <div id="hcron"></div>
 </div>
@@ -993,7 +997,7 @@ function renderGames(){
   /* no topo: a crónica e os votos do MVP do jogo escolhido */
   {const g=sg[0],m=g&&MVP.by[g.id],C=g&&g.r&&!g.cancelado?cronicaHTML(g):'',bars=m&&!m.open&&m.total?mvpBars(m):'';
    $('gtop').classList.toggle('hide',gview==='meus');
-   $('gtop').innerHTML=C||bars?`<div class="card" style="margin-bottom:14px">${C}${bars?`<h3 style="margin:${C?'16px':'0'} 0 0;font-size:15px">🏆 MVP do jogo de ${fdt(g.data)}</h3>${mvpBars(m)}`:m&&m.open?`<p class="tag" style="margin:12px 0 0">🏆 Votação do MVP a decorrer: os votos aparecem quando fechar. <a href="#classificacao" data-goitab="jogo">Votar ›</a></p>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:''}
+   $('gtop').innerHTML=(g&&g.r&&!g.cancelado?placarHTML(g,false):'')+(C||bars?`<div class="card" style="margin-bottom:14px">${C}${bars?`<h3 style="margin:${C?'16px':'0'} 0 0;font-size:15px">🏆 MVP do jogo de ${fdt(g.data)}</h3>${mvpBars(m)}`:m&&m.open?`<p class="tag" style="margin:12px 0 0">🏆 Votação do MVP a decorrer: os votos aparecem quando fechar. <a href="#classificacao" data-goitab="jogo">Votar ›</a></p>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:'')}
   $('glist').innerHTML=sg.map(g=>g.cancelado?`<div class="card game"><h3>${fdt(g.data)} · Não houve jogo${acts(g)}</h3>${g.motivo?`<p style="margin:0;grid-column:1/-1" class="tag">${esc(g.motivo)}</p>`:''}</div>`:
     `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}${team(g.a,g.r,eqNome(g.coletes,'a'),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b'),g.atr||[])}</div>`).join('');
 }
@@ -2262,6 +2266,7 @@ function renderHome(){
     for(const g of games.filter(g=>MVP.by[g.id]&&MVP.by[g.id].open&&MVP.by[g.id].cand.includes(mp)&&!(((mvpvotos[me.id]||{}).v||{})[g.id])))av.unshift(['🏆',`Vota no MVP do jogo de ${fdtc(g.data)}`,'#jogo'])}
   $('havisos').innerHTML=av.length?`<div class="card hav" style="margin-bottom:14px">${av.map(([i,tx,h])=>`<a href="${h}"${h==='#jogo'?' data-goitab="jogo"':''}><span>${i}</span><span>${esc(tx)}</span><span class="hn-go">›</span></a>`).join('')}</div>`:'';
   /* crónica do último jogo */
+  {const u=[...games].filter(played).sort((a,b)=>a.data<b.data?1:-1)[0];$('hres').innerHTML=placarHTML(u,true)}
   const ult=[...games].filter(played).sort((a,b)=>a.data<b.data?1:-1)[0],C=ult?cronica(ult):null;
   $('hcron').innerHTML=C?`<div class="card" style="margin-bottom:14px">${cronicaHTML(ult)}<div class="row" style="justify-content:space-between;margin-top:12px"><a href="#jogos" class="tag" data-hcron="${ult.id}" style="margin:0">Ver o jogo em Jogos ›</a><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${ult.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:(MVP&&$('mvpA').innerHTML?'':'<div class="card"><p style="margin:0">Ainda não há jogos com resultado nesta época.</p></div>');
 
@@ -2330,6 +2335,11 @@ function abrirMissoes(){const mp=myPlayer();if(!mp)return;const k=today().slice(
   document.body.appendChild(el);document.body.style.overflow='hidden';
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-mx]')){el.remove();document.body.style.overflow=''}})}
 document.addEventListener('click',e=>{if(e.target.closest('#missgo'))abrirMissoes()});
+/* placar do jogo: as duas equipas, quem ganhou e (opcional) quem jogou */
+function placarHTML(g,comNomes){if(!g||!played(g))return'';const INVR={V:'D',E:'E',D:'V'},RL={V:'Vitória',E:'Empate',D:'Derrota'};
+  const lado=k=>{const r=k==='a'?g.r:INVR[g.r],nm=g.coletes?eqNome(g.coletes,k):'Equipa do '+shortName((g.modo!=='auto'&&g[k][0]!==SUB?g[k][0]:g[k].find(n=>n!==SUB))||'');
+    return `<div class="pl-l${r==='V'?' win':''}"><span class="pl-r ${r}">${r==='V'?'🏆 ':''}${RL[r]}</span><b>${esc(nm)}</b>${comNomes?`<span class="pl-n">${g[k].map(n=>esc(shortName(n))).join(' · ')}</span>`:''}</div>`};
+  return `<div class="card placar" style="margin-bottom:12px"><span class="tag" style="margin:0 0 8px;display:block;text-align:center">${DIA[dobj(g.data).getDay()].replace(/^./,c=>c.toUpperCase())}, ${fdt(g.data)} · resultado final</span><div class="plc">${lado('a')}<span class="pl-vs">vs</span>${lado('b')}</div></div>`}
 function openCard(nome){
   const s=playerStats(nome),r=roster.find(x=>x.nome===nome)||{};
   const c=career(nome),cq=conquistas(c),dr=duplasRivais(c);
