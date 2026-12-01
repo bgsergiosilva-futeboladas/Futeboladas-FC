@@ -278,6 +278,13 @@ details summary{list-style:none}details summary::-webkit-details-marker{display:
 .pc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 10px}
 .tl{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.tl b{display:block;font-size:20px;font-weight:800}.tl span{font-size:11px;color:var(--mute);line-height:1.2;display:block}
 .pc-line{margin:6px 0;font-size:14px}
+body.inicio #foot{display:none}
+[data-it="inicio"]>div>.card,[data-it="inicio"]>.card{margin-bottom:12px!important}
+.hav{padding-top:6px!important;padding-bottom:6px!important}
+#mypos{padding-top:12px;padding-bottom:12px}#mypos>div:first-child{width:50px!important;height:50px!important;padding-top:9px!important;font-size:26px!important}
+.wrapc{padding-top:14px;padding-bottom:14px}.wrapc p{font-size:26px!important}
+.mline{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:14px;padding-top:12px;padding-bottom:12px;font:inherit;color:inherit;text-align:left;cursor:pointer}.mline>b{flex:1;font-size:15px;font-weight:600}.mrings{display:flex;gap:4px}
+.mring{width:22px;height:22px}.mring circle{fill:none;stroke-width:3}.mring circle:first-child{stroke:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.12))}.mring circle+circle{stroke:var(--red);transform:rotate(-90deg);transform-origin:center;stroke-linecap:round}.mring.ok circle+circle{stroke:var(--gold)}.mring path{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .miss .ms{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0}.miss .ms+.ms{border-top:1px solid var(--line)}
 .ms-l{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--f);background:var(--glass2);border:1px solid var(--line);color:var(--mute)}.ms.ok .ms-l{background:var(--gold);border-color:var(--gold);color:#2a1a00;font-size:15px}
 .ms-t{display:flex;flex-direction:column;gap:6px;min-width:0}.ms-t b{font-size:14px;font-weight:600}.ms-t i{display:block;height:6px;border-radius:3px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));position:relative;overflow:hidden}.ms-t i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,var(--red),var(--gold));border-radius:3px}
@@ -927,7 +934,7 @@ function view(){
   for(const s of all)$('v-'+s).classList.toggle('hide',s!==v);
   const VT={classificacao:['Início',''],jogos:['Jogos','Resultados por mês'],novo:['Registar jogo',''],convocatoria:['Convocatória','Quintas às 21h00 · Fut7 Palmeira'],equipas:['Equipas','Automáticas ou sorteio de capitães'],pagamentos:['Quotas','Pagamentos e caixa'],jogadores:['Jogadores','Plantel e acessos']};
   if(curView!==v){scrollTo(0,0);if(v==='convocatoria')delete $('cteams').dataset.k}   /* cada página abre sempre no topo; a apresentação das equipas repete ao entrar */
-  curView=v;$('vt').textContent=VT[v][0];if($('vm').dataset.v!==v){$('vm').dataset.v=v;$('vm').innerHTML=MASCOT[v]||''}$('vs').textContent=v==='classificacao'?seasonMeta:VT[v][1];
+  curView=v;document.body.classList.toggle('inicio',v==='classificacao'&&typeof itab!=='undefined'&&itab==='inicio');$('vt').textContent=VT[v][0];if($('vm').dataset.v!==v){$('vm').dataset.v=v;$('vm').innerHTML=MASCOT[v]||''}$('vs').textContent=v==='classificacao'?seasonMeta:VT[v][1];
   for(const a of $('nav').children)a.classList.toggle('on',a.dataset.k===v||(v==='novo'&&a.dataset.k==='jogos'));
   if(v==='novo'&&!formOpen){startEdit(null);return}
   if(v!=='novo'&&(myLock||formOpen))dropLock();
@@ -2230,9 +2237,10 @@ function compararHTML(a,b){if(!b)return'';const G=careerGames(),A=career(a,G),B=
 document.addEventListener('change',e=>{if(e.target.id!=='pccmpsel')return;$('pccmp').innerHTML=compararHTML($('pcard').dataset.n,e.target.value)});
 /* ---------- Início: o essencial ao abrir a app ---------- */
 var itab='inicio';
-document.addEventListener('change',e=>{if(e.target.name!=='itab')return;itab=e.target.value;for(const d of document.querySelectorAll('[data-it]'))d.classList.toggle('hide',d.dataset.it!==itab);window.scrollTo({top:0})});
+document.addEventListener('change',e=>{if(e.target.name!=='itab')return;itab=e.target.value;document.body.classList.toggle('inicio',itab==='inicio');for(const d of document.querySelectorAll('[data-it]'))d.classList.toggle('hide',d.dataset.it!==itab);window.scrollTo({top:0})});
 function proxJogoData(){let n=nextThu(today());if(n===today()&&jogoComecou(n))n=addD(n,7);return n}
 function renderHome(){
+  document.body.classList.toggle('inicio',curView==='classificacao'&&itab==='inicio');
   for(const r of document.querySelectorAll('.itabs input'))r.checked=r.value===itab;
   for(const d of document.querySelectorAll('[data-it]'))d.classList.toggle('hide',d.dataset.it!==itab);
   const mp=myPlayer(),n=proxJogoData(),P=presence(n),c=P.go.length+P.subs.length,mine=mp&&P.map[mp];
@@ -2245,8 +2253,7 @@ function renderHome(){
     else if(mine)estado=mine.vai?(P.go.includes(mp)?'Estás confirmado ✅':`Estás em lista de espera (${P.wait.indexOf(mp)+1}.º).`):'Disseste que não vais.';
     else estado=notOpen?'As inscrições abrem segunda às 08:30.':closed?'Não respondeste a tempo.':'Ainda não respondeste.';
     if(!notOpen&&!closed&&!t&&!(mine&&mine.fora))acoes=`<div class="row" style="gap:8px;margin-top:12px"><button class="btn ${mine&&mine.vai?'ok':''}" type="button" data-hv="1" style="flex:1">Vou</button><button class="btn ${mine&&!mine.vai?'pri':''}" type="button" data-hv="0" style="flex:1">Não vou</button></div>`}
-  const kl=t&&Array.isArray(t.a)?classico(t.a,t.b):null;
-  $('hnext').innerHTML=`<a class="card hnext" href="#convocatoria" style="margin-bottom:14px"><span class="hn-d"><b>${+n.slice(8)}</b><span>${MES[+n.slice(5,7)-1].slice(0,3)}</span></span><span class="hn-t"><span class="tag" style="margin:0">Próximo jogo · ${dd} às 21h00</span><b>${notOpen?'Inscrições ainda fechadas':t?'Equipas publicadas':`${c}/${MAXJ} confirmados`}</b><span>${estado}</span></span><span class="hn-go">›</span></a>${acoes?`<div class="card" style="margin:-8px 0 14px;padding-top:4px">${acoes.replace('margin-top:12px','margin-top:8px')}</div>`:''}${kl?`<p class="card" style="margin:-6px 0 14px;font-size:14px">${classicoTxt(kl)}</p>`:''}`;
+  $('hnext').innerHTML=`<div class="card" style="margin-bottom:12px"><a class="hnext" href="#convocatoria"><span class="hn-d"><b>${+n.slice(8)}</b><span>${MES[+n.slice(5,7)-1].slice(0,3)}</span></span><span class="hn-t"><span class="tag" style="margin:0">Próximo jogo · ${dd} às 21h00</span><b>${notOpen?'Inscrições ainda fechadas':t?'Equipas publicadas':`${c}/${MAXJ} confirmados`}</b><span>${estado}</span></span><span class="hn-go">›</span></a>${acoes}</div>`;
   /* avisos pessoais */
   const av=[];
   if(mp){const r=roster.find(x=>x.nome===mp),k=today().slice(0,7);
@@ -2313,9 +2320,16 @@ function missoesEstado(n,k){const G=games.filter(g=>played(g)&&g.data.startsWith
 function missoesHist(n){const ks=[...new Set(games.filter(played).map(g=>g.data.slice(0,7)))].sort(),cur=today().slice(0,7);if(!ks.includes(cur))ks.push(cur);
   return ks.map(k=>({k,n:missoesEstado(n,k).filter(x=>x.ok).length,curso:k===cur}))}
 function renderMissoes(){const box=$('hmiss');if(!box)return;const mp=myPlayer();if(!mp){box.innerHTML='';return}
-  const k=today().slice(0,7),M=missoesEstado(mp,k),fim=new Date(+k.slice(0,4),+k.slice(5),0).getDate()-new Date().getDate();
-  box.innerHTML=`<div class="card miss" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0;font-size:16px">🎯 Missões de ${MES[+k.slice(5)-1].toLowerCase()}</h3><span class="tag" style="margin:0">${M.filter(x=>x.ok).length}/3 · ${fim>0?'faltam '+fim+' dia'+(fim>1?'s':''):'último dia'}</span></div>
-  ${M.map(m=>`<div class="ms${m.ok?' ok':''}"><span class="ms-l">${m.ok?'✓':m.nivel[0]}</span><span class="ms-t"><b>${esc(m.t)}</b><i style="--p:${m.tgt?Math.round(m.cur/m.tgt*100):0}%"></i></span><span class="ms-n">${m.cur}/${m.tgt}</span></div>`).join('')}</div>`}
+  const k=today().slice(0,7),M=missoesEstado(mp,k),ok=M.filter(x=>x.ok).length;
+  const anel=m=>{const p=m.tgt?m.cur/m.tgt:0,C=2*Math.PI*9;return `<svg class="mring${m.ok?' ok':''}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-p)}"/>${m.ok?'<path d="M8 12.5l2.5 2.5L16 9.5"/>':''}</svg>`};
+  box.innerHTML=`<button type="button" class="card mline" id="missgo" aria-label="Missões de ${MES[+k.slice(5)-1].toLowerCase()}: ${ok} de 3 completas. Ver detalhes"><span>🎯</span><b>Missões de ${MES[+k.slice(5)-1].toLowerCase()}</b><span class="mrings">${M.map(anel).join('')}</span><span class="tag" style="margin:0">${ok}/3</span><span class="hn-go">›</span></button>`}
+function abrirMissoes(){const mp=myPlayer();if(!mp)return;const k=today().slice(0,7),M=missoesEstado(mp,k),fim=new Date(+k.slice(0,4),+k.slice(5),0).getDate()-new Date().getDate();
+  const el=document.createElement('div');el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Missões do mês');
+  el.innerHTML=`<div class="pcard miss"><button class="pc-x" type="button" data-mx aria-label="Fechar">✕</button><h2 style="margin:0 44px 2px 0">🎯 Missões de ${MES[+k.slice(5)-1].toLowerCase()}</h2><p class="tag" style="margin:0 0 8px">${M.filter(x=>x.ok).length} de 3 completas · ${fim>0?'faltam '+fim+' dia'+(fim>1?'s':''):'último dia'}. Não dão pontos: dão um selo no teu cartão.</p>
+  ${M.map(m=>`<div class="ms${m.ok?' ok':''}"><span class="ms-l">${m.ok?'✓':m.nivel[0]}</span><span class="ms-t"><b>${esc(m.t)}</b><i style="--p:${m.tgt?Math.round(m.cur/m.tgt*100):0}%"></i></span><span class="ms-n">${m.cur}/${m.tgt}</span></div>`).join('')}</div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';
+  el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-mx]')){el.remove();document.body.style.overflow=''}})}
+document.addEventListener('click',e=>{if(e.target.closest('#missgo'))abrirMissoes()});
 function openCard(nome){
   const s=playerStats(nome),r=roster.find(x=>x.nome===nome)||{};
   const c=career(nome),cq=conquistas(c),dr=duplasRivais(c);
