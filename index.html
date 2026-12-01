@@ -411,6 +411,15 @@ body.au-on{overflow:hidden;position:fixed;inset:0;overscroll-behavior:none}html:
 .au-link{align-self:flex-end;background:none;border:0;padding:8px 0;font:600 13px var(--f);color:#a3161c;cursor:pointer}.au-link.c{align-self:center}
 .au-err{margin:2px 0 0;min-height:1em;font-size:14px;color:#b3141b}.au-err.ok{color:#1d6b38}
 .au-txt{margin:0;font-size:15px;line-height:1.5;color:#3d3033}
+.ld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:150px}
+.ld-pitch{position:relative;width:64px;height:84px}.ld-ball{position:absolute;left:8px;top:0;width:48px;height:48px;animation:ldb 1s cubic-bezier(.5,0,.5,1) infinite}
+.ld-sh{position:absolute;left:50%;bottom:4px;width:40px;height:8px;margin-left:-20px;border-radius:50%;background:rgba(29,18,20,.22);animation:lds 1s cubic-bezier(.5,0,.5,1) infinite}
+@keyframes ldb{0%,100%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.3,0,.7,.5)}50%{transform:translateY(30px) rotate(180deg) scaleY(.94);animation-timing-function:cubic-bezier(.3,.5,.7,1)}}
+@keyframes lds{0%,100%{transform:scale(.55);opacity:.35}50%{transform:scale(1);opacity:1}}
+.ld-bar{position:relative;width:140px;height:4px;border-radius:2px;background:rgba(179,20,27,.15);overflow:hidden}.ld-bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:2px;background:linear-gradient(90deg,#b3141b,#c9a04a);animation:ldbar 1.2s ease-in-out infinite}
+@keyframes ldbar{0%{left:-40%}100%{left:100%}}.ld-t{font:600 13px var(--f);color:#8a7a72;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.ld-ball,.ld-sh,.ld-bar i{animation-duration:3s}}
+
 .au-note{margin:4px 0 0;text-align:center;font-size:13px;color:#5f4f52}
 .au-foot{margin:auto 0 0;padding-top:10px;text-align:center;font-size:11px;color:#6f6064}
 @keyframes au-draw{to{stroke-dashoffset:0}}
@@ -454,7 +463,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="cf-top"></div><div class="cf-front"><div class="cf-run" id="cfrun"></div></div></div>
 </div>
 <div class="cf-gr" id="cfgr">Olá, Craque</div><div class="cf-q"><div class="cf-ph" id="cfph"></div></div></div>
-<div id="au-sheet"><p class="au-txt">A carregar…</p></div>
+<div id="au-sheet"><div class="ld" role="status" aria-label="A carregar"><div class="ld-pitch"><svg class="ld-ball" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#1d1214" stroke-width="2.5"/><path d="M32 20l10 7.3-3.8 11.7H25.8L22 27.3z" fill="#1d1214"/><path d="M32 20V8M42 27.3l11-4M38.2 39l7 9.6M25.8 39l-7 9.6M22 27.3l-11-4" stroke="#1d1214" stroke-width="2.5" fill="none"/></svg><i class="ld-sh"></i></div><div class="ld-bar"><i></i></div><span class="ld-t">A entrar em campo…</span></div></div>
 </div>
 <script>
 /* ecrã de entrada: conferência de imprensa (parede, painel da mesa, saudação, frases e flashes) */
