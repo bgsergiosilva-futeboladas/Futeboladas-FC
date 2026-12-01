@@ -1965,7 +1965,7 @@ function cronicaFactos(g){if(!g||!played(g))return null;
   const G=careerGames(),i=G.findIndex(x=>x.id===g.id);if(i<0)return null;
   const antes=G.slice(0,i),F={g,serieV:[],fimD:[],serieD:[],fimV:[],marcos:[]};
   const lab=k=>g.coletes?(g.coletes===k?'Equipa Coletes':'Equipa S/ Coletes'):(k==='a'?'Equipa 1':'Equipa 2');
-  F.cap={a:g.modo==='auto'?null:g.a[0],b:g.modo==='auto'?null:g.b[0]};F.lab={a:lab('a'),b:lab('b')};
+  F.cap={a:g.modo==='auto'||g.a[0]===SUB?null:g.a[0],b:g.modo==='auto'||g.b[0]===SUB?null:g.b[0]};F.lab={a:lab('a'),b:lab('b')};
   if(g.r!=='E'){F.w=g.r==='V'?'a':'b';F.l=F.w==='a'?'b':'a';
     const S=compute(games.filter(x=>played(x)&&x.data<g.data),roster,MVP.win),ppj=n=>{const x=S.list.find(y=>y.nome===n);return x&&x.J>=3?x.pts/x.J:null};
     const med=t=>{const v=t.map(ppj).filter(x=>x!=null);return v.length>=4?v.reduce((a,b)=>a+b,0)/v.length:null};
@@ -1979,6 +1979,12 @@ function cronicaFactos(g){if(!g||!played(g))return null;
     if(r==='D'&&pt==='D'&&pv+1>=4)F.serieD.push([n,pv+1]);
     if(r==='D'&&pt==='V'&&pv>=4)F.fimV.push([n,pv])}
   F.serieV.sort((a,b)=>b[1]-a[1]);
+  /* conquistas desbloqueadas neste jogo (comparando a carreira antes e depois dele); "Pontual" fica de fora: só se sabe no fim da época */
+  F.conq=[];const Gd=G.slice(0,i+1);
+  for(const n of [...g.a,...g.b]){if(n===SUB||!inRoster(n))continue;
+    const antesOk=new Set(conquistas(career(n,antes)).filter(x=>x.ok).map(x=>x.t)),depois=career(n,Gd);
+    const novas=conquistas(depois).filter(x=>x.ok&&!antesOk.has(x.t)&&x.t!=='Pontual');
+    if(novas.length)F.conq.push([n,novas,depois])}
   const before=standings(games.filter(x=>played(x)&&x.data<g.data),roster,MVP.win).list[0],after=standings(games.filter(x=>played(x)&&x.data<=g.data),roster,MVP.win).list[0];
   if(before&&after&&before.nome!==after.nome&&after.pts>0)F.lider=after.nome;
   F.atr=(g.atr||[]).filter(n=>n!==SUB);return F}
@@ -2006,7 +2012,19 @@ function cronica(g){const F=cronicaFactos(g);if(!F)return null;
   if(F.fimV.length)P2.push(`Do outro lado, chegou ao fim a série de ${lista(F.fimV.map(([n,k])=>k+' vitórias de '+shortName(n)))}.`);
   if(F.fimD.length)P2.push(`${F.fimD.length>1?'Quem':'Quem'} respira de alívio ${F.fimD.length>1?'são':'é'} ${lista(F.fimD.map(([n,k])=>shortName(n)+', que acaba com '+k+' derrotas seguidas'))}.`);
   if(F.serieD.length)P2.push(`Já ${lista(F.serieD.map(([n,k])=>shortName(n)+' ('+k+' derrotas seguidas)'))} ${F.serieD.length>1?'atravessam':'atravessa'} uma fase difícil.`);
-  for(const [n,J] of F.marcos)P3.push(`Nota ainda para ${n}, que chegou aos ${J} jogos nas Futeboladas${J===50?' e entra no clube dos Membros Gold':J===100?' e passa a ser uma Lenda do grupo':''}.`);
+  /* marcos de jogos com um retrato bem-disposto do jogador */
+  const retrato=(n,c)=>{const pv=c.V/c.J,dr=duplasRivais(c),f=[];
+    f.push(`${c.V} vitórias em ${c.J} jogos (${pct(pv)}), ${pv>=.55?pick(['o que nesta casa já é dizer muito','números de quem não veio só para fazer exercício']):pv<.4?pick(['e a vitória ainda lhe deve umas quantas visitas','prova de que o importante é participar']):pick(['equilibrado como um 0-0 em janeiro','nem carne nem peixe, mas sempre presente','a meio caminho entre a glória e o balneário calado'])}`);
+    if(dr.dupla&&dr.carrasco&&dr.dupla[0]===dr.carrasco[0])f.push(`${shortName(dr.dupla[0])} é ao mesmo tempo a dupla de eleição e o carrasco de serviço: amigos, amigos, bola à parte`);
+    else{if(dr.dupla)f.push(`a dupla de eleição é ${shortName(dr.dupla[0])}`);if(dr.carrasco)f.push(`o carrasco de serviço é ${shortName(dr.carrasco[0])}`)}
+    if(c.mvp)f.push(`já foi MVP ${c.mvp} ${c.mvp>1?'vezes':'vez'}${c.mvp>1?', por isso não estranhem se pedir para marcar os livres':''}`);
+    if(c.atr>=3)f.push(`${c.atr} atrasos, mas o trânsito de Braga tem as costas largas`);else if(c.atr===0)f.push('nunca chegou atrasado, um exemplo para o balneário');
+    return lista(f)};
+  for(const [n,J] of F.marcos){const c=(F.conq.find(x=>x[0]===n)||[])[2]||career(n);
+    P3.push(`${n} completou ${J} jogos nas Futeboladas${J===50?' e entra no clube dos Membros Gold':J===100?' e passa a ser uma Lenda do grupo':''}. Em resumo: ${retrato(n,c)}.`)}
+  /* outras conquistas individuais desbloqueadas neste jogo */
+  const outras=F.conq.map(([n,L])=>[n,L.filter(x=>!['Membro Gold','Lenda'].includes(x.t))]).filter(([,L])=>L.length);
+  if(outras.length)P3.push(outras.map(([n,L],k)=>`${k?'':'Nas conquistas, '}${shortName(n)} desbloqueou ${L.map(x=>'«'+x.t+'» ('+x.d[0].toLowerCase()+x.d.slice(1)+')').join(' e ')}`).join('; ')+'.');
   if(F.atr.length)P3.push(`Menos bem esteve${F.atr.length>1?'ram':''} ${lista(F.atr)}: ${F.atr.length>1?'chegaram':'chegou'} atrasado${F.atr.length>1?'s':''} e ${F.atr.length>1?'perdem':'perde'} um ponto.`);
   return {titulo,P:[P1,P2,P3].filter(x=>x.length).map(x=>x.join(' '))}}
 function cronicaHTML(g){const C=cronica(g);if(!C)return'';
