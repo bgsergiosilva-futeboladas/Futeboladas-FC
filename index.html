@@ -773,7 +773,7 @@ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
 const APPVER='1.3';
-const BUILD='20261201160813';
+const BUILD='20261201161031';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -2691,7 +2691,7 @@ function refresh(){
   clearTimeout(timer);
   const fb=await window.FBready;db=fb.db;U=fb.U;me=fb.me;checkPush();
   const got=new Set(),need=['plantel','jogos'];
-  const done=k=>{got.add(k);if(need.every(x=>got.has(x))){if(!loaded){loaded=true;clearTimeout(timer);note(games.length?'':'Ainda não há jogos guardados.');openForm(null);setTimeout(mostraNovidades,1500);setTimeout(festaResultado,2500)}refresh()}};
+  const done=k=>{got.add(k);if(need.every(x=>got.has(x))){if(!loaded){loaded=true;clearTimeout(timer);note(games.length?'':'Ainda não há jogos guardados.');openForm(null);setTimeout(mostraNovidades,1500);setTimeout(festaResultado,2500)}refresh();if(window.__hideSplash){const h=window.__hideSplash;window.__hideSplash=null;setTimeout(h,30)}}};
   const fail=e=>{clearTimeout(timer);note('Erro a ler dados: '+(e.message||e.code))};
   const docs=(s)=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
   db.doc('config/plantel').onSnapshot(s=>{roster=(s.exists&&s.data().roster)||[];done('plantel')},fail);

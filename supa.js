@@ -287,7 +287,9 @@ async function enter(session) {
   started = true;
   const espera = new Promise((r) => setTimeout(r, Math.max(0, MIN_ENTRADA - (Date.now() - T0))));
   await loadAll(); subscribe();
-  await espera; hideAuth();
+  // o ecrã de entrada só sai quando a app já tem os dados no ecrã (e nunca antes dos 3 s); 15 s de segurança
+  window.__hideSplash = async () => { await espera; hideAuth(); };
+  setTimeout(hideAuth, 15000);
   resolveReady({ db, U, me: { id: user.id, owner } });
   // o administrador pode retirar o acesso a qualquer momento (ex.: jogador "Saiu")
   const recheck = async () => { try { const a = await access(); if (!a.member && !a.pending) { await sb.auth.signOut({ scope: 'local' }); location.replace(location.pathname + '?saiu=1'); } } catch (e) {} };
