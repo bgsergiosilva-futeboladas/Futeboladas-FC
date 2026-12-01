@@ -753,7 +753,7 @@ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
 const APPVER='1.3';
-const BUILD='20261201152141';
+const BUILD='20261201152257';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -2164,8 +2164,8 @@ async function imgWrapped(w){const W=1080,H=1920,[c,x]=await cvStart(W,H);
   /* linhas do campo, discretas */
   x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=6;x.beginPath();x.arc(W/2,H/2,250,0,7);x.stroke();x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();x.strokeRect(W/2-300,H-254,600,260);
   const lg=await cvLogo();if(lg)x.drawImage(lg,80,90,120,120);
-  x.fillStyle='#f3d9a4';x.font=`52px ${DISP}`;x.fillText('FUTEBOLADAS',225,142);x.fillStyle='#fff';x.font=`72px ${DISP}`;x.fillText('WRAPPED '+w.Y,225,214);
-  x.fillStyle=CV.gold;x.font=`78px ${DISP}`;cvFit(x,w.nome.toUpperCase(),W-160,78,DISP);x.fillText(w.nome.toUpperCase(),80,345);
+  x.fillStyle='#f3d9a4';x.font=`600 34px ${BODY}`;x.fillText('FUTEBOLADAS FC',225,140);x.fillStyle='#fff';x.font=`700 34px ${BODY}`;x.fillText('O meu '+w.Y,225,186);
+  x.fillStyle=CV.gold;x.font=`78px ${DISP}`;cvFit(x,w.nome.toUpperCase(),W-160,78,DISP);x.fillText(w.nome.toUpperCase(),80,330);
   x.fillStyle='#fff';x.font=`300px ${DISP}`;x.fillText(w.c.J,70,640);const jw=x.measureText(String(w.c.J)).width;
   x.font=`64px ${DISP}`;x.fillText('JOGOS',90+jw,560);x.font=`500 32px ${BODY}`;x.fillStyle='#f3d9a4';cvFit(x,w.frases.jogos,W-130-jw,32,BODY,'500');x.fillText(w.frases.jogos,92+jw,612);
   const box=(X,Y,v,l,col)=>{cvRound(x,X,Y,290,190,28);x.fillStyle='rgba(255,255,255,.1)';x.fill();x.fillStyle=col||'#fff';x.font=`96px ${DISP}`;x.textAlign='center';x.fillText(v,X+145,Y+118);x.fillStyle='#f3d9a4';x.font=`600 28px ${BODY}`;x.fillText(l,X+145,Y+164);x.textAlign='left'};
@@ -2178,7 +2178,7 @@ async function imgWrapped(w){const W=1080,H=1920,[c,x]=await cvStart(W,H);
   cvRound(x,80,1640,W-160,180,32);x.fillStyle=CV.gold;x.fill();x.fillStyle='#2a1a00';x.font=`70px ${DISP}`;x.fillText(w.titulo[0].toUpperCase(),120,1730);cvFit(x,w.titulo[1],W-240,30,BODY,'600');x.fillText(w.titulo[1],122,1782);
   x.fillStyle='rgba(255,255,255,.6)';x.font=`500 26px ${BODY}`;x.textAlign='center';x.fillText(w.total+' jogos em '+w.Y+' · '+w.nJog+' jogadores · #FuteboladasWrapped',W/2,1878);return c}
 function renderWrap(){const box=$('wrapA'),Y=wrapYear(),mp=myPlayer(),w=Y&&mp?wrapData(mp,Y):null;
-  box.innerHTML=w?`<div class="card wrapc" style="margin-bottom:14px"><div><span class="tag" style="margin:0;color:#f3d9a4">Futeboladas Wrapped ${Y}</span><p style="margin:2px 0 0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff">${esc(mp.split(' ')[0])}, ${w.c.J} jogos em ${Y}</p></div><button class="btn" type="button" id="wrapgo">🎁 Ver o meu ${Y}</button></div>`:''}
+  box.innerHTML=w?`<div class="card wrapc" style="margin-bottom:14px"><div><span class="tag" style="margin:0;color:#f3d9a4">O teu ano nas Futeboladas</span><p style="margin:2px 0 0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff">${esc(mp.split(' ')[0])}, ${w.c.J} jogos em ${Y}</p></div><button class="btn" type="button" id="wrapgo">🎁 Ver o meu ${Y}</button></div>`:''}
 document.addEventListener('click',async e=>{const b=e.target.closest('#wrapgo');if(!b)return;const Y=wrapYear(),w=wrapData(myPlayer(),Y);if(!w)return;b.disabled=true;
   const cv=await imgWrapped(w);b.disabled=false;
   const el=document.createElement('div');el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','O meu '+Y);
