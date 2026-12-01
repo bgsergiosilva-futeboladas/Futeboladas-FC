@@ -1964,8 +1964,11 @@ const isGold=n=>career(n).J>=50;
 function cronicaFactos(g){if(!g||!played(g))return null;
   const G=careerGames(),i=G.findIndex(x=>x.id===g.id);if(i<0)return null;
   const antes=G.slice(0,i),F={g,serieV:[],fimD:[],serieD:[],fimV:[],marcos:[]};
-  const lab=k=>g.coletes?(g.coletes===k?'Equipa Coletes':'Equipa S/ Coletes'):(k==='a'?'Equipa 1':'Equipa 2');
-  F.cap={a:g.modo==='auto'||g.a[0]===SUB?null:g.a[0],b:g.modo==='auto'||g.b[0]===SUB?null:g.b[0]};F.lab={a:lab('a'),b:lab('b')};
+  F.cap={a:g.modo==='auto'||g.a[0]===SUB?null:g.a[0],b:g.modo==='auto'||g.b[0]===SUB?null:g.b[0]};
+  /* sem registo de coletes (jogos antigos): identifica a equipa pelo capitão, ou pelo primeiro jogador da lista */
+  const ref=k=>F.cap[k]||g[k].find(n=>n!==SUB)||'';
+  const lab=k=>g.coletes?(g.coletes===k?'Equipa Coletes':'Equipa S/ Coletes'):'equipa do '+shortName(ref(k));
+  F.lab={a:lab('a'),b:lab('b')};
   if(g.r!=='E'){F.w=g.r==='V'?'a':'b';F.l=F.w==='a'?'b':'a';
     const S=compute(games.filter(x=>played(x)&&x.data<g.data),roster,MVP.win),ppj=n=>{const x=S.list.find(y=>y.nome===n);return x&&x.J>=3?x.pts/x.J:null};
     const med=t=>{const v=t.map(ppj).filter(x=>x!=null);return v.length>=4?v.reduce((a,b)=>a+b,0)/v.length:null};
@@ -1995,7 +1998,7 @@ function cronica(g){const F=cronicaFactos(g);if(!F)return null;
   const D2=dia[0].toUpperCase()+dia.slice(1),dm=`${+g.data.slice(8)} de ${MES[+g.data.slice(5,7)-1].toLowerCase()}`;
   const quando=pick([`${D2}, ${dm}, 21h, relva sintética a brilhar`,`Mais uma ${dia} à noite no FUT7 Palmeira`,`${D2}, 21h, catorze heróis e uma bola`,`Noite de ${dia} em Palmeira, ${dm}`]);
   /* "a malta de coletes do Gonçalo" / "a Equipa S/ Coletes" */
-  const eq=k=>`a ${F.lab[k]}`+(F.cap[k]?` do ${sh(F.cap[k])}`:'');
+  const eq=k=>`a ${F.lab[k]}`+(g.coletes&&F.cap[k]?` do ${sh(F.cap[k])}`:'');
   let titulo;const P1=[],P2=[],P3=[];
   if(!F.w){titulo=pick(['Ninguém quis ir para casa triste','Empate: todos contentes, ninguém satisfeito','Muito suor, zero vencedores','Paz no balneário: empate']);
     P1.push(`${quando}: ${eq('a')} e ${eq('b')} andaram uma hora a correr para no fim ficar tudo igual. ${pick(['Ao menos a cerveja sabe igual para todos.','Um empate daqueles que ninguém festeja nem lamenta.','Os árbitros, se houvesse, agradeciam.'])}`)}
