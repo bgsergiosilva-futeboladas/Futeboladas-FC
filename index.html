@@ -787,7 +787,7 @@ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
 const APPVER='1.3';
-const BUILD='20261201222759';
+const BUILD='20261201223837';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -805,7 +805,7 @@ const PAPEL={admin:'Administrador',tesoureiro:'Tesoureiro',apontador:'Apontador'
 const rolesOf=a=>{if(!a)return[];const r=Array.isArray(a.papeis)?a.papeis:a.papel?[a.papel]:[];return r.includes('jogador')?r:['jogador',...r]};
 let roles=[],propostas={};
 let db=null,U=null,me={id:null,owner:false},role='anon';
-let caixa={},roster=[],acessos={},games=[],conv={},votos={},pags={},pedidos={},campo={};
+let resumoQ=null,resumoGrav=false;let caixa={},roster=[],acessos={},games=[],conv={},votos={},pags={},pedidos={},campo={};
 let emode='auto',caps=null,mvpvotos={},MVP={by:{},win:{}},fCol=null,tDate=null,loaded=false,editId=null,month=null,pmonth=null,cdate=null,teams=null,tIdx=0,tOpts=[],sel=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=x=>Math.round(x*100)+'%';
@@ -1741,11 +1741,17 @@ function renderPay(){
     $('pmine').classList.toggle('hide',!pay);$('pmine').classList.toggle('qd-c',pay.startsWith('<div class="qdeve"'));$('pmine').innerHTML=pay}
 
   /* resumo da caixa e da quota do mês: visível a todos os jogadores (são totais, sem nomes) */
-  {const due=roster.filter(r=>['pago','falta'].includes(cellState(r,cur)));const paidN=due.filter(r=>cellState(r,cur)==='pago').length;
-  const recQ=Object.values((pags[cur]||{}).pagos||{}).reduce((u,p)=>u+(p.valor??feeOf(cur)),0),espQ=due.length*feeOf(cur);
-  const nome=MES[+cur.slice(5)-1].toLowerCase(),pc=espQ?Math.min(100,Math.round(recQ/espQ*100)):0;
-  $('psum').innerHTML=`<div class="qs-top"><div><span>Saldo em caixa</span><b class="${L.saldo<0?'owe':''}">${euro(L.saldo)}</b></div><div><span>Quotas em dívida</span><b class="${L.owe>0?'owe':''}">${euro(L.owe)}</b></div></div>
-    <div class="qs-m"><div class="qs-h"><span>Quota de ${nome}</span><span><b>${paidN}</b> de ${due.length} pagaram</span></div><div class="qs-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><div class="qs-f"><span>${euro(recQ)} recebidos</span><span>${espQ>recQ?'faltam '+euro(espQ-recQ):'tudo recebido'}</span></div></div>`}
+  /* o jogador não tem acesso aos pagamentos dos outros: o tesoureiro/admin calcula os totais e grava-os em config/resumo (só números, sem nomes) */
+  {let Q=null;
+  if(isTes()){const due=roster.filter(r=>['pago','falta'].includes(cellState(r,cur)));
+    Q={mes:cur,saldo:+L.saldo.toFixed(2),owe:+L.owe.toFixed(2),paidN:due.filter(r=>cellState(r,cur)==='pago').length,dueN:due.length,
+      recQ:+Object.values((pags[cur]||{}).pagos||{}).reduce((u,p)=>u+(p.valor??feeOf(cur)),0).toFixed(2),espQ:+(due.length*feeOf(cur)).toFixed(2)};
+    const o=resumoQ||{};if(['mes','saldo','owe','paidN','dueN','recQ','espQ'].some(k=>o[k]!==Q[k])&&!resumoGrav){resumoGrav=true;save('config/resumo',{...Q,t:Date.now()}).finally(()=>{resumoGrav=false})}}
+  else if(resumoQ&&resumoQ.mes)Q=resumoQ;
+  $('psum').classList.toggle('hide',!Q);
+  if(Q){const nome=MES[+Q.mes.slice(5)-1].toLowerCase(),pc=Q.espQ?Math.min(100,Math.round(Q.recQ/Q.espQ*100)):0;
+  $('psum').innerHTML=`<div class="qs-top"><div><span>Saldo em caixa</span><b class="${Q.saldo<0?'owe':''}">${euro(Q.saldo)}</b></div><div><span>Quotas em dívida</span><b class="${Q.owe>0?'owe':''}">${euro(Q.owe)}</b></div></div>
+    <div class="qs-m"><div class="qs-h"><span>Quota de ${nome}</span><span><b>${Q.paidN}</b> de ${Q.dueN} pagaram</span></div><div class="qs-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div><div class="qs-f"><span>${euro(Q.recQ)} recebidos</span><span>${Q.espQ>Q.recQ?'faltam '+euro(Q.espQ-Q.recQ):'tudo recebido'}</span></div></div>${!isTes()&&Q.t?`<p class="tag" style="margin:10px 0 0">Atualizado a ${(d=>d.getDate()+' '+MES[d.getMonth()].slice(0,3).toLowerCase()+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))(new Date(Q.t))}</p>`:''}`}}
   const tes=isTes();
   for(const e of document.querySelectorAll('.pay'))e.classList.toggle('hide',!tes);
   if(!tes)return;
@@ -2757,6 +2763,7 @@ function refresh(){
   const docs=(s)=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
   db.doc('config/plantel').onSnapshot(s=>{roster=(s.exists&&s.data().roster)||[];done('plantel')},fail);
   db.doc('config/acessos').onSnapshot(s=>{acessos=(s.exists&&s.data().map)||{};refresh()},fail);
+  db.doc('config/resumo').onSnapshot(s=>{resumoQ=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/campo').onSnapshot(s=>{campo=s.exists?s.data():{nome:'Campo FUT7',morada:'Rua de Entrecampos 91, 4700-700 Braga'};$('kn').value=campo.nome||'';$('km').value=campo.morada||'';$('kla').value=campo.lat||'';$('klo').value=campo.lon||'';refresh()},fail);
   db.collection('jogos').onSnapshot(s=>{games=s.docs.map(d=>({id:d.id,...d.data()}));done('jogos')},fail);
   db.collection('conv').onSnapshot(s=>{conv=docs(s);refresh()},fail);
