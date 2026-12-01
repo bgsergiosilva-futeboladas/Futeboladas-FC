@@ -412,7 +412,7 @@ body.au-on{overflow:hidden;position:fixed;inset:0;overscroll-behavior:none}html:
 .au-err{margin:2px 0 0;min-height:1em;font-size:14px;color:#b3141b}.au-err.ok{color:#1d6b38}
 .au-txt{margin:0;font-size:15px;line-height:1.5;color:#3d3033}
 .ld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:150px}
-.ld-pitch{position:relative;width:64px;height:84px}.ld-ball{position:absolute;left:8px;top:0;width:48px;height:48px;animation:ldb 1s cubic-bezier(.5,0,.5,1) infinite}
+.ld-pitch{position:relative;width:64px;height:84px}.ld-ball{position:absolute;left:8px;top:0;width:48px;height:48px;display:block;font-size:46px;line-height:48px;text-align:center;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;animation:ldb 1s cubic-bezier(.5,0,.5,1) infinite}
 .ld-sh{position:absolute;left:50%;bottom:4px;width:40px;height:8px;margin-left:-20px;border-radius:50%;background:rgba(29,18,20,.22);animation:lds 1s cubic-bezier(.5,0,.5,1) infinite}
 @keyframes ldb{0%,100%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.3,0,.7,.5)}50%{transform:translateY(30px) rotate(180deg) scaleY(.94);animation-timing-function:cubic-bezier(.3,.5,.7,1)}}
 @keyframes lds{0%,100%{transform:scale(.55);opacity:.35}50%{transform:scale(1);opacity:1}}
@@ -463,7 +463,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="cf-top"></div><div class="cf-front"><div class="cf-run" id="cfrun"></div></div></div>
 </div>
 <div class="cf-gr" id="cfgr">Olá, Craque</div><div class="cf-q"><div class="cf-ph" id="cfph"></div></div></div>
-<div id="au-sheet"><div class="ld" role="status" aria-label="A carregar"><div class="ld-pitch"><svg class="ld-ball" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="ldc"><circle cx="32" cy="32" r="29"/></clipPath><radialGradient id="ldg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#f1ece6"/><stop offset="1" stop-color="#cfc6bd"/></radialGradient></defs><circle cx="32" cy="32" r="29" fill="url(#ldg)"/><g clip-path="url(#ldc)"><path d="M32.0 23.5L40.1 29.4L37.0 38.9L27.0 38.9L23.9 29.4ZM32.0 15.5L24.4 10.0L27.3 1.0L36.7 1.0L39.6 10.0ZM47.7 26.9L50.6 18.0L60.0 18.0L62.9 26.9L55.3 32.4ZM41.7 45.3L51.1 45.3L54.0 54.3L46.4 59.8L38.8 54.3ZM22.3 45.3L25.2 54.3L17.6 59.8L10.0 54.3L12.9 45.3ZM16.3 26.9L8.7 32.4L1.1 26.9L4.0 18.0L13.4 18.0Z" fill="#1d1214"/><path d="M32.0 23.5L32.0 15.5M40.1 29.4L47.7 26.9M37.0 38.9L41.7 45.3M27.0 38.9L22.3 45.3M23.9 29.4L16.3 26.9M24.4 10.0L55.3 32.4M50.6 18.0L38.8 54.3M51.1 45.3L12.9 45.3M25.2 54.3L13.4 18.0M8.7 32.4L39.6 10.0" stroke="#1d1214" stroke-width="1.6" fill="none"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="#1d1214" stroke-width="2"/></svg><i class="ld-sh"></i></div><div class="ld-bar"><i></i></div><span class="ld-t">A entrar em campo…</span></div></div>
+<div id="au-sheet"><div class="ld" role="status" aria-label="A carregar"><div class="ld-pitch"><span class="ld-ball" aria-hidden="true">⚽</span><i class="ld-sh"></i></div><div class="ld-bar"><i></i></div><span class="ld-t">A entrar em campo…</span></div></div>
 </div>
 <script>
 /* ecrã de entrada: conferência de imprensa (parede, painel da mesa, saudação, frases e flashes) */
@@ -782,7 +782,7 @@ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
 const APPVER='1.3';
-const BUILD='20261201162123';
+const BUILD='20261201162513';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
