@@ -548,7 +548,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <label>Como foram feitas as equipas?</label>
 <div class="seg" id="fmodo"><label><input type="radio" name="modo" value="capitaes"><span>Capitães sorteados escolheram</span></label><label><input type="radio" name="modo" value="auto"><span>Equipas automáticas</span></label></div>
 <p class="tag" id="fmodoinfo" style="margin:4px 0 0"></p>
-<label id="fresl">Resultado da Equipa 1</label>
+<label id="fresl">Resultado da primeira equipa</label>
 <div class="seg" id="fres"><label><input type="radio" name="r" value="V"><span>Vitória</span></label><label><input type="radio" name="r" value="E"><span>Empate</span></label><label><input type="radio" name="r" value="D"><span>Derrota</span></label></div>
 <div class="two" id="fteams" style="margin-top:6px"></div>
 <label>Chegaram atrasados (−1 ponto cada)</label>
@@ -805,8 +805,9 @@ async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkVersion();if(typeof privT!=='undefined')privT=0}});
 setInterval(checkVersion,5*60*1000);setTimeout(checkVersion,3000);
 const SUB='Substituto',OUT='__outro__',MAXJ=14;
-/* nome das equipas: Equipa Coletes / Equipa S/ Coletes (Equipa 1/2 só se não houver coletes definidos) */
-const eqNome=(col,k)=>col?(col===k?'Equipa Coletes':'Equipa S/ Coletes'):(k==='a'?'Equipa 1':'Equipa 2');
+/* nome das equipas: Equipa Coletes / Equipa S/ Coletes; jogos antigos sem coletes: «Equipa do <capitão>» (ou do primeiro jogador da lista) */
+const eqRef=(g,k)=>{const L=(g&&g[k])||[];return((g&&g.modo)!=='auto'&&L[0]&&L[0]!==SUB&&L[0]!==OUT?L[0]:L.find(n=>n&&n!==SUB&&n!==OUT))||''};
+const eqNome=(col,k,g)=>{if(col)return col===k?'Equipa Coletes':'Equipa S/ Coletes';const r=eqRef(g,k);return r?'Equipa do '+shortName(r):(k==='a'?'Primeira equipa':'Segunda equipa')};
 /* o jogo já começou (ou já tem resultado / foi cancelado): acabam as ações de antes do jogo */
 const jogoComecou=d=>Date.now()>=gameStart(d)||games.some(g=>g.data===d&&(g.r||g.cancelado));
 const ICONS={classificacao:'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5',jogos:'M4 5h16v14H4zM4 10h16M9 5v14',convocatoria:'M8 4h8v3H8zM6 6h12v14H6zM9 12l2 2 4-4',equipas:'M8 8a2.5 2.5 0 1 0 0-.1M16 8a2.5 2.5 0 1 0 0-.1M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5',pagamentos:'M3 7h18v10H3zM3 11h18M7 15h3',jogadores:'M12 8a3 3 0 1 0 0-.1M5 20c0-4 3-6 7-6s7 2 7 6'};
@@ -1024,7 +1025,7 @@ function renderGames(){
    $('gtop').classList.toggle('hide',gview==='meus');
    $('gtop').innerHTML=(g&&g.r&&!g.cancelado?placarHTML(g,false):'')+(C||bars?`<div class="card" style="margin-bottom:14px">${C}${bars?`<h3 style="margin:${C?'16px':'0'} 0 0;font-size:15px">🏆 MVP do jogo de ${fdt(g.data)}</h3>${mvpBars(m)}`:m&&m.open?`<p class="tag" style="margin:12px 0 0">🏆 Votação do MVP a decorrer: os votos aparecem quando fechar. <a href="#classificacao" data-goitab="jogo">Votar ›</a></p>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:'')}
   $('glist').innerHTML=sg.map(g=>g.cancelado?`<div class="card game"><h3>${fdt(g.data)} · Não houve jogo${acts(g)}</h3>${g.motivo?`<p style="margin:0;grid-column:1/-1" class="tag">${esc(g.motivo)}</p>`:''}</div>`:
-    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}${team(g.a,g.r,eqNome(g.coletes,'a'),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b'),g.atr||[])}</div>`).join('');
+    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}${team(g.a,g.r,eqNome(g.coletes,'a',g),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b',g),g.atr||[])}</div>`).join('');
 }
 var gsel=null;
 /* Jogos → "Os meus jogos": só os jogos de quem está ligado, com o resultado do seu lado */
@@ -1035,7 +1036,7 @@ function renderMyGames(){const mp=myPlayer();$('gview').classList.toggle('hide',
   if(gview!=='meus')return;
   const INVR={V:'D',E:'E',D:'V'},mine=games.filter(g=>played(g)&&(g.a.includes(mp)||g.b.includes(mp))).sort((a,b)=>a.data<b.data?1:-1);
   const rs=mine.map(g=>{const k=g.a.includes(mp)?'a':'b',r=k==='a'?g.r:INVR[g.r],t=k==='a'?g.a:g.b;
-    const eq=eqNome(g.coletes,k);
+    const eq=eqNome(g.coletes,k,g);
     return {g,r,eq,cap:t[0]===mp,mvp:(MVP.win[g.id]||[]).includes(mp),atr:(g.atr||[]).includes(mp)}});
   const c=x=>rs.filter(o=>o.r===x).length,V=c('V'),E=c('E'),D=c('D'),J=rs.length;
   const RS={V:['V','var(--win)','Vitória'],E:['E','var(--draw)','Empate'],D:['D','var(--loss)','Derrota']};
@@ -1120,7 +1121,7 @@ function openForm(id,preset,noLock){
   setPlayed(!(g&&g.cancelado));
   for(const r of document.querySelectorAll('input[name=modo]'))r.checked=!!(g&&g.modo===r.value);modoInfo();$('fmot').value=g&&g.motivo||'';
   for(const r of document.querySelectorAll('#fres input'))r.checked=!!(g&&r.value===g.r);
-  {const cl=(g&&g.coletes)||fCol;$('fresl').textContent='Resultado da '+eqNome(cl,'a');$('fteams').innerHTML=teamHtml('a',eqNome(cl,'a'),g&&g.a||[])+teamHtml('b',eqNome(cl,'b'),g&&g.b||[])}
+  {const cl=(g&&g.coletes)||fCol;$('fresl').textContent='Resultado da '+eqNome(cl,'a',g).replace(/^Primeira/,'primeira');$('fteams').innerHTML=teamHtml('a',eqNome(cl,'a',g),g&&g.a||[])+teamHtml('b',eqNome(cl,'b',g),g&&g.b||[])}
   $('fteams').dataset.built=1;$('ferr').textContent='';refreshSelects();
   lateBoxes(g&&g.atr||[]);
 }
@@ -1168,14 +1169,14 @@ $('f').addEventListener('submit',async e=>{
     const r=(document.querySelector('#fres input:checked')||{}).value;
     const a=readTeam('a'),b=readTeam('b'),modo=(document.querySelector('input[name=modo]:checked')||{}).value;
     if(!modo&&!editId)return err('Indica como foram feitas as equipas.');
-    if(!r)return err('Falta o resultado da Equipa 1.');
+    if(!r)return err('Falta o resultado do jogo.');
     const miss=[...a,...b].filter(x=>!x).length;
     if(miss)return err('Faltam preencher '+miss+(miss>1?' vagas':' vaga')+'. Usa "Substituto" se faltou alguém.');
     const all=[...a,...b].filter(n=>n!==SUB);const dup=all.find((n,i)=>all.indexOf(n)!==i);
     if(dup)return err(dup+' aparece mais do que uma vez.');
     doc={data,r,a,b,atr:[...document.querySelectorAll('#flate input:checked')].map(i=>i.value)};if(fCol)doc.coletes=fCol;if(modo)doc.modo=modo;
-    const rt=r==='E'?'Empate':r==='V'?'Ganhou a '+eqNome(fCol,'a'):'Ganhou a '+eqNome(fCol,'b'),at=doc.atr.length?'\nAtrasados: '+doc.atr.join(', '):'';
-    if(!confirm('Confirmas as equipas e o resultado?\n\n'+eqNome(fCol,'a')+': '+a.join(', ')+'\n'+eqNome(fCol,'b')+': '+b.join(', ')+'\nResultado: '+rt+at+''+(editId&&(games.find(g=>g.id===editId)||{}).r?'\n\nEste jogo já tinha resultado confirmado. Como administrador podes alterá-lo.':'\n\nDepois de gravar já não é possível alterar (só o administrador).')))return;
+    const fg={a,b,modo},rt=r==='E'?'Empate':r==='V'?'Ganhou a '+eqNome(fCol,'a',fg):'Ganhou a '+eqNome(fCol,'b',fg),at=doc.atr.length?'\nAtrasados: '+doc.atr.join(', '):'';
+    if(!confirm('Confirmas as equipas e o resultado?\n\n'+eqNome(fCol,'a',fg)+': '+a.join(', ')+'\n'+eqNome(fCol,'b',fg)+': '+b.join(', ')+'\nResultado: '+rt+at+''+(editId&&(games.find(g=>g.id===editId)||{}).r?'\n\nEste jogo já tinha resultado confirmado. Como administrador podes alterá-lo.':'\n\nDepois de gravar já não é possível alterar (só o administrador).')))return;
   }
   /* o apontador grava diretamente (já não precisa de aprovação); só não pode mudar a data de um jogo existente */
   if(!isAdm()&&editId&&editId!==id)return err('Só o administrador pode mudar a data de um jogo já registado.');
@@ -1276,10 +1277,10 @@ function ftvTime(date,g){
 function renderFTV(d,g){
   const date=cdate,P=presence(date),T=ftvTime(date,g),eq=(conv[date]||{}).equipas,wx=getWx(date);
   const items=[];
-  const venc=g&&g.r&&g.r!=='E'?(k=>g.coletes?(k===g.coletes?'Equipa Coletes':'Equipa S/ Coletes'):'Equipa '+(k==='a'?1:2))(g.r==='V'?'a':'b'):null;
+  const venc=g&&g.r&&g.r!=='E'?eqNome(g.coletes,g.r==='V'?'a':'b',g):null;
   if(g&&g.r)items.push(venc?'RESULTADO FINAL: 🏆 Ganhou a '+venc:'RESULTADO FINAL: 🤝 Empate');
   else if(g&&g.cancelado)items.push('Não houve jogo'+(g.motivo?': '+g.motivo:''));
-  else if(eq&&eq.modo==='auto')items.push(eqNome(eq.coletes,'a').toUpperCase()+': '+eq.a.join(', '),eqNome(eq.coletes,'b').toUpperCase()+': '+eq.b.join(', '));
+  else if(eq&&eq.modo==='auto')items.push(eqNome(eq.coletes,'a',eq).toUpperCase()+': '+eq.a.join(', '),eqNome(eq.coletes,'b',eq).toUpperCase()+': '+eq.b.join(', '));
   else if(eq&&eq.modo==='capitaes')items.push('CAPITÃES: '+eq.capA+(eq.coletes?' ('+eqNome(eq.coletes,'a')+')':'')+' vs '+eq.capB+(eq.coletes?' ('+eqNome(eq.coletes,'b')+')':''));
   if(!(g&&(g.r||g.cancelado))){
     if(convNotOpen(date))items.push('Inscrições abrem segunda às 08:30');
@@ -1338,7 +1339,7 @@ function lineupHTML(t,date,o){
   LU_DATE=date;const res=o?null:luResult(t,date);const calm=!!o||matchMedia('(prefers-reduced-motion:reduce)').matches;
   const teams=[['a',t.a||[]],['b',t.b||[]]].map(([k,L])=>({k,L,col:t.coletes?t.coletes===k:null,win:res&&res.k?res.k===k:null}));
   teams.sort((x,y)=>(y.col?1:0)-(x.col?1:0));
-  const lbl=tm=>tm.col===null?(tm.k==='a'?'Equipa 1':'Equipa 2'):tm.col?'Equipa Coletes':'Equipa S/ Coletes';
+  const lbl=tm=>eqNome(t.coletes,tm.k,t);
   let j=0;const dots=teams.map((tm,ti)=>{const n=tm.L.length,rnd=seeded(date+tm.k);
     const slots=LU_SLOTS.slice(0,Math.max(n,1));const rest=slots.slice(1);for(let i=rest.length-1;i>0;i--){const r=Math.floor(rnd()*(i+1));[rest[i],rest[r]]=[rest[r],rest[i]]}
     const order=[slots[0],...rest];
@@ -1417,7 +1418,7 @@ function renderConv(){
   $('cfillc').classList.toggle('hide',$('cfill').classList.contains('hide'));
   $('cadmnote').classList.toggle('hide',!(t&&isApo()));$('cavisar').classList.toggle('hide',!isAdm()||jogoComecou(cdate));$('crec').classList.toggle('hide',!(t&&isAdm()));if($('crec').dataset.d!==cdate){$('crec').dataset.d=cdate;$('crec').open=false}
   if(!t||t.modo==='capitaes')delete $('cteams').dataset.k;
-  if(t&&t.modo==='capitaes'){$('cteams').innerHTML=`<h2 style="margin-top:0">Capitães sorteados</h2><p class="tag" style="margin:0 0 8px">Os dois capitães escolhem as equipas. O capitão da equipa vencedora ganha 1 ponto extra.</p><div class="pitch">${[[eqNome(t.coletes,'a'),t.capA,'a'],[eqNome(t.coletes,'b'),t.capB,'b']].map(([l,c,k])=>`<div class="side" style="${t.coletes===k?'border-color:var(--gold)':''}"><h3>${l}<span class="bib ${t.coletes===k?'on':''}">${t.coletes===k?'De coletes':'Sem coletes'}</span></h3><p class="big" style="margin:0">${esc(c)}<span class="cap">C</span></p></div>`).join('')}</div>`}
+  if(t&&t.modo==='capitaes'){$('cteams').innerHTML=`<h2 style="margin-top:0">Capitães sorteados</h2><p class="tag" style="margin:0 0 8px">Os dois capitães escolhem as equipas. O capitão da equipa vencedora ganha 1 ponto extra.</p><div class="pitch">${[[eqNome(t.coletes,'a',{a:[t.capA]}),t.capA,'a'],[eqNome(t.coletes,'b',{b:[t.capB]}),t.capB,'b']].map(([l,c,k])=>`<div class="side" style="${t.coletes===k?'border-color:var(--gold)':''}"><h3>${l}<span class="bib ${t.coletes===k?'on':''}">${t.coletes===k?'De coletes':'Sem coletes'}</span></h3><p class="big" style="margin:0">${esc(c)}<span class="cap">C</span></p></div>`).join('')}</div>`}
   else if(t){const g0=games.find(x=>x.data===cdate)||{},k=cdate+'|'+JSON.stringify(t)+'|'+(g0.r||'')+(g0.cancelado?'c':'')+(g0.coletes||'');if($('cteams').dataset.k!==k){$('cteams').dataset.k=k;$('cteams').innerHTML=lineupHTML(t,cdate)}}
 }
 /* ---------- admin: quem recebeu os avisos das equipas (notif_log.det, só o admin lê) ---------- */
@@ -2177,7 +2178,7 @@ function cvWrapMax(x,t,X,Y,max,lh,maxY){const w=t.split(' ');let l='',y=Y;
 async function imgJogo(g){const W=1080,H=1920,[c,x]=await cvStart(W,H);x.fillStyle=CV.cream;x.fillRect(0,0,W,H);
   const d=dobj(g.data);await cvHeader(x,W,DIA[d.getDay()].replace(/^./,m=>m.toUpperCase())+', '+fdt(g.data)+' · 21h00');
   const res=g.r,RL={V:'VITÓRIA',E:'EMPATE',D:'DERROTA'},INVR={V:'D',E:'E',D:'V'};
-  const lab=k=>g.coletes?(g.coletes===k?'EQUIPA COLETES':'EQUIPA S/ COLETES'):(k==='a'?'EQUIPA 1':'EQUIPA 2');
+  const lab=k=>eqNome(g.coletes,k,g).toUpperCase();
   x.textAlign='center';x.fillStyle=CV.ink;x.font=`86px ${DISP}`;x.fillText(res?(res==='E'?'EMPATE':'RESULTADO FINAL'):'AS EQUIPAS',W/2,340);
   const BH=res?620:820,step=res?60:96,y0=res?595:560;
   const col=(k,X)=>{const t=g[k],r=res?(k==='a'?res:INVR[res]):null,win=r==='V';
@@ -2359,7 +2360,7 @@ function renderHome(){
   const notOpen=convNotOpen(n),closed=convClosed(n),t=(conv[n]||{}).equipas,dd=DIA[dobj(n).getDay()];
   let estado='',acoes='';
   if(mp){
-    if(t&&t.a&&(t.a.includes(mp)||t.b.includes(mp))){const k=t.a.includes(mp)?'a':'b';estado=`Jogas na <b>${eqNome(t.coletes,k)}</b>.`}
+    if(t&&t.a&&(t.a.includes(mp)||t.b.includes(mp))){const k=t.a.includes(mp)?'a':'b';estado=`Jogas na <b>${eqNome(t.coletes,k,t)}</b>.`}
     else if(t&&t.modo==='capitaes')estado=`Capitães sorteados: <b>${esc(shortName(t.capA))}</b> e <b>${esc(shortName(t.capB))}</b>.`;
     else if(mine&&mine.fora)estado=`Estás marcado como fora (${foraTxt(mine.fora)}).`;
     else if(mine)estado=mine.vai?(P.go.includes(mp)?'Estás confirmado ✅':`Estás em lista de espera (${P.wait.indexOf(mp)+1}.º).`):'Disseste que não vais.';
@@ -2397,7 +2398,7 @@ function festaResultado(){const mp=myPlayer();if(!mp)return;if(document.getEleme
   const g=[...games].filter(played).sort((a,b)=>a.data<b.data?1:-1)[0];if(!g||Date.now()-dobj(g.data)>6*864e5)return;
   const k=sideOf(g,mp);if(!k)return;let visto='';try{visto=localStorage.getItem('festa')||''}catch(x){}if(visto===g.id)return;
   try{localStorage.setItem('festa',g.id)}catch(x){}
-  const r=resOf(g,k),eqn=eqNome(g.coletes,k);let h=0;for(const ch of g.id+mp)h=(h*31+ch.charCodeAt(0))>>>0;const pick=L=>L[h%L.length];
+  const r=resOf(g,k),eqn=eqNome(g.coletes,k,g);let h=0;for(const ch of g.id+mp)h=(h*31+ch.charCodeAt(0))>>>0;const pick=L=>L[h%L.length];
   const msg=r==='V'?pick([`Vitória! A ${eqn} levou a melhor 🎉`,`Ganhaste! Hoje pagas tu a rodada? 🍻`,`Três pontos para a conta. Bem jogado! 🏆`])
     :r==='E'?pick(['Empate. Ninguém chora, ninguém festeja. 🤝','Tudo igual. Para a semana desempata-se! ⚖️'])
     :pick(['Hoje não deu. Para a semana há mais! 💪','Derrota, mas o importante é o jantar depois. 🍽️','Perdeste, mas ninguém tira o que correste. Força! 🔥']);
@@ -2617,8 +2618,8 @@ async function propor(p){const id='p'+Date.now()+Math.random().toString(36).slic
 function propSummary(p){
   const d=p.doc||{};
   if(p.tipo==='substituto')return `<b>Substituto para ${fdt(p.alvo)}</b><br><span class="tag" style="margin:0">${esc(d.nome)}</span>`;
-  if(p.tipo==='equipas'&&d.modo==='capitaes')return `<b>Capitães sorteados para ${fdt(p.alvo)}</b><br><span class="tag" style="margin:0">${eqNome(d.coletes,'a')}: ${esc(d.capA)} · ${eqNome(d.coletes,'b')}: ${esc(d.capB)}</span>`;
-  if(p.tipo==='equipas')return `<b>Equipas automáticas para ${fdt(p.alvo)}</b><br><span class="tag" style="margin:0">${eqNome(d.coletes,'a')}: ${esc(d.a.join(', '))}<br>${eqNome(d.coletes,'b')}: ${esc(d.b.join(', '))}</span>`;
+  if(p.tipo==='equipas'&&d.modo==='capitaes')return `<b>Capitães sorteados para ${fdt(p.alvo)}</b><br><span class="tag" style="margin:0">${eqNome(d.coletes,'a',{a:[d.capA]})}: ${esc(d.capA)} · ${eqNome(d.coletes,'b',{b:[d.capB]})}: ${esc(d.capB)}</span>`;
+  if(p.tipo==='equipas')return `<b>Equipas automáticas para ${fdt(p.alvo)}</b><br><span class="tag" style="margin:0">${eqNome(d.coletes,'a',d)}: ${esc(d.a.join(', '))}<br>${eqNome(d.coletes,'b',d)}: ${esc(d.b.join(', '))}</span>`;
   const head=p.de?`Alteração ao jogo de ${fdt(p.de.slice(1,5)+'-'+p.de.slice(5,7)+'-'+p.de.slice(7))}`:`Novo jogo a ${fdt(d.data)}`;
   if(d.cancelado)return `<b>${head}</b><br><span class="tag" style="margin:0">Não houve jogo${d.motivo?' · '+esc(d.motivo):''}</span>`;
   const R={V:'Vitória',E:'Empate',D:'Derrota'},o=p.antigo||null,ch=[];
@@ -2628,7 +2629,7 @@ function propSummary(p){
     const la=(d.atr||[]).filter(n=>!(o.atr||[]).includes(n)),lo=(o.atr||[]).filter(n=>!(d.atr||[]).includes(n));
     if(la.length||lo.length)ch.push('atrasos: '+[...la.map(n=>'+'+n),...lo.map(n=>'−'+n)].join(', '));
     if(d.data!==o.data)ch.push('data: '+fdt(o.data)+' → '+fdt(d.data))}
-  return `<b>${head}</b> · ${eqNome(d.coletes,'a')}: ${R[d.r]}${d.atr&&d.atr.length?' · atrasados: '+esc(d.atr.join(', ')):''}<br><span class="tag" style="margin:0">${o?(ch.length?'Muda '+esc(ch.join(' · ')):'Sem diferenças face ao registo atual'):'Equipa 1: '+esc(d.a.join(', '))+'<br>Equipa 2: '+esc(d.b.join(', '))}</span>`;
+  return `<b>${head}</b> · ${eqNome(d.coletes,'a',d)}: ${R[d.r]}${d.atr&&d.atr.length?' · atrasados: '+esc(d.atr.join(', ')):''}<br><span class="tag" style="margin:0">${o?(ch.length?'Muda '+esc(ch.join(' · ')):'Sem diferenças face ao registo atual'):esc(eqNome(d.coletes,'a',d))+': '+esc(d.a.join(', '))+'<br>'+esc(eqNome(d.coletes,'b',d))+': '+esc(d.b.join(', '))}</span>`;
 }
 function renderPending(){
   const box=$('ppanel');
