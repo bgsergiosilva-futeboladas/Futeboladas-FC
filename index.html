@@ -817,8 +817,8 @@ const $=id=>document.getElementById(id);
 const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
-const APPVER='1.3';
-const BUILD='20261203100644';
+const APPVER='1.4';
+const BUILD='20261207172205';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -910,7 +910,17 @@ document.addEventListener('click',e=>{const img=e.target.closest('.brand img');i
   egg=now-egg.t<700?{n:egg.n+1,t:now}:{n:1,t:now};
   if(egg.n>=3){egg={n:0,t:0};img.classList.remove('shake');void img.offsetWidth;img.classList.add('shake');roast()}});
 /* ---------- novidades da versão: aparece uma vez por versão, ao entrar ---------- */
-const NOVIDADES={'1.3':{
+const NOVIDADES={'1.4':{
+  todos:[['🎄','<b>Natal nas Futeboladas</b>: <b>Amigo secreto</b> (prendas abertas a <b>24 dez, 21h</b>) e <b>Gala</b> de prémios a brincar (<b>31 dez, 21h</b>). Está no Início. Tudo em segredo, por isso nada de bufar no grupo.'],
+    ['📅','<b>Dias sem jogo</b>: aviso na segunda, com o motivo e a data do próximo jogo. Acabaram as viagens à Palmeira para dar com o campo vazio.'],
+    ['👕','Jogos antigos sem coletes: agora é a <b>Equipa do &lt;capitão&gt;</b>. Adeus «Equipa 1» e «Equipa 2».'],
+    ['🗂️','O Início está em separadores: <b>Início</b>, <b>Último jogo</b>, <b>Tabela</b> e <b>Prémios</b>. Mudas de separador a <b>arrastar para o lado</b>.'],
+    ['🎯','<b>Missões do mês</b> no Início (e as da época no teu cartão). Cumpre-as e ganha selos.'],
+    ['⚔️','<b>Clássico da semana</b>: o duelo com mais história da jornada. No fim, festa para quem ganha e consolo para quem perde.'],
+    ['⚖️','<b>Equipas mais equilibradas</b>: e no voto do MVP dizes se estavam mesmo.'],
+    ['💶','Quotas: cartão verde quando tens <b>tudo em dia</b>, e os <b>totais da caixa</b> à vista de todos (sem nomes).']],
+  gestao:[['📅','Convocatória › Gestão › <b>Dias sem jogo</b>: marca as quintas sem jogo com o motivo. Na segunda às 08:30 todos recebem o aviso em vez da abertura das inscrições.','adm'],
+    ['⚖️','<b>Afinar o equilíbrio</b>: vês o que os jogadores acharam das equipas de cada jogo.','apo']]},'1.3':{
   todos:[['📊','MVP: quando a votação fecha vês <b>todos os votos</b> num gráfico, sem se saber quem votou em quem.'],
     ['🏆','Na segunda de manhã <b>todos recebem uma notificação</b> com o MVP da semana.'],
     ['📚','As <b>épocas 2024/25 e 2025/26</b> entraram na app. No teu cartão vês agora a tua <b>carreira</b> completa.'],
@@ -938,7 +948,7 @@ const NOVIDADES={'1.3':{
     ['🔁','Sorteio de capitães com rotação: saem os que foram capitães menos vezes.','apo'],
     ['🔑','Repor a password de um jogador e ver quem recebeu os avisos das equipas.','adm']]}};
 /* NOVID muda sempre que há novidades novas, mesmo sem mudar a versão: quem já viu volta a ver o quadro */
-const NOVID='1.3b';
+const NOVID='1.4';
 function mostraNovidades(){const N=NOVIDADES[APPVER];if(!N||!me.id||!roles.length)return;let visto='';try{visto=localStorage.getItem('novVista')||''}catch(x){}if(visto===NOVID)return;
   const ok=r=>r==='adm'?isAdm():r==='tes'?isTes():r==='apo'?isApo():true;
   const g=N.gestao.filter(x=>ok(x[2])),li=([i,t])=>`<li style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)"><span style="flex:none;font-size:20px;line-height:1.3">${i}</span><span style="font-size:15px;line-height:1.4">${t}</span></li>`;
