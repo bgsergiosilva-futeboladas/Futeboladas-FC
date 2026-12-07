@@ -144,6 +144,16 @@ export function planear(now: Date, D: Any) {
     }
   }
 
+  // segunda 08:30, semana marcada sem jogo pelo admin: em vez das inscrições, avisa todos com o motivo
+  if (abre) {
+    const g = houveJogo(quinta);
+    if (g && g.cancelado && !g.r) {
+      let nx = addDias(quinta, 7);
+      for (let i = 0; i < 26; i++) { const h = houveJogo(nx); if (!(h && h.cancelado && !h.r)) break; nx = addDias(nx, 7); }
+      const mot = String(g.motivo || "").trim();
+      add("sem-jogo", todos, "Esta semana não há jogo 🚫", `${mot ? mot.replace(/[.!]?$/, ". ") : ""}Não há jogo na quinta, ${fdt(quinta)}. Próximo jogo: quinta, ${fdt(nx)} às 21h.`, "/");
+    }
+  }
   // segunda 08:30: abrem as inscrições
   if (abre && !jogoFechado(quinta)) add("conv-abre", todos, "Inscrições abertas ⚽", `Vais jogar na quinta, ${fdt(quinta)} às 21h? Responde até quarta às 23:59.`, "/#convocatoria");
   // dia 1, 10:00: começa o mês novo — alerta de falta de pagamento a quem deixou meses anteriores por pagar

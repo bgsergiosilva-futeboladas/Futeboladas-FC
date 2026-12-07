@@ -298,6 +298,7 @@ body.inicio #foot,body.noscr #foot{display:none}body.inicio main,body.noscr main
 .shb{background:linear-gradient(160deg,var(--red),var(--red2))!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(179,20,27,.3)}.shb{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;flex:none}.shb .shi{width:19px;height:19px;flex:none;margin-top:-2px}.shb.ig{width:52px;height:52px}.shb.ig .shi{width:24px;height:24px}
 .itabs{display:flex;width:100%;box-sizing:border-box}.itabs label{flex:1}.itabs span{width:100%;justify-content:center;padding:0 4px;box-sizing:border-box;white-space:nowrap;font-size:14px}
 .hnext{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}.hn-d{flex:none;width:58px;height:62px;border-radius:16px;background:linear-gradient(160deg,var(--red),var(--red2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.hn-d b{font:400 28px/1 Anton,Impact,sans-serif}.hn-d span{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.sjc{border-color:#e0a030!important}.sjc .hn-d{background:linear-gradient(160deg,#e0a030,#b97d17)}.sjav{display:flex;gap:12px;align-items:flex-start}.sjav p{margin:4px 0 6px;font-size:15px}.sj-i{font-size:26px;line-height:1.2;flex:none}
 .hn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hn-t>b{font-size:17px}.hn-t>span:last-child{font-size:14px;color:var(--mute)}.hn-go{font-size:22px;color:var(--mute);flex:none}
 .hav a{display:flex;align-items:center;gap:10px;padding:8px 0;text-decoration:none;color:inherit;font-size:15px}.hav a+a{border-top:1px solid var(--line)}.hav a span:nth-child(2){flex:1}
 button.hp{font:inherit;color:inherit;cursor:pointer}
@@ -584,6 +585,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="card hide" id="cfillc" style="margin-bottom:14px"><h2 style="margin:0 0 6px">Preencher vagas</h2><div id="cfill" class="hide" ><p class="tag" id="cfillinfo" style="margin:0 0 8px"></p><div class="row"><select id="cfillsel" aria-label="Jogador para a vaga" style="flex:1 1 12em;width:auto"></select><input type="text" id="cfilln" class="hide" placeholder="Nome do substituto" autocomplete="off" aria-label="Nome do substituto" style="flex:1 1 12em;width:auto"><select id="cfillsk" class="hide" aria-label="Skill do substituto" style="width:6em"></select><button class="btn pri" id="cfillb" type="button">Adicionar</button></div></div></div>
 <div class="card hide" id="cdesist" style="margin-bottom:14px;border-color:#e0a030"></div>
 <details class="card hide" id="crec" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">📬 Quem recebeu o aviso das equipas</summary><div id="crecb" style="margin-top:8px"><p class="tag">A carregar…</p></div></details>
+<details class="card adm" id="sjd" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">📅 Dias sem jogo</summary>
+<p class="tag" style="margin:8px 0 0">Marca com antecedência as quintas em que não há jogo. Nessa semana os jogadores veem o aviso com o motivo no Início e na Convocatória, não há inscrições e não recebem os avisos da convocatória.</p>
+<div class="two"><div><label for="sjdt">Quinta-feira</label><input type="date" id="sjdt"></div><div><label for="sjm">Motivo (os jogadores veem)</label><input type="text" id="sjm" maxlength="140" placeholder="Ex.: Natal, campo fechado"></div></div>
+<div class="row" style="margin-top:10px"><button class="btn pri" id="sjb" type="button">Marcar sem jogo</button><span class="tag" id="sjmsg"></span></div>
+<ul class="plist" id="sjl" style="margin-top:10px"></ul></details>
 <details class="card adm" ><summary style="cursor:pointer;font-weight:600;min-height:32px">Dados do campo</summary>
 <div class="two"><div><label for="kn">Nome</label><input type="text" id="kn"></div><div><label for="km">Morada</label><input type="text" id="km"></div><div><label for="kla">Latitude</label><input type="text" id="kla" inputmode="decimal" placeholder="41.xxxx"></div><div><label for="klo">Longitude</label><input type="text" id="klo" inputmode="decimal" placeholder="-8.xxxx"></div></div>
 <div class="row" style="margin-top:10px"><button class="btn pri" id="ksave" type="button">Guardar campo</button><span class="tag" id="kmsg"></span></div></details>
@@ -810,6 +816,11 @@ const eqRef=(g,k)=>{const L=(g&&g[k])||[];return((g&&g.modo)!=='auto'&&L[0]&&L[0
 const eqNome=(col,k,g)=>{if(col)return col===k?'Equipa Coletes':'Equipa S/ Coletes';const r=eqRef(g,k);return r?'Equipa do '+shortName(r):(k==='a'?'Primeira equipa':'Segunda equipa')};
 /* o jogo já começou (ou já tem resultado / foi cancelado): acabam as ações de antes do jogo */
 const jogoComecou=d=>Date.now()>=gameStart(d)||games.some(g=>g.data===d&&(g.r||g.cancelado));
+/* dias sem jogo marcados com antecedência pelo admin: ficam em jogos/ como "não houve jogo", com o motivo.
+   Até ao dia não aparecem na lista de Jogos; no Início e na Convocatória dessa semana aparece o aviso com o motivo */
+const semJogo=d=>games.find(g=>g.data===d&&g.cancelado&&!g.r);
+const semJogoFut=g=>!!g.cancelado&&g.data>today();
+function proxJogoReal(d){for(let i=0;i<26&&semJogo(d);i++)d=addD(d,7);return d}
 const ICONS={classificacao:'M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5',jogos:'M4 5h16v14H4zM4 10h16M9 5v14',convocatoria:'M8 4h8v3H8zM6 6h12v14H6zM9 12l2 2 4-4',equipas:'M8 8a2.5 2.5 0 1 0 0-.1M16 8a2.5 2.5 0 1 0 0-.1M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5',pagamentos:'M3 7h18v10H3zM3 11h18M7 15h3',jogadores:'M12 8a3 3 0 1 0 0-.1M5 20c0-4 3-6 7-6s7 2 7 6'};
 const TABS=[['classificacao','Início','all'],['jogos','Jogos','all'],['convocatoria','Convocatória','all'],['equipas','Equipas','apo'],['pagamentos','Quotas','all'],['jogadores','Jogadores','all']];
 const PAPEL={admin:'Administrador',tesoureiro:'Tesoureiro',apontador:'Apontador',jogador:'Jogador'};
@@ -1003,11 +1014,12 @@ function renderTable(){
 /* ---------- jogos ---------- */
 function renderGames(){
   renderNewGame();renderMyGames();
-  const keys=[...new Set(games.map(g=>mkey(g.data)))].sort();
+  const GV=games.filter(g=>!semJogoFut(g));
+  const keys=[...new Set(GV.map(g=>mkey(g.data)))].sort();
   if(!keys.length){$('msel').innerHTML='';$('gsel').innerHTML='';$('mtab').innerHTML='<p>Ainda não há jogos.</p>';$('glist').innerHTML='';$('gtop').innerHTML='';return}
   if(!keys.includes(month))month=keys[keys.length-1];
   $('msel').innerHTML=[...keys].reverse().map(k=>`<option value="${k}"${k===month?' selected':''}>${mname(k)}</option>`).join('');
-  const mg=games.filter(g=>mkey(g.data)===month).sort((a,b)=>a.data<b.data?-1:1);
+  const mg=GV.filter(g=>mkey(g.data)===month).sort((a,b)=>a.data<b.data?-1:1);
   const S=compute(mg,roster,MVP.win),rows=S.list.filter(s=>s.J>0);
   $('mtab').innerHTML=rows.length?`<table class="mt"><thead><tr><th>#</th><th class="l">Jogador</th><th>Pts</th><th>J</th><th class="dk">V</th><th class="dk">E</th><th class="dk">D</th><th class="mb">V-E-D</th><th class="dk">+Cap</th><th>Atr.</th></tr></thead><tbody>`+
     rows.map((s,i)=>`<tr><td class="pos">${i+1}</td><td class="l nm"><span class="dk">${esc(s.nome)}</span><span class="mb">${esc(shortName(s.nome))}</span></td><td class="pts">${s.pts}</td><td>${s.J}</td><td class="dk">${s.V}</td><td class="dk">${s.E}</td><td class="dk">${s.D}</td><td class="mb">${s.V}-${s.E}-${s.D}</td><td class="dk">${s.capW}</td><td>${s.atr?'−'+s.atr:'0'}</td></tr>`).join('')+'</tbody></table>':'<p style="margin:0">Sem jogos disputados neste mês.</p>';
@@ -1116,7 +1128,7 @@ function openForm(id,preset,noLock){
   editId=id;const g=id?games.find(x=>x.id===id):preset||null;fCol=g&&g.coletes||null;openSnap=id&&g?JSON.stringify(g):null;
   $('ftitle').textContent=(id?(g.r||g.cancelado?'Editar jogo de ':'Registar resultado de ')+fdt(g.data):g&&g.data?'Registar resultado de '+fdt(g.data):'Registar jogo')+'';
   let d=g&&g.data;
-  if(!d){const last=[...games].sort((a,b)=>a.data<b.data?1:-1)[0];d=last?addD(last.data,7):nextThu(today())}
+  if(!d){const last=[...games].filter(g=>!semJogoFut(g)).sort((a,b)=>a.data<b.data?1:-1)[0];d=last?addD(last.data,7):nextThu(today())}
   $('fdate').value=d;
   setPlayed(!(g&&g.cancelado));
   for(const r of document.querySelectorAll('input[name=modo]'))r.checked=!!(g&&g.modo===r.value);modoInfo();$('fmot').value=g&&g.motivo||'';
@@ -1269,7 +1281,7 @@ function getWx(date){
   return null}
 function ftvTime(date,g){
   const st=gameStart(date),now=Date.now();
-  if(g&&g.cancelado)return{lv:'SEM JOGO',off:true,cd:'não houve jogo'};
+  if(g&&g.cancelado)return{lv:'SEM JOGO',off:true,cd:date>=today()?'não há jogo':'não houve jogo'};
   if(g&&g.r||now>=st+3600e3)return{lv:'FINAL',off:true,cd:'jogo terminado'};
   if(now>=st)return{lv:'AO VIVO',cd:'a decorrer'};
   const m=Math.floor((st-now)/6e4),dd=Math.floor(m/1440),hh=Math.floor(m%1440/60),mi=m%60;
@@ -1279,7 +1291,7 @@ function renderFTV(d,g){
   const items=[];
   const venc=g&&g.r&&g.r!=='E'?eqNome(g.coletes,g.r==='V'?'a':'b',g):null;
   if(g&&g.r)items.push(venc?'RESULTADO FINAL: 🏆 Ganhou a '+venc:'RESULTADO FINAL: 🤝 Empate');
-  else if(g&&g.cancelado)items.push('Não houve jogo'+(g.motivo?': '+g.motivo:''));
+  else if(g&&g.cancelado)items.push((date>=today()?'Não há jogo esta semana':'Não houve jogo')+(g.motivo?': '+g.motivo:''),...(date>=today()?['Próximo jogo: '+DIA[4]+', '+fdt(proxJogoReal(addD(date,7)))]:[]));
   else if(eq&&eq.modo==='auto')items.push(eqNome(eq.coletes,'a',eq).toUpperCase()+': '+eq.a.join(', '),eqNome(eq.coletes,'b',eq).toUpperCase()+': '+eq.b.join(', '));
   else if(eq&&eq.modo==='capitaes')items.push('CAPITÃES: '+eq.capA+(eq.coletes?' ('+eqNome(eq.coletes,'a')+')':'')+' vs '+eq.capB+(eq.coletes?' ('+eqNome(eq.coletes,'b')+')':''));
   if(!(g&&(g.r||g.cancelado))){
@@ -1360,6 +1372,9 @@ function lineupHTML(t,date,o){
     <div class="lu-splash" aria-hidden="true"><img src="assets/logo.webp" alt=""><b>${res?'Já temos o resultado final!':'Já temos o 7 inicial de cada equipa!'}</b></div></div>
    ${ft}</div>`;
 }
+/* aviso de semana sem jogo (Início e Convocatória) */
+function avisoSemJogo(d,g){const nx=proxJogoReal(addD(d,7));
+  return `<div class="sjav"><span class="sj-i" aria-hidden="true">🚫</span><div><b>Não há jogo ${d===today()?'hoje':'esta quinta'}, ${fdtc(d)}</b>${g.motivo?`<p>${esc(g.motivo)}</p>`:''}<span class="tag" style="margin:0">Próximo jogo: quinta, ${fdtc(nx)} às 21h00.</span></div></div>`}
 function renderConv(){
   if(!cdate||cAuto)cdate=convDefault();
   const d=dobj(cdate),g=games.find(x=>x.data===cdate);
@@ -1373,7 +1388,8 @@ function renderConv(){
   const closed=convClosed(cdate),notOpen=convNotOpen(cdate),lock=notOpen||(closed&&!isAdm());
   const fimJ=games.some(x=>x.data===cdate&&(x.r||x.cancelado));
   const closeTxt=notOpen?(isAdm()?'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30. Até lá ninguém pode responder nem ser marcado, nem pelo administrador.':'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30.'):fimJ?'Jogo terminado. Quem jogou fica no registo do jogo, em Jogos.':closed?(isAdm()?'Convocatória fechada para os jogadores. Como administrador ainda podes alterar a lista.':'Convocatória fechada: já não é possível responder nem mudar a resposta.'):'Respostas até '+DIA[new Date(convCloseAt(cdate)).getDay()]+', '+fdt(iso(new Date(convCloseAt(cdate))))+' às 23:59.';
-  $('mine').innerHTML=!me.id?'<p style="margin:0">Inicia sessão para responder à convocatória.</p>':!mp?'<p style="margin:0">A tua conta ainda não está associada a um jogador. Pede acesso no topo da Tabela.</p>':
+  const sj=g&&g.cancelado&&!g.r&&cdate>=today()?g:null;
+  $('mine').innerHTML=sj?avisoSemJogo(cdate,sj):!me.id?'<p style="margin:0">Inicia sessão para responder à convocatória.</p>':!mp?'<p style="margin:0">A tua conta ainda não está associada a um jogador. Pede acesso no topo da Tabela.</p>':
    `<div class="row" style="justify-content:space-between"><div><b>${esc(mp)}</b>, vais jogar?<br><span class="tag" style="margin:0">${mine?mine.vai?(P.go.includes(mp)?'Estás confirmado.':'Estás em lista de espera ('+(P.wait.indexOf(mp)+1)+'.º). Só vais se alguém desistir; recebes um aviso se fores convocado.'):(mine.fora?'Estás marcado como fora ('+foraTxt(mine.fora)+').':'Disseste que não vais.'):'Ainda não respondeste.'}<br>${closeTxt}</span></div>
    <div class="row"><button class="btn ${mine&&mine.vai?'ok':''}" data-v="1" ${lock?'disabled':''}>Vou</button><button class="btn ${mine&&!mine.vai?'pri':''}" data-v="0" ${lock?'disabled':''}>Não vou</button></div></div>`;
   renderFora();
@@ -1409,9 +1425,9 @@ function renderConv(){
   $('cshare').classList.toggle('hide',!(t&&t.modo!=='capitaes'&&Array.isArray(t.a))||games.some(x=>x.data===cdate&&x.r));
   /* separadores: Jogo (todos) · Lista (todos até sair a convocatória) · Gestão (admin e apontadores).
      Jogadores com as equipas publicadas: sem separadores, só o Jogo com as equipas */
-  const pub=!!t&&!isApo();$('mine').classList.toggle('hide',pub||fimJ);/* depois do jogo já não se responde */
-  if(pub||(!isApo()&&ctab==='gestao'))ctab='jogo';if(curView==='convocatoria')document.body.classList.toggle('noscr',ctab==='jogo');
-  $('ctabs').classList.toggle('hide',pub);document.querySelector('#ctabs [data-ctl="gestao"]').classList.toggle('hide',!isApo());
+  const pub=!!t&&!isApo();$('mine').classList.toggle('hide',pub||(fimJ&&!sj));$('mine').classList.toggle('sjc',!!sj);/* depois do jogo já não se responde */
+  if(pub||(!isApo()&&(ctab==='gestao'||sj)))ctab='jogo';if(curView==='convocatoria')document.body.classList.toggle('noscr',ctab==='jogo');
+  $('ctabs').classList.toggle('hide',pub||(!!sj&&!isApo()));renderSemJogo();document.querySelector('#ctabs [data-ctl="gestao"]').classList.toggle('hide',!isApo());
   for(const r of document.querySelectorAll('#ctabs input'))r.checked=r.value===ctab;
   for(const d of document.querySelectorAll('[data-ct]'))d.classList.toggle('hide',d.dataset.ct!==ctab);
   {const c=P.go.length+P.subs.length;$('cjsum').classList.toggle('hide',!!t||notOpen||fimJ);$('cjsum').innerHTML=`<b>${c}/${MAXJ}</b> confirmados${P.wait.length?' · '+P.wait.length+' em lista de espera':''}${P.none.length?' · '+P.none.length+' ainda não responderam':''} · <a href="#" data-gotab="lista">ver a lista</a>`}
@@ -1571,6 +1587,30 @@ $('v-convocatoria').addEventListener('click',async e=>{
   const c=conv[cdate]||{},man={...(c.manual||{})};man[b.dataset.m]={vai:b.dataset.x==='1',t:Date.now(),adm:true};
   if(await save('conv/'+cdate,{...c,manual:man}))pingEspera(cdate);
 });
+/* ---------- admin: dias sem jogo ---------- */
+function renderSemJogo(){if(!isAdm())return;
+  const L=games.filter(g=>g.cancelado&&!g.r&&g.data>=today()).sort((a,b)=>a.data<b.data?-1:1);
+  $('sjdt').min=today();
+  $('sjl').innerHTML=L.map(g=>`<li style="flex-wrap:wrap;gap:8px"><span style="flex:1 1 12em"><b>${DIA[dobj(g.data).getDay()]}, ${fdt(g.data)}</b>${g.motivo?' · '+esc(g.motivo):''}</span><span class="mini" style="flex:none;margin-left:auto"><button class="btn" type="button" data-sje="${g.data}">Editar</button><button class="btn no" type="button" data-sjx="${g.data}">Remover</button></span></li>`).join('')||'<li class="tag">Nenhum dia marcado.</li>'}
+$('sjb').addEventListener('click',async()=>{
+  const d=$('sjdt').value,m=$('sjm').value.trim().replace(/\s+/g,' '),msg=t=>{$('sjmsg').textContent=t};
+  if(!isAdm())return msg('Só o administrador pode marcar dias sem jogo.');
+  if(!d)return msg('Escolhe a data.');
+  if(dobj(d).getDay()!==4)return msg('Escolhe uma quinta-feira.');
+  if(d<today()||(d===today()&&Date.now()>=gameStart(d)))return msg('Essa data já passou. Para jogos passados usa Jogos → Registar jogo.');
+  if(!m)return msg('Escreve o motivo: é o que os jogadores vão ver.');
+  const id='g'+d.replace(/-/g,''),g=games.find(x=>x.id===id);
+  if(g&&g.r)return msg('Esse jogo já tem resultado.');
+  if(g&&!g.cancelado&&!confirm('Esse jogo já tem as equipas registadas. Marcar sem jogo substitui esse registo. Continuar?'))return;
+  {const P=presence(d);if(!g&&P.go.length&&!confirm(P.go.length+' jogador'+(P.go.length>1?'es já confirmaram':' já confirmou')+' presença para '+fdt(d)+'. Marcar sem jogo fecha a convocatória. Continuar?'))return}
+  $('sjb').disabled=true;
+  if(await save('jogos/'+id,{data:d,cancelado:true,motivo:m,prev:true})){msg(fdt(d)+': sem jogo.');$('sjdt').value='';$('sjm').value=''}
+  $('sjb').disabled=false});
+$('sjl').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!isAdm())return;
+  if(b.dataset.sje){const g=semJogo(b.dataset.sje);$('sjdt').value=b.dataset.sje;$('sjm').value=g&&g.motivo||'';$('sjm').focus();return}
+  if(b.dataset.sjx){const d=b.dataset.sjx;
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Remover'}},4000);return}
+    try{await db.doc('jogos/g'+d.replace(/-/g,'')).delete();$('sjmsg').textContent=fdt(d)+' volta a ter jogo.'}catch(x){note('Não foi possível remover.')}}});
 $('ksave').addEventListener('click',async()=>{
   const la=$('kla').value.trim().replace(',','.'),lo=$('klo').value.trim().replace(',','.');
   if((la||lo)&&(isNaN(+la)||isNaN(+lo)))return $('kmsg').textContent='Coordenadas inválidas.';
@@ -2359,6 +2399,9 @@ function renderHome(){
   const mp=myPlayer(),n=proxJogoData(),P=presence(n),c=P.go.length+P.subs.length,mine=mp&&P.map[mp];
   const notOpen=convNotOpen(n),closed=convClosed(n),t=(conv[n]||{}).equipas,dd=DIA[dobj(n).getDay()];
   let estado='',acoes='';
+  const sj=semJogo(n);
+  if(sj)$('hnext').innerHTML=`<div class="card sjc" style="margin-bottom:12px"><a class="hnext" href="#convocatoria"><span class="hn-d"><b>${+n.slice(8)}</b><span>${MES[+n.slice(5,7)-1].slice(0,3)}</span></span><span class="hn-t"><span class="tag" style="margin:0">Sem jogo · ${dd}</span><b>Não há jogo ${n===today()?'hoje':'esta quinta'}</b>${sj.motivo?`<span>${esc(sj.motivo)}</span>`:''}<span class="tag" style="margin:0">Próximo jogo: quinta, ${fdtc(proxJogoReal(addD(n,7)))}</span></span><span class="hn-go">›</span></a></div>`;
+  else{
   if(mp){
     if(t&&t.a&&(t.a.includes(mp)||t.b.includes(mp))){const k=t.a.includes(mp)?'a':'b';estado=`Jogas na <b>${eqNome(t.coletes,k,t)}</b>.`}
     else if(t&&t.modo==='capitaes')estado=`Capitães sorteados: <b>${esc(shortName(t.capA))}</b> e <b>${esc(shortName(t.capB))}</b>.`;
@@ -2367,6 +2410,7 @@ function renderHome(){
     else estado=notOpen?'As inscrições abrem segunda às 08:30.':closed?'Não respondeste a tempo.':'Ainda não respondeste.';
     if(!notOpen&&!closed&&!t&&!(mine&&mine.fora))acoes=`<div class="row" style="gap:8px;margin-top:12px"><button class="btn ${mine&&mine.vai?'ok':''}" type="button" data-hv="1" style="flex:1">Vou</button><button class="btn ${mine&&!mine.vai?'pri':''}" type="button" data-hv="0" style="flex:1">Não vou</button></div>`}
   $('hnext').innerHTML=`<div class="card" style="margin-bottom:12px"><a class="hnext" href="#convocatoria"><span class="hn-d"><b>${+n.slice(8)}</b><span>${MES[+n.slice(5,7)-1].slice(0,3)}</span></span><span class="hn-t"><span class="tag" style="margin:0">Próximo jogo · ${dd} às 21h00</span><b>${notOpen?'Inscrições ainda fechadas':t?'Equipas publicadas':`${c}/${MAXJ} confirmados`}</b><span>${estado}</span></span><span class="hn-go">›</span></a>${acoes}</div>`;
+  }
   /* avisos pessoais */
   const av=[];
   if(mp){const r=roster.find(x=>x.nome===mp),k=today().slice(0,7);
