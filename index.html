@@ -680,6 +680,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <h3 style="margin:14px 0 4px">Contas com acesso <span class="tag" id="alistn"></span></h3><ul class="plist" id="alist"></ul>
 <h3 style="margin:18px 0 4px">Links de convite</h3><p class="tag" style="margin:0 0 8px">Envia o link a quem queres trazer (por exemplo no WhatsApp). Quem se inscrever fica nos Pedidos à espera da tua aprovação. O link funciona até o desativares.</p>
 <ul class="plist" id="ilist"></ul><div class="row" style="margin-top:8px"><button class="btn pri" id="inew" type="button">Criar link de convite</button></div></div>
+<div class="card" id="ntf" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h2 style="margin:0">🔔 Notificações</h2><button class="btn" id="ntfr" type="button" style="flex:none">Atualizar</button></div><p class="tag" style="margin:4px 0 8px">Quem recebe os avisos da app no telemóvel. Quem está a vermelho não recebe: tem de abrir a app, ir a Jogadores › A tua conta e tocar em Ativar notificações (no iPhone, com a app instalada no ecrã principal).</p><div id="ntfb"><p class="tag">A carregar…</p></div></div>
 </div>
 <div data-jt="b" class="hide">
 <div class="card"><h2>Cópia de segurança</h2>
@@ -2880,7 +2881,21 @@ document.addEventListener('click',async e=>{
   await renderAccess();const d=document.querySelector(`#alist details[data-acc="${id}"]`);if(d)d.open=true});
 /* separadores da página Jogadores (Contas e Cópias só para o administrador) */
 let jtab='p';
-document.addEventListener('change',e=>{if(e.target.name!=='jtab')return;jtab=e.target.value;for(const d of document.querySelectorAll('[data-jt]'))d.classList.toggle('hide',d.dataset.jt!==jtab)});
+document.addEventListener('change',e=>{if(e.target.name!=='jtab')return;jtab=e.target.value;for(const d of document.querySelectorAll('[data-jt]'))d.classList.toggle('hide',d.dataset.jt!==jtab);if(jtab==='a')loadNtf()});
+/* ---------- admin: quem tem as notificações ativas (push_subs via notif_ativas, só o admin lê) ---------- */
+async function loadNtf(){const box=$('ntfb');if(!box||!isAdm()||!window.SB)return;
+  try{const {data,error}=await window.SB.rpc('notif_ativas');if(error)throw error;
+    const ativ=Object.fromEntries((data||[]).map(x=>[x.user_id,x.n]));
+    const contas=n=>Object.entries(acessos).filter(([,a])=>a&&a.jogador===n).map(([u])=>u);
+    const L=roster.filter(r=>r.ativo!==false).map(r=>{const us=contas(r.nome);if(!us.length)return[r.nome,2,'👤','Sem conta na app','var(--mute)'];
+      const k=us.reduce((s,u)=>s+(ativ[u]||0),0);return k?[r.nome,1,'🔔','Ativas'+(k>1?' ('+k+' telemóveis)':''),'var(--win)']:[r.nome,0,'🔕','Não ativadas','var(--loss)']});
+    L.sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0],'pt'));
+    const c=i=>L.filter(x=>x[1]===i).length;
+    const st=(n,l,col)=>`<span style="display:inline-flex;align-items:baseline;gap:5px;padding:6px 11px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);font-size:13px;color:var(--mute)"><b style="font-size:15px;color:${col}">${n}</b>${l}</span>`;
+    box.innerHTML=`<div class="row" style="gap:8px;margin:0 0 6px">${st(c(1),'ativas','var(--win)')}${st(c(0),'não ativadas','var(--loss)')}${st(c(2),'sem conta','var(--ink)')}</div><ul style="list-style:none;margin:0;padding:0">`+
+      L.map(([n,,i,t,col])=>`<li style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)"><span style="flex:none;width:22px;text-align:center">${i}</span><b style="flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere">${esc(n)}</b><span style="flex:0 1 52%;font-size:13px;line-height:1.3;color:${col};text-align:right">${t}</span></li>`).join('')+'</ul>';
+  }catch(x){box.innerHTML='<p class="tag">Não foi possível ler as notificações'+(x&&x.message?' ('+esc(x.message)+')':'')+'.</p>'}}
+$('ntfr').addEventListener('click',()=>{$('ntfb').innerHTML='<p class="tag">A carregar…</p>';loadNtf()});
 $('rtab').addEventListener('change',async e=>{const s=e.target;if(!s.dataset.sk)return;await saveJogSk(s.dataset.sk,+s.value)});
 $('rtab').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.dataset.n)return;const mk=mkey(today());
   const n=b.dataset.n,r0=roster.find(r=>r.nome===n),sai=r0&&r0.ativo!==false;
