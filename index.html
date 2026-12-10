@@ -333,14 +333,34 @@ button.lu-p{background:none;border:0;padding:0;margin:0;cursor:pointer;font:inhe
 .hduo .mline>span:first-child{grid-area:i}.hduo .mline>b{grid-area:t}.hduo .mline>.mrings{grid-area:r}.hduo .mline>.tag{grid-area:n;align-self:center}.hduo .mline>.hn-go{grid-area:g}
 .qzc{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i t g" "s s s";align-items:center;gap:6px 8px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:10px 12px}
 .qzc .qz-i{grid-area:i}.qzc>b{grid-area:t;font-size:15px;font-weight:600;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.qzc>.hn-go{grid-area:g}.qzc>small{grid-area:s;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:22px}.qz-new{color:var(--red);font-weight:700;font-size:14px}
-.qz-q{margin:4px 0 12px;font-size:18px;font-weight:700;line-height:1.35;text-align:center}.qz-ops{display:grid;gap:8px}
-.qz-op{display:block;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;text-align:left}
-button.qz-op{cursor:pointer}.qz-op.sel{border-color:var(--gold);background:light-dark(#fbf1dc,rgba(243,217,164,.12));font-weight:700}
-.qz-op.ok{border-color:#2e9e5b;background:light-dark(#e3f5ea,rgba(46,158,91,.18));font-weight:700}.qz-op.no{border-color:var(--red);background:light-dark(#fbe4e4,rgba(200,40,40,.15))}.qz-op small{font-weight:400;color:var(--mute)}
-.qz-res{margin:12px 0 4px;font-size:15px;line-height:1.45;text-align:center}
-.qz-rk{list-style:none;margin:0;padding:0}.qz-rk li{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.qz-rk li span{width:30px;color:var(--mute);font-size:13px}.qz-rk li b{flex:1}.qz-rk li small{color:var(--mute);font-size:13px}.qz-rk li.me b{color:var(--red)}
-.qz-rules{margin:4px 0 6px;font-size:15px;line-height:1.45}.qz-rules p{margin:0 0 8px}.qz-sheet{z-index:200}.qz-tm{margin:0 0 4px;text-align:center;font:700 22px/1.2 inherit;font-variant-numeric:tabular-nums}.qz-tm.pouco{color:var(--red)}
-.qz-adm{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.qz-sheet{z-index:200}.qzp{padding:0!important;overflow-x:hidden}.qzp .natbody{padding:0 16px 18px}.qzp .pc-x{z-index:2;background:rgba(255,255,255,.92)}
+.qz-top{position:relative;display:flex;align-items:center;gap:14px;margin:0 -16px 14px;padding:18px 56px 16px 16px;background:radial-gradient(120% 140% at 100% 0,rgba(243,217,164,.28),transparent 55%),linear-gradient(135deg,var(--red),var(--red2));color:#fff;border-bottom:3px solid var(--gold);overflow:hidden}
+.qz-top h2{margin:2px 0 5px;font:400 34px/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#fff}.qz-k{display:block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f3d9a4}
+.qz-wk{display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.22);font-size:13px;font-weight:600}
+.qz-badge{flex:none;transform:rotate(-10deg);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:400 44px/1 Anton,Impact,sans-serif;color:var(--red2);background:linear-gradient(160deg,#ffe9b8,var(--gold));box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 -4px 0 rgba(0,0,0,.12)}
+.qz-intro{margin:0 0 12px;font-size:15px;line-height:1.45;text-align:center}
+.qz-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.qz-rules>div{display:grid;justify-items:center;text-align:center;gap:2px;padding:12px 6px;border-radius:14px;background:light-dark(#f7ecd9,rgba(255,255,255,.06));border:1px solid light-dark(#ecd9b6,rgba(255,255,255,.1))}
+.qz-rules span{font-size:26px;line-height:1.1}.qz-rules b{font-size:14px}.qz-rules small{font-size:11.5px;line-height:1.3;color:var(--mute)}
+.qz-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;font:400 24px/1 Anton,Impact,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 6px 16px rgba(150,20,30,.35),inset 0 -3px 0 rgba(0,0,0,.2);cursor:pointer}
+.qz-go span{font-size:16px;color:#f3d9a4}.qz-go:disabled{opacity:.45;box-shadow:none;cursor:default}.qz-ft{margin:8px 0 0;text-align:center;font-size:12.5px;color:var(--mute)}
+.qz-msg{margin:6px 0 10px;text-align:center;font-size:15px}
+.qz-timer{display:flex;align-items:center;gap:10px;margin:0 0 12px}.qz-timer b{min-width:44px;text-align:right;font:400 26px/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.qz-bar{flex:1;height:10px;border-radius:99px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));overflow:hidden}.qz-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),#e9b44c);transition:width 1s linear}
+.qz-timer.pouco b{color:var(--red)}.qz-timer.pouco .qz-bar i{background:linear-gradient(90deg,var(--red),#e0444f)}
+.qz-q{margin:0 0 14px;font-size:20px;font-weight:800;line-height:1.3;text-align:center}.qz-q.sm{font-size:16px;margin:4px 0 10px}.qz-ops{display:grid;gap:9px}
+.qz-op{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:light-dark(#fff,rgba(255,255,255,.04));color:inherit;font:inherit;font-size:16px;font-weight:600;text-align:left;box-shadow:0 2px 0 var(--line)}
+.qz-op .l{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px;background:light-dark(#f4e6cf,rgba(255,255,255,.1));color:var(--red2)}.qz-op .t{flex:1}.qz-op small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+button.qz-op{cursor:pointer}.qz-op.sel{border-color:var(--red);background:light-dark(#fff3f3,rgba(200,40,40,.12))}.qz-op.sel .l{background:var(--red);color:#fff}
+.qz-op.ok{border-color:#2e9e5b;background:light-dark(#e6f6ec,rgba(46,158,91,.16))}.qz-op.ok .l{background:#2e9e5b;color:#fff}.qz-op.no{border-color:#d0454f;background:light-dark(#fdeaea,rgba(200,40,40,.14))}.qz-op.no .l{background:#d0454f;color:#fff}
+.qz-ban{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;margin:0 0 6px}.qz-ban>span{font-size:36px;line-height:1}.qz-ban b{display:block;font:400 26px/1.05 Anton,Impact,sans-serif;text-transform:uppercase}.qz-ban small{display:block;margin-top:3px;font-size:14px;line-height:1.35}
+.qz-ban.ok{background:linear-gradient(135deg,#2e9e5b,#1f7a44);color:#fff}.qz-ban.no{background:linear-gradient(135deg,#3a2a2c,#241a1b);color:#fff}
+.qz-stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}.qz-stat>div{text-align:center;padding:8px;border-radius:12px;background:light-dark(#f7ecd9,rgba(255,255,255,.06))}.qz-stat b{display:block;font:400 26px/1.1 Anton,Impact,sans-serif}.qz-stat small{font-size:12px;color:var(--mute)}
+.qz-sec{margin:18px 0 10px;text-align:center}.qz-sec h3{margin:0;font-size:18px}.qz-sec p{margin:2px 0 0;font-size:12.5px;color:var(--mute)}
+.qz-pod{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:end}.qz-pod>div{position:relative;display:grid;justify-items:center;gap:1px;text-align:center}.qz-pod b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qz-pod small{font-size:12px;color:var(--mute)}
+.qz-pod .qz-av{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);display:grid;place-items:center;font-weight:800;background:light-dark(#f4e6cf,rgba(255,255,255,.1))}.qz-pod .p1 .qz-av{width:64px;height:64px}
+.qz-pod .m{margin-top:-14px;font-size:22px;line-height:1}.qz-pod i{display:block;width:100%;margin-top:6px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,var(--gold),#d9b46a)}.qz-pod .p1 i{height:46px}.qz-pod .p2 i{height:32px;opacity:.8}.qz-pod .p3 i{height:22px;opacity:.65}.qz-pod .me b{color:var(--red)}
+.qz-rk{list-style:none;margin:0;padding:0;border-top:2px solid var(--gold)}.qz-rk li{display:flex;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}.qz-rk li span{width:30px;color:var(--mute);font-size:13px}.qz-rk li b{flex:1}.qz-rk li small{color:var(--mute);font-size:13px}.qz-rk li.me b{color:var(--red)}.qz-eu{margin:8px 0 0;text-align:center;font-size:14px}
+.qz-adm{margin-top:16px;padding:12px;border-radius:14px;border:1px dashed var(--line)}.qz-adm p{margin:4px 0 10px;font-size:13px;color:var(--mute)}
 .natp{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;text-align:left}
 .natbody h2{margin:0 0 6px;text-align:center;font:400 30px/1.05 Anton,Impact,sans-serif}.nat-hd{font-size:46px;text-align:center;line-height:1;margin:4px 0 6px}
 .nat-tx{margin:0 0 8px;font-size:15px;line-height:1.45;text-align:center}.nat-cd{margin:0 0 12px;text-align:center;font-size:13px;color:var(--mute)}
@@ -2241,8 +2261,23 @@ function cronica(g){const F=cronicaFactos(g);if(!F)return null;
   if(des.length===1){const n=des[0];P3.push(pick([`Uma palavra para o ${n}, que disse que vinha e depois desistiu. A desculpa oficial ainda está a ser redigida.`,`O ${n} carregou no «Vou» e depois no «Não vou». Fontes próximas falam numa lesão grave no dedo do telemóvel.`,`Desistência da semana: o ${n}. O sofá agradece a companhia.`,`O ${n} estava confirmado e mudou de ideias. Consta que a sogra marcou jantar à última hora.`,`O ${n} confirmou, desconfirmou e ficou em casa. Ninguém perguntou por ele, mas fica registado.`,`O ${n} desistiu a meio da semana. Diz que foi trabalho; o grupo diz que foi medo.`]))}
   else if(des.length>1&&des.length<=4)P3.push(pick([`Menção honrosa para os desistentes da semana: ${lista(des)}. Disseram que vinham, mas o sofá foi mais convincente.`,`${lista(des)} disseram «Vou» e depois evaporaram-se. Já foi aberto um inquérito no grupo.`,`Os desistentes de serviço: ${lista(des)}. Prometeram vir com a mesma convicção com que se promete ir ao ginásio em janeiro.`,`Lista dos que fugiram à chamada: ${lista(des)}. Consta que houve um surto de constipações repentinas.`]));
   else if(des.length>4)P3.push(pick([`${des.length} desistências esta semana. Se isto fosse a tropa, havia castigo para todos.`,`${des.length} jogadores disseram que vinham e depois arranjaram melhor programa. A convocatória agradece o exercício de paciência.`]));
+  /* quiz da semana anterior (já fechado no domingo): quem acertou e quem falhou */
+  const qz=cronicaQuiz(g);if(qz){const {q,ok,no,tempo}=qz,certa=quizLbl(q.ok),nos=no.filter(n=>!tempo.includes(n));
+    let t=pick([`No quiz da semana passada a pergunta era «${q.txt}» A resposta certa: ${certa}.`,`Quiz da semana passada: «${q.txt}» Resposta: ${certa}.`,`A pergunta do quiz da semana passada foi «${q.txt}» E a resposta era ${certa}.`])+' ';
+    if(!ok.length)t+=pick([`Ninguém acertou. ${lista(no)} tentaram, mas a memória já não é o que era.`,`Zero acertos. O grupo conhece-se tão bem como se conhece o regulamento do fora de jogo.`,`Ninguém acertou. Para a próxima, há quem prometa ler a tabela antes de dormir.`]);
+    else if(ok.length===1)t+=pick([`Só o ${ok[0]} acertou e já pediu para ser tratado por professor.`,`O ${ok[0]} foi o único a acertar. Ou estudou, ou espreitou.`,`Acertou o ${ok[0]}, sozinho. Diz que sabe mais do grupo do que o próprio grupo.`]);
+    else if(ok.length<=5)t+=pick([`Acertaram ${lista(ok)}. Sabem tudo do grupo, menos onde fica a baliza.`,`${lista(ok)} acertaram. Há quem decore estatísticas em vez de trabalhar.`,`Nota máxima para ${lista(ok)}. Os outros já pediram revisão da prova.`]);
+    else t+=pick([`${ok.length} acertaram. Era fácil, dizem eles agora.`,`${ok.length} acertaram. Afinal há quem preste atenção às quintas.`]);
+    if(nos.length&&ok.length){t+=' ';t+=nos.length===1?pick([`Quem falhou foi o ${nos[0]}. Jura que tocou na opção errada sem querer.`,`O ${nos[0]} falhou e já culpa o ecrã do telemóvel.`,`O ${nos[0]} errou com uma convicção que impressiona.`]):nos.length<=5?pick([`Do outro lado, ${lista(nos)} falharam. Fica a dúvida se conhecem o grupo onde jogam.`,`${lista(nos)} erraram. Para a semana há mais, e o cábula não ajuda.`,`${lista(nos)} falharam em bloco. Pelo menos são consistentes.`]):pick([`${nos.length} falharam. A memória coletiva está pela hora da morte.`,`${nos.length} erraram. Era de escolha múltipla, convém lembrar.`])}
+    if(tempo.length)t+=' '+(tempo.length===1?pick([`O ${tempo[0]} deixou acabar o tempo. Ainda deve estar a pensar.`,`O ${tempo[0]} carregou em «Começar» e foi buscar um café. Os dois minutos não esperaram.`]):pick([`${lista(tempo)} deixaram acabar o tempo. Os dois minutos passaram a voar.`,`${lista(tempo)} ficaram a olhar para o relógio até ele chegar a zero.`]));
+    P3.push(t)}
   if(F.atr.length)P3.push(F.atr.length>1?pick([`E a lista dos atrasados: ${lista(F.atr.map(sh))}. Menos um ponto para cada um e um despertador de Natal já encomendado.`,`Atrasados da noite: ${lista(F.atr.map(sh))}. Um ponto a menos e muita conversa para justificar.`]):pick([`Nota de rodapé para o ${sh(F.atr[0])}, que chegou atrasado e perde um ponto.`,`O ${sh(F.atr[0])} chegou atrasado: menos um ponto e muita explicação para dar no grupo.`,`O ${sh(F.atr[0])} chegou tarde e deixou um ponto à porta. A culpa foi do GPS, claro.`,`Um ponto a menos para o ${sh(F.atr[0])}, que chegou atrasado. Fica a dica: o jogo é às 21h, não às 21h e tal.`]));
   const fx=t=>t.replace(/\.\.(?!\.)/g,'.').replace(/\.:/g,':');return {titulo:fx(titulo),P:[P1,P2,P3].filter(x=>x.length).map(x=>fx(x.filter(Boolean).join(' '))).filter(Boolean)}}
+/* quiz da semana anterior ao jogo (fechou no domingo, por isso já não muda) */
+function cronicaQuiz(g){const wk=addD(quizWk(g.data),-7);if(wk<QUIZ_INI||quizOff(wk))return null;const q=quizQ(wk);if(!q)return null;
+  const ok=[],no=[],tempo=[];for(const v of Object.values(votos)){const a=v&&v.quiz&&v.quiz[wk];if(!a||!v.jogador||!inRoster(v.jogador))continue;const n=shortName(v.jogador);
+    if(quizOk(wk,a))ok.push(n);else{no.push(n);if(!quizRespondeu(a)||quizTarde(a))tempo.push(n)}}
+  return ok.length||no.length?{q,ok,no,tempo}:null}
 function cronicaHTML(g){const C=cronica(g);if(!C)return'';
   return `<article class="cron"><span class="cron-k">Crónica da jornada</span><h4>${esc(C.titulo)}</h4>${C.P.map((p,i)=>`<p${i?'':' class="lead"'}>${esc(p)}</p>`).join('')}</article>`}
 /* ---------- imagens para partilhar (WhatsApp / Instagram) ---------- */
@@ -2316,8 +2351,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-shg]
     else if(b.dataset.shtab!==undefined)await partilharImg(await imgTabela(),'futeboladas-tabela.png')
     else{const t=(conv[cdate]||{}).equipas;if(t&&t.a)await partilharImg(await imgJogo({data:cdate,a:t.a,b:t.b,coletes:t.coletes,modo:'auto'}),'futeboladas-equipas-'+cdate+'.png')}}
   finally{b.disabled=false}});
-/* ---------- Wrapped: o ano de cada jogador (ano civil), em dezembro e janeiro, imagem de story 1080×1920 ---------- */
-const wrapYear=()=>{const d=new Date(),m=d.getMonth();return m===11?d.getFullYear():m===0?d.getFullYear()-1:null};
+/* ---------- Wrapped: o ano de cada jogador (ano civil), em dezembro e até 6 de janeiro, imagem de story 1080×1920 ---------- */
+/* Wrapped: dezembro e até 6 de janeiro (sai com as Prendas e a Gala; a 11 jan entra o quiz) */
+const wrapYear=()=>{const d=new Date(),m=d.getMonth();return m===11?d.getFullYear():m===0&&d.getDate()<=6?d.getFullYear()-1:null};
 /* títulos do Wrapped: candidatos de cada jogador (força, título, frase) */
 function wrapCands(nome,Y,G,tot){const c=career(nome,G);if(!c.J)return[];
   const rankJ=1+Object.values(tot).filter(v=>v>c.J).length,pv=c.V/c.J,atr=G.reduce((s,g)=>s+(g.atr.includes(nome)?1:0),0),capW=c.capW,E=c.E;
@@ -3017,7 +3053,8 @@ const QUIZ_T=[
     const ok=c>s?'Coletes':s>c?'S/ Coletes':'Empatados';return {ok,ops:['Coletes','S/ Coletes','Empatados'],val:[c,s,e],txt:'Esta época, quem ganhou mais jogos: os Coletes ou os S/ Coletes?'}},x=>`Coletes ${x.val[0]}, S/ Coletes ${x.val[1]}${x.val[2]?', '+x.val[2]+' empate'+(x.val[2]>1?'s':''):''}.`]
 ];
 /* ordem fixa e baralhada dos tipos; cada semana avança um, e cada troca do admin avança mais um */
-const QUIZ_INI='2026-12-14';
+/* o quiz arranca depois de saírem as brincadeiras de dezembro (Prendas e Gala até 6 jan) */
+const QUIZ_INI='2027-01-11';
 const QUIZ_ORD=qShuffle(QUIZ_T.map((_,i)=>i),seeded('futeboladas-quiz'));
 function quizQ(wk,n){n=n==null?quizTroca(wk):n;if(!quizHistOk)return null;const ck=wk+'|'+n+'|'+games.length+'|'+Object.keys(hist).length+'|'+roster.length+'|'+Object.keys(MVP.win).length;if(quizCache[ck]!==undefined)return quizCache[ck];
   const G=careerGames().filter(g=>g.data<wk).map(g=>{const j=games.find(x=>x.id&&x.id===g.id);return j&&j.coletes?{...g,coletes:j.coletes}:g}),Gep=G.filter(g=>g.ep===EPOCA);
@@ -3040,44 +3077,53 @@ const quizTarde=a=>quizRespondeu(a)&&a.t-a.start>QUIZ_MAX+5e3;
 const quizFeito=a=>quizRespondeu(a)||quizEsgotou(a);
 const quizOk=(wk,a)=>{if(!quizRespondeu(a)||quizTarde(a))return false;const q=quizQ(wk,a.n||0);return q&&q.sig===a.q?a.r===q.ok:!!a.ok};
 /* bloqueado: começou, não respondeu e a semana ainda está aberta (vale em qualquer telemóvel, porque o início fica gravado no servidor) */
-const quizPreso=()=>{if(!me.id||!myPlayer())return false;const wk=quizWk(),a=quizMine(wk);return !!a&&!quizFeito(a)&&Date.now()<=quizFecho(wk)};
+const quizPreso=()=>{if(!me.id||!myPlayer()||quizWk()<QUIZ_INI)return false;const wk=quizWk(),a=quizMine(wk);return !!a&&!quizFeito(a)&&Date.now()<=quizFecho(wk)};
 const quizResta=a=>Math.max(0,Math.ceil((a.start+QUIZ_MAX-Date.now())/1000));
 /* respostas de todos: conta como certa se bate com a pergunta dessa semana (se os dados mudaram entretanto, vale o que a app disse na altura).
    Quem começou e não respondeu até domingo conta como falhada. */
 function quizRespostas(wk){const out=[],fechou=Date.now()>quizFecho(wk);for(const v of Object.values(votos)){const a=v&&v.quiz&&v.quiz[wk];if(!a||!v.jogador||!inRoster(v.jogador))continue;
   if(!quizRespondeu(a)){if(fechou||quizEsgotou(a))out.push({nome:v.jogador,r:null,ok:false,t:a.start});continue}
   out.push({nome:v.jogador,r:a.r,ok:quizOk(wk,a),t:a.t})}return out}
-function quizRanking(){const ini=quizWk((games.filter(played).map(g=>g.data).sort()[0])||today()),R={};const wks=new Set();
+function quizRanking(){const s0=quizWk((games.filter(played).map(g=>g.data).sort()[0])||today()),ini=s0>QUIZ_INI?s0:QUIZ_INI,R={};const wks=new Set();
   for(const v of Object.values(votos))for(const wk of Object.keys((v&&v.quiz)||{}))if(wk>=ini&&wk<=quizWk())wks.add(wk);
   for(const wk of wks)for(const a of quizRespostas(wk)){const x=R[a.nome]=R[a.nome]||{nome:a.nome,ok:0,n:0};x.n++;if(a.ok)x.ok++}
   return Object.values(R).sort((a,b)=>b.ok-a.ok||a.n-b.n||a.nome.localeCompare(b.nome,'pt'))}
-function quizCardHTML(){const mp=myPlayer();if(!mp||!loaded)return'';const wk=quizWk(),a=quizMine(wk),q=a?quizQ(wk,a.n||0):quizOff(wk)?null:quizQ(wk);if(!q)return'';
+function quizCardHTML(){const mp=myPlayer();if(!mp||!loaded||quizWk()<QUIZ_INI)return'';const wk=quizWk(),a=quizMine(wk),q=a?quizQ(wk,a.n||0):quizOff(wk)?null:quizQ(wk);if(!q)return'';
   const R=quizRanking(),pos=R.findIndex(x=>x.nome===mp);
   const st=quizPreso()?'<span class="qz-new">⏱️ A decorrer</span>':quizFeito(a)?(quizOk(wk,a)?'✅ Acertaste':quizRespondeu(a)?'❌ Falhaste':'⏰ Sem tempo')+(pos>=0?` · ${pos+1}.º`:''):Date.now()>quizFecho(wk)?'Fechado':'<span class="qz-new">Responder</span>';
   return `<button class="card qzc" type="button" data-quiz aria-label="Quiz da semana"><span class="qz-i" aria-hidden="true">❓</span><b>Quiz semanal</b><span class="hn-go">›</span><small>${st}</small></button>`}
 function renderQuiz(){const box=$('hquiz');if(!box)return;box.innerHTML=quizCardHTML();
   if(quizPreso()&&!document.querySelector('.sheet[data-quiz]'))quizAbrir();else quizRerender()}
 const quizLbl=o=>/^\d+$/.test(o)?o:inRoster(o)?qNm(o):o;
+const QZ_L=['A','B','C','D'];
 function quizRankHTML(){const mp=myPlayer(),R=quizRanking();if(!R.length)return'';const i=R.findIndex(x=>x.nome===mp);
-  return `<h3 class="nat-h3">Ranking da época</h3><ol class="qz-rk">${R.slice(0,10).map((x,i)=>`<li class="${x.nome===mp?'me':''}"><span>${i+1}.º</span><b>${esc(qNm(x.nome))}</b><small>${x.ok} ${x.ok===1?'certa':'certas'} em ${x.n}</small></li>`).join('')}</ol>${i>=10?`<p class="nat-cd">Estás em ${i+1}.º</p>`:''}`}
+  const pod=R.slice(0,3),ord=pod.length===3?[pod[1],pod[0],pod[2]]:pod,med=x=>['🥇','🥈','🥉'][R.indexOf(x)];
+  return `<div class="qz-sec"><h3>🏆 Ranking da época</h3><p>Só para a fama: não dá pontos na tabela.</p></div>
+  <div class="qz-pod">${ord.map(x=>`<div class="p${R.indexOf(x)+1}${x.nome===mp?' me':''}">${avatar(x.nome,'qz-av')}<span class="m">${med(x)}</span><b>${esc(qNm(x.nome))}</b><small>${x.ok} de ${x.n}</small><i></i></div>`).join('')}</div>
+  ${R.length>3?`<ol class="qz-rk" start="4">${R.slice(3,10).map((x,k)=>`<li class="${x.nome===mp?'me':''}"><span>${k+4}.º</span><b>${esc(qNm(x.nome))}</b><small>${x.ok} de ${x.n}</small></li>`).join('')}</ol>`:''}${i>=10?`<p class="qz-eu">Estás em <b>${i+1}.º</b> com ${R[i].ok} de ${R[i].n}.</p>`:''}`}
+function quizTopo(wk,sub){return `<div class="qz-top"><span class="qz-badge" aria-hidden="true">?</span><div><span class="qz-k">Futeboladas FC</span><h2>Quiz semanal</h2><span class="qz-wk">${sub||`${fdtc(wk)} a ${fdtc(addD(wk,6))}`}</span></div></div>`}
 function quizHTML(){const wk=quizWk(),a=quizMine(wk),q=a?quizQ(wk,a.n||0):quizOff(wk)?null:quizQ(wk),aberto=Date.now()<=quizFecho(wk);
-  const hd=`<div class="nat-hd">❓</div><h2>Quiz semanal</h2><p class="nat-cd">Semana de ${fdtc(wk)} a ${fdtc(addD(wk,6))}</p>`;
-  if(!q)return hd+`<p class="nat-tx">Esta semana não há pergunta. Volta na segunda.</p>`+quizRankHTML();
+  const hd=quizTopo(wk);
+  if(!q)return hd+`<p class="qz-msg">Esta semana não há pergunta. Volta na segunda.</p>`+quizRankHTML();
   /* 1) ainda não começou: a pergunta fica escondida */
-  if(!a){if(!aberto)return hd+'<p class="nat-tx">Esta pergunta já fechou.</p>'+quizRankHTML();
-    return hd+`<div class="qz-rules"><p><b>Uma pergunta sobre o grupo</b>, com 4 opções.</p><p>🔒 Quando tocares em <b>Começar</b>, a pergunta aparece e a app fica presa neste ecrã até responderes, mesmo que a feches e voltes a abrir.</p><p>⏱️ Tens <b>2 minutos</b> para responder. Se o tempo acabar, conta como errada.</p><p>☝️ Só tens uma tentativa e não podes mudar a resposta.</p></div><button class="btn pri nat-go" type="button" data-qstart>Começar</button><p class="tag nat-ft">Podes responder até domingo às 23h59.</p>`+quizRankHTML()+quizAdmHTML(wk)}
+  if(!a){if(!aberto)return hd+'<p class="qz-msg">Esta pergunta já fechou.</p>'+quizRankHTML();
+    return hd+`<p class="qz-intro">Uma pergunta sobre o grupo, tirada dos jogos desde 2024/25. Quatro opções, só uma certa.</p>
+    <div class="qz-rules"><div><span>⏱️</span><b>2 minutos</b><small>Depois disso conta como errada</small></div><div><span>🔒</span><b>Sem fugir</b><small>A app fica neste ecrã até responderes</small></div><div><span>☝️</span><b>1 tentativa</b><small>A resposta não se muda</small></div></div>
+    <button class="qz-go" type="button" data-qstart>Começar <span aria-hidden="true">▶</span></button><p class="qz-ft">Podes responder até domingo às 23h59.</p>`+quizRankHTML()+quizAdmHTML(wk)}
   /* 2) começou e ainda não respondeu: só a pergunta, sem sair */
-  if(!quizFeito(a)){if(!aberto)return hd+'<p class="nat-tx">A semana fechou sem resposta. Conta como falhada.</p>'+quizRankHTML();
-    return hd+`<p class="qz-tm" data-qtm>⏱️ ${quizResta(a)} s</p><p class="qz-q">${esc(q.txt)}</p><div class="qz-ops">${q.ops.map(o=>`<button class="qz-op${o===quizSel?' sel':''}" type="button" data-qop="${esc(o)}">${esc(quizLbl(o))}</button>`).join('')}</div><button class="btn pri nat-go" type="button" data-qgo${quizSel?'':' disabled'}>Confirmar resposta</button><p class="tag nat-ft">🔒 Só podes sair depois de responder. A resposta é final.</p>`}
-  /* 3) respondeu: resultado e ranking */
-  const resp=quizRespostas(wk).filter(x=>x.r!=null),cert=resp.filter(x=>x.ok).length;
-  return hd+`<p class="qz-q">${esc(q.txt)}</p><div class="qz-ops">${q.ops.map(o=>`<div class="qz-op${o===q.ok?' ok':''}${o===a.r&&o!==q.ok?' no':''}">${esc(quizLbl(o))}${o===a.r?' <small>(a tua)</small>':''}</div>`).join('')}</div>
-  <p class="qz-res">${quizOk(wk,a)?'✅ <b>Acertaste!</b>':!quizRespondeu(a)||quizTarde(a)?'⏰ <b>Acabou o tempo.</b> Conta como errada.':'❌ <b>Falhaste.</b>'} ${esc(q.info)}</p><p class="nat-cd">${resp.length} ${resp.length===1?'resposta':'respostas'} até agora · ${resp.length?Math.round(cert/resp.length*100):0}% acertaram</p>`+quizRankHTML()+quizAdmHTML(wk)}
+  if(!quizFeito(a)){if(!aberto)return hd+'<p class="qz-msg">A semana fechou sem resposta. Conta como falhada.</p>'+quizRankHTML();
+    const r=quizResta(a);
+    return hd+`<div class="qz-timer${r<=15?' pouco':''}" data-qtm><div class="qz-bar"><i style="width:${r/1.2}%"></i></div><b>${r}s</b></div><p class="qz-q">${esc(q.txt)}</p><div class="qz-ops">${q.ops.map((o,k)=>`<button class="qz-op${o===quizSel?' sel':''}" type="button" data-qop="${esc(o)}"><span class="l">${QZ_L[k]}</span><span class="t">${esc(quizLbl(o))}</span></button>`).join('')}</div><button class="qz-go" type="button" data-qgo${quizSel?'':' disabled'}>Confirmar resposta</button><p class="qz-ft">🔒 Só sais daqui depois de responder. A resposta é final.</p>`}
+  /* 3) respondeu (ou acabou o tempo): resultado e ranking */
+  const resp=quizRespostas(wk).filter(x=>x.r!=null),cert=resp.filter(x=>x.ok).length,ok=quizOk(wk,a),tempo=!quizRespondeu(a)||quizTarde(a);
+  return hd+`<div class="qz-ban ${ok?'ok':'no'}"><span>${ok?'🎯':tempo?'⏰':'😬'}</span><div><b>${ok?'Acertaste!':tempo?'Acabou o tempo':'Falhaste'}</b><small>${esc(q.info)}</small></div></div>
+  <p class="qz-q sm">${esc(q.txt)}</p><div class="qz-ops">${q.ops.map((o,k)=>`<div class="qz-op${o===q.ok?' ok':''}${o===a.r&&o!==q.ok?' no':''}"><span class="l">${o===q.ok?'✓':o===a.r?'✕':QZ_L[k]}</span><span class="t">${esc(quizLbl(o))}</span>${o===a.r?'<small>a tua</small>':''}</div>`).join('')}</div>
+  <div class="qz-stat"><div><b>${resp.length}</b><small>${resp.length===1?'resposta':'respostas'}</small></div><div><b>${resp.length?Math.round(cert/resp.length*100):0}%</b><small>acertaram</small></div></div>`+quizRankHTML()+quizAdmHTML(wk)}
 function quizAdmHTML(wk){if(!isAdm())return'';const n=quizRespostas(wk).length+Object.values(votos).filter(v=>v&&v.quiz&&v.quiz[wk]&&!quizFeito(v.quiz[wk])).length;
-  return `<div class="qz-adm"><p class="tag" style="margin:0 0 8px">Administrador: se a pergunta não presta, troca-a por outra. ${n?`<b>${n} já começaram</b>; esses ficam com a pergunta que lhes saiu.`:'Ainda ninguém começou.'}</p><div class="row" style="gap:8px"><button class="btn" type="button" data-qadm="troca">🔀 Trocar pergunta</button><button class="btn" type="button" data-qadm="off">${quizOff(wk)?'Repor':'🚫 Sem pergunta esta semana'}</button></div></div>`}
+  return `<div class="qz-adm"><b>⚙️ Administrador</b><p>Se a pergunta não presta, troca-a. ${n?`<b>${n} já começaram</b> e ficam com a que lhes saiu.`:'Ainda ninguém começou.'}</p><div class="row" style="gap:8px"><button class="btn" type="button" data-qadm="troca">🔀 Trocar pergunta</button><button class="btn" type="button" data-qadm="off">${quizOff(wk)?'Repor':'🚫 Sem pergunta'}</button></div></div>`}
 function quizRerender(){const el=document.querySelector('.sheet[data-quiz]');if(!el)return;const b=el.querySelector('.natbody'),st=el.querySelector('.pcard').scrollTop;b.innerHTML=quizHTML();
   const x=el.querySelector('[data-wx]');if(x)x.classList.toggle('hide',quizPreso());quizRelogio();el.querySelector('.pcard').scrollTop=st}
-function quizAbrir(){quizSel=null;const el=natSheet(quizHTML(),'Quiz semanal');el.dataset.quiz='1';el.classList.add('qz-sheet');
+function quizAbrir(){quizSel=null;const el=natSheet(quizHTML(),'Quiz semanal');el.dataset.quiz='1';el.classList.add('qz-sheet');el.querySelector('.pcard').classList.add('qzp');
   /* enquanto estiver preso, nem o ✕ nem tocar fora fecham (o natSheet fecha no clique; aqui interceptamos antes) */
   el.addEventListener('click',ev=>{if(quizPreso()&&(ev.target===el||ev.target.closest('[data-wx]'))){ev.stopImmediatePropagation();note('Responde primeiro à pergunta.')}},true);
   el.addEventListener('click',ev=>{if(ev.target===el||ev.target.closest('[data-wx]'))renderQuiz()});quizRerender()}
@@ -3085,7 +3131,7 @@ function quizAbrir(){quizSel=null;const el=natSheet(quizHTML(),'Quiz semanal');e
 let quizTick=null;
 function quizRelogio(){clearInterval(quizTick);quizTick=null;if(!quizPreso())return;
   quizTick=setInterval(()=>{const a=quizMine(quizWk()),t=document.querySelector('[data-qtm]');if(!a||quizFeito(a)||!t){clearInterval(quizTick);quizTick=null;renderQuiz();return}
-    const r=quizResta(a);t.textContent='⏱️ '+r+' s';t.classList.toggle('pouco',r<=15)},1000)}
+    const r=quizResta(a);t.querySelector('b').textContent=r+'s';t.querySelector('i').style.width=(r/1.2)+'%';t.classList.toggle('pouco',r<=15)},1000)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&quizPreso()&&document.querySelector('.sheet[data-quiz]'))e.stopImmediatePropagation()},true);
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-quiz]')&&!e.target.closest('.sheet')){quizAbrir();return}
