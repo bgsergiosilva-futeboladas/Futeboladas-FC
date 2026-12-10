@@ -2989,11 +2989,31 @@ async function syncPrivados(force){if(!window.SB||privBusy||(!force&&Date.now()-
     const NY=natalYear();if(NY&&me.id){const nr=await window.SB.rpc('natal_resultados',{ano:NY});if(nr&&!nr.error&&nr.data){const nv=NY+JSON.stringify(nr.data);if(nv!==natResS){natResS=nv;natRes={...nr.data,y:NY};natRerender()}}}
     if(isTes()){pags=pagsSnap;caixa=caixaSnap}else if(mq&&!mq.error&&mq.data){pags=mq.data.pags||{};caixa=mq.data.caixa||{}}
   }catch(x){}privBusy=false;refresh()}
+/* equipas já publicadas e alguém saiu (desistiu, ficou fora, o admin tirou-o) ou um substituto foi retirado:
+   o lugar passa para o 1.º da lista de espera que entrou, depois para um substituto ainda sem lugar, senão fica "Substituto".
+   Todos veem logo as equipas certas; a app do admin grava a correção (convocatória e pré-registo do jogo). */
+const dOK={},ajGrav=new Set();
+function ajustaPublicadas(){if(!dOK.c||!dOK.v||!roster.length)return;
+  for(const [d,c] of Object.entries(conv)){const eq=c&&c.equipas;
+    if(!eq||eq.modo!=='auto'||!eq.a||!eq.b||!eq.an||!eq.bn||d<today()||convNotOpen(d)||games.some(g=>g.data===d&&(g.r||g.cancelado)))continue;
+    const P=presence(d);if(P.go.length<MAXJ/2)continue;   /* dados incompletos: não mexe */
+    const go=new Set(P.go),subL=P.subs.filter(x=>x.nome!==SUB).map(x=>'Substituto · '+x.nome),
+      A=[...eq.a],B=[...eq.b],AN=[...eq.an],BN=[...eq.bn],tem=x=>A.includes(x)||B.includes(x),
+      fora=(l,n)=>n===SUB?(l!==SUB&&!subL.includes(l)):!go.has(n),
+      livres=[...P.go.filter(n=>!tem(n)),...subL.filter(l=>!tem(l))];
+    let n=0;
+    for(const [L,LN] of [[A,AN],[B,BN]])for(let i=0;i<LN.length;i++)if(fora(L[i],LN[i])){const x=livres.shift();L[i]=x||SUB;LN[i]=x&&!x.startsWith('Substituto · ')?x:SUB;n++}
+    if(!n||n>4)continue;
+    const nv={...eq,a:A,b:B,an:AN,bn:BN};conv[d]={...c,equipas:nv};
+    const g=games.find(x=>x.data===d&&x.modo==='auto'&&!x.r&&!x.cancelado);if(g){g.a=[...AN];g.b=[...BN]}
+    const k=d+JSON.stringify(nv);
+    if(isAdm()&&!ajGrav.has(k)){ajGrav.add(k);save('conv/'+d,{...c,equipas:nv}).then(ok=>ok&&preRegistar(d,nv))}}}
 function refresh(){
   if(!loaded)return;
   computeRole();if(role!==lastRole){lastRole=role;privT=0;buildNav()}
   else renderWho();
   syncPrivados();
+  ajustaPublicadas();
   MVP=mvpResults(games,roster,mvpPub,Date.now(),g=>presence(g.data).go);
   for(const [g,n] of Object.entries(mvpAbertos))if(MVP.by[g]&&MVP.by[g].open)MVP.by[g].total=n;
   renderAsk();renderMyCard();renderMVP();renderWrap();renderTable();renderHof();renderHome();renderMissoes();renderGames();renderPending();renderConv();renderPay();renderRoster();refreshSelects();
@@ -3012,8 +3032,8 @@ function refresh(){
   db.doc('config/resumo').onSnapshot(s=>{resumoQ=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/campo').onSnapshot(s=>{campo=s.exists?s.data():{nome:'Campo FUT7',morada:'Rua de Entrecampos 91, 4700-700 Braga'};$('kn').value=campo.nome||'';$('km').value=campo.morada||'';$('kla').value=campo.lat||'';$('klo').value=campo.lon||'';refresh()},fail);
   db.collection('jogos').onSnapshot(s=>{games=s.docs.map(d=>({id:d.id,...d.data()}));done('jogos')},fail);
-  db.collection('conv').onSnapshot(s=>{conv=docs(s);refresh()},fail);
-  db.collection('votos').onSnapshot(s=>{votos=docs(s);refresh()},fail);
+  db.collection('conv').onSnapshot(s=>{conv=docs(s);dOK.c=1;refresh()},fail);
+  db.collection('votos').onSnapshot(s=>{votos=docs(s);dOK.v=1;refresh()},fail);
   db.collection('pagamentos').onSnapshot(s=>{pagsSnap=docs(s);if(isTes())pags=pagsSnap;else privT=0;refresh()},fail);
   db.doc('config/caixa').onSnapshot(s=>{caixaSnap=s.exists?s.data():{};if(isTes())caixa=caixaSnap;else privT=0;refresh()},fail);
   db.collection('pedidos').onSnapshot(s=>{pedidos=docs(s);refresh()},fail);
