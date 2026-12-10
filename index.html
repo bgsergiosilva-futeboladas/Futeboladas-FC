@@ -1212,6 +1212,8 @@ $('f').addEventListener('submit',async e=>{
     const all=[...a,...b].filter(n=>n!==SUB);const dup=all.find((n,i)=>all.indexOf(n)!==i);
     if(dup)return err(dup+' aparece mais do que uma vez.');
     doc={data,r,a,b,atr:[...document.querySelectorAll('#flate input:checked')].map(i=>i.value)};if(fCol)doc.coletes=fCol;if(modo)doc.modo=modo;
+    /* quem disse que ia e desistiu antes do jogo (para a crónica): só o admin e os apontadores leem as desistências, por isso fica gravado no jogo */
+    {const cur=editId&&games.find(g=>g.id===editId),des=desistentes(data,[...a,...b],cur&&cur.des);if(des.length)doc.des=des}
     const fg={a,b,modo},rt=r==='E'?'Empate':r==='V'?'Ganhou a '+eqNome(fCol,'a',fg):'Ganhou a '+eqNome(fCol,'b',fg),at=doc.atr.length?'\nAtrasados: '+doc.atr.join(', '):'';
     if(!confirm('Confirmas as equipas e o resultado?\n\n'+eqNome(fCol,'a',fg)+': '+a.join(', ')+'\n'+eqNome(fCol,'b',fg)+': '+b.join(', ')+'\nResultado: '+rt+at+''+(editId&&(games.find(g=>g.id===editId)||{}).r?'\n\nEste jogo já tinha resultado confirmado. Como administrador podes alterá-lo.':'\n\nDepois de gravar já não é possível alterar (só o administrador).')))return;
   }
@@ -1225,6 +1227,11 @@ $('f').addEventListener('submit',async e=>{
   }
 });
 
+/* desistências de uma data (propostas 'desistencia'), sem quem acabou por jogar ou voltou a dizer que ia */
+function desistentes(data,jogou,antes){const P=presence(data),out=[];
+  const L=Object.values(propostas).filter(p=>p.tipo==='desistencia'&&p.alvo===data&&p.doc&&p.doc.nome).sort((x,y)=>x.t-y.t).map(p=>p.doc.nome);
+  for(const n of [...(antes||[]),...L])if(n!==SUB&&!jogou.includes(n)&&!(P.map[n]&&P.map[n].vai)&&!out.includes(n))out.push(n);
+  return out}
 /* ---------- convocatória ---------- */
 /* inscrições abrem na segunda-feira da semana do jogo às 08:30 */
 function convOpenAt(date){const[y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d-3,8,30,0).getTime()}
@@ -2147,7 +2154,7 @@ function cronicaFactos(g){if(!g||!played(g))return null;
     if(novas.length)F.conq.push([n,novas,depois])}
   const before=standings(games.filter(x=>played(x)&&x.data<g.data),roster,MVP.win).list[0],after=standings(games.filter(x=>played(x)&&x.data<=g.data),roster,MVP.win).list[0];
   if(before&&after&&before.nome!==after.nome&&after.pts>0)F.lider=after.nome;
-  F.atr=(g.atr||[]).filter(n=>n!==SUB);F.i=i;F.mes=+g.data.slice(5,7);
+  F.atr=(g.atr||[]).filter(n=>n!==SUB);F.des=(g.des||[]).filter(n=>n!==SUB&&!sideOf(g,n));F.i=i;F.mes=+g.data.slice(5,7);
   F.jornada=games.filter(x=>played(x)&&x.data<=g.data).length;
   if(F.w&&before&&F.jornada>=4&&g[F.l].includes(before.nome))F.liderCaiu=before.nome;
   /* capitão vencedor: vingança (perdeu da última vez que foi capitão) e registo como capitão */
@@ -2216,6 +2223,11 @@ function cronica(g){const F=cronicaFactos(g);if(!F)return null;
   if(outras.length){const by={};for(const [n,L] of outras)for(const x of L)(by[x.t]=by[x.t]||{x,n:[]}).n.push(sh(n));
     const fr=Object.values(by).map(({x,n})=>`«${x.t}» (${x.d[0].toLowerCase()+x.d.slice(1)}) para ${n.length>4?n.length+' jogadores de uma vez':lista(n)}`);
     P3.push(pick(['Medalhas novas no peito: ','Para a vitrine: ','Conquistas desbloqueadas: '])+lista(fr)+'.')}
+  /* quem disse que vinha e desistiu: uma boca de balneário, sem maldade */
+  const des=F.des.map(sh);
+  if(des.length===1){const n=des[0];P3.push(pick([`Uma palavra para o ${n}, que disse que vinha e depois desistiu. A desculpa oficial ainda está a ser redigida.`,`O ${n} carregou no «Vou» e depois no «Não vou». Fontes próximas falam numa lesão grave no dedo do telemóvel.`,`Desistência da semana: o ${n}. O sofá agradece a companhia.`,`O ${n} estava confirmado e mudou de ideias. Consta que a sogra marcou jantar à última hora.`,`O ${n} confirmou, desconfirmou e ficou em casa. Ninguém perguntou por ele, mas fica registado.`,`O ${n} desistiu a meio da semana. Diz que foi trabalho; o grupo diz que foi medo.`]))}
+  else if(des.length>1&&des.length<=4)P3.push(pick([`Menção honrosa para os desistentes da semana: ${lista(des)}. Disseram que vinham, mas o sofá foi mais convincente.`,`${lista(des)} disseram «Vou» e depois evaporaram-se. Já foi aberto um inquérito no grupo.`,`Os desistentes de serviço: ${lista(des)}. Prometeram vir com a mesma convicção com que se promete ir ao ginásio em janeiro.`,`Lista dos que fugiram à chamada: ${lista(des)}. Consta que houve um surto de constipações repentinas.`]));
+  else if(des.length>4)P3.push(pick([`${des.length} desistências esta semana. Se isto fosse a tropa, havia castigo para todos.`,`${des.length} jogadores disseram que vinham e depois arranjaram melhor programa. A convocatória agradece o exercício de paciência.`]));
   if(F.atr.length)P3.push(F.atr.length>1?pick([`E a lista dos atrasados: ${lista(F.atr.map(sh))}. Menos um ponto para cada um e um despertador de Natal já encomendado.`,`Atrasados da noite: ${lista(F.atr.map(sh))}. Um ponto a menos e muita conversa para justificar.`]):pick([`Nota de rodapé para o ${sh(F.atr[0])}, que chegou atrasado e perde um ponto.`,`O ${sh(F.atr[0])} chegou atrasado: menos um ponto e muita explicação para dar no grupo.`,`O ${sh(F.atr[0])} chegou tarde e deixou um ponto à porta. A culpa foi do GPS, claro.`,`Um ponto a menos para o ${sh(F.atr[0])}, que chegou atrasado. Fica a dica: o jogo é às 21h, não às 21h e tal.`]));
   const fx=t=>t.replace(/\.\.(?!\.)/g,'.').replace(/\.:/g,':');return {titulo:fx(titulo),P:[P1,P2,P3].filter(x=>x.length).map(x=>fx(x.filter(Boolean).join(' '))).filter(Boolean)}}
 function cronicaHTML(g){const C=cronica(g);if(!C)return'';
