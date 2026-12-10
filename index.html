@@ -1319,7 +1319,7 @@ function ftvTime(date,g){
   const m=Math.floor((st-now)/6e4),dd=Math.floor(m/1440),hh=Math.floor(m%1440/60),mi=m%60;
   return{lv:'EM BREVE',cd:'faltam '+(dd?dd+'d '+hh+'h':hh?hh+'h '+String(mi).padStart(2,'0')+'min':mi+' min')}}
 function renderFTV(d,g){
-  const date=cdate,P=presence(date),T=ftvTime(date,g),eq=(conv[date]||{}).equipas,wx=getWx(date);
+  const date=cdate,P=presence(date),T=ftvTime(date,g),eq=eqEfetivas(date),wx=getWx(date);
   const items=[];
   const venc=g&&g.r&&g.r!=='E'?eqNome(g.coletes,g.r==='V'?'a':'b',g):null;
   if(g&&g.r)items.push(venc?'RESULTADO FINAL: 🏆 Ganhou a '+venc:'RESULTADO FINAL: 🤝 Empate');
@@ -1372,6 +1372,17 @@ function luPitchSVG(){
    <polygon points="${poly([[0,0],[1,0],[1,1],[0,1]])}" ${L}/><polyline points="${poly([[0,.5],[1,.5]])}" ${L}/><polygon points="${circ}" ${L}/>
    <polyline points="${poly([[.26,0],[.26,.12],[.74,.12],[.74,0]])}" ${L}/><polyline points="${poly([[.26,1],[.26,.88],[.74,.88],[.74,1]])}" ${L}/>
    <polyline points="${poly([[.4,0],[.4,.04],[.6,.04],[.6,0]])}" ${L}/><polyline points="${poly([[.4,1],[.4,.96],[.6,.96],[.6,1]])}" ${L}/></svg>`}
+/* equipas a mostrar para uma data: as publicadas na convocatória, mas se o jogo já foi registado/editado em Jogos com outras equipas, mandam as do jogo (é delas que saem os pontos); os «Substituto · Nome» da convocatória mantêm-se */
+function eqEfetivas(date){const t=(conv[date]||{}).equipas,g=games.find(x=>x.data===date);
+  if(!t||t.modo!=='auto'||!t.a||!g||g.cancelado||g.modo!=='auto'||!Array.isArray(g.a)||!Array.isArray(g.b))return t;
+  const sw=!!(t.coletes&&g.coletes&&t.coletes!==g.coletes),G={a:sw?g.b:g.a,b:sw?g.a:g.b};
+  const nm=k=>t[k+'n']||(t[k]||[]).map(x=>String(x).startsWith(SUB)?SUB:x);
+  if(JSON.stringify(nm('a'))===JSON.stringify(G.a)&&JSON.stringify(nm('b'))===JSON.stringify(G.b))return t;
+  const pool={a:[],b:[]};for(const k of['a','b'])nm(k).forEach((x,i)=>{if(x===SUB)pool[k].push((t[k]||[])[i]||SUB)});
+  const out={a:G.a.slice(),b:G.b.slice()};
+  for(const k of['a','b'])out[k]=out[k].map(n=>n===SUB&&pool[k].length?{l:pool[k].shift()}:n);
+  const rest=[...pool.a,...pool.b];for(const k of['a','b'])out[k]=out[k].map(n=>n&&n.l?n.l:n===SUB&&rest.length?rest.shift():n);
+  return{...t,a:out.a,b:out.b,an:G.a.slice(),bn:G.b.slice()}}
 /* resultado do jogo para o campo da convocatória: que lado ('a'/'b' das equipas publicadas) ganhou */
 function luResult(t,date){const g=games.find(x=>x.data===date);if(!g)return null;
   if(g.cancelado)return{canc:true};if(!g.r)return null;if(g.r==='E')return{empate:true};
@@ -1451,7 +1462,7 @@ function renderConv(){
   const ds=isApo()?Object.values(propostas).filter(p=>p.tipo==='desistencia'&&p.alvo===cdate).sort((a,b)=>b.t-a.t):[];
   $('cdesist').classList.toggle('hide',!ds.length||fimJ);
   $('cdesist').innerHTML=ds.length?`<h2 style="margin:0 0 6px">↩️ Desistências (${ds.length})</h2><p class="tag" style="margin:0 0 6px">Disseram que iam e depois mudaram para “Não vou”. Só o administrador e os apontadores veem isto.</p><ul class="plist">${ds.map(p=>`<li><span><b>${esc(p.doc.nome)}</b></span><span class="tag" style="margin:0">${new Date(p.t).toLocaleString('pt-PT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'';
-  const t=(conv[cdate]||{}).equipas;
+  const t=eqEfetivas(cdate);
   $('cteams').classList.toggle('hide',!t);
   {const k=t&&Array.isArray(t.a)&&!fimJ?classico(t.a,t.b):null;$('cclass').classList.toggle('hide',!k);$('cclass').innerHTML=classicoTxt(k)}
   $('cshare').classList.toggle('hide',!(t&&t.modo!=='capitaes'&&Array.isArray(t.a))||games.some(x=>x.data===cdate&&x.r));
@@ -2301,7 +2312,7 @@ async function partilharImg(c,nome,texto){
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-shg],[data-shtab],[data-shconv]');if(!b)return;e.preventDefault();b.disabled=true;
   try{if(b.dataset.shg){const g=games.find(x=>x.id===b.dataset.shg);if(g)await partilharImg(await imgJogo(g),'futeboladas-'+g.data+'.png')}
     else if(b.dataset.shtab!==undefined)await partilharImg(await imgTabela(),'futeboladas-tabela.png')
-    else{const t=(conv[cdate]||{}).equipas;if(t&&t.a)await partilharImg(await imgJogo({data:cdate,a:t.a,b:t.b,coletes:t.coletes,modo:'auto'}),'futeboladas-equipas-'+cdate+'.png')}}
+    else{const t=eqEfetivas(cdate);if(t&&t.a)await partilharImg(await imgJogo({data:cdate,a:t.a,b:t.b,coletes:t.coletes,modo:'auto'}),'futeboladas-equipas-'+cdate+'.png')}}
   finally{b.disabled=false}});
 /* ---------- Wrapped: o ano de cada jogador (ano civil), em dezembro e janeiro, imagem de story 1080×1920 ---------- */
 const wrapYear=()=>{const d=new Date(),m=d.getMonth();return m===11?d.getFullYear():m===0?d.getFullYear()-1:null};
@@ -2534,7 +2545,7 @@ function renderHome(){
   for(const r of document.querySelectorAll('.itabs input'))r.checked=r.value===itab;
   for(const d of document.querySelectorAll('[data-it]'))d.classList.toggle('hide',d.dataset.it!==itab);
   const mp=myPlayer(),n=proxJogoData(),P=presence(n),c=P.go.length+P.subs.length,mine=mp&&P.map[mp];
-  const notOpen=convNotOpen(n),closed=convClosed(n),t=(conv[n]||{}).equipas,dd=DIA[dobj(n).getDay()];
+  const notOpen=convNotOpen(n),closed=convClosed(n),t=eqEfetivas(n),dd=DIA[dobj(n).getDay()];
   let estado='',acoes='';
   const sj=semJogo(n);
   if(sj)$('hnext').innerHTML=`<div class="card sjc" style="margin-bottom:12px"><a class="hnext" href="#convocatoria"><span class="hn-d"><b>${+n.slice(8)}</b><span>${MES[+n.slice(5,7)-1].slice(0,3)}</span></span><span class="hn-t"><span class="tag" style="margin:0">Sem jogo · ${dd}</span><b>Não há jogo ${n===today()?'hoje':'esta quinta'}</b>${sj.motivo?`<span>${esc(sj.motivo)}</span>`:''}<span class="tag" style="margin:0">Próximo jogo: quinta, ${fdtc(proxJogoReal(addD(n,7)))}</span></span><span class="hn-go">›</span></a></div>`;
