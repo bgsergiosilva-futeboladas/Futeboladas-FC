@@ -328,6 +328,15 @@ button.lu-p{background:none;border:0;padding:0;margin:0;cursor:pointer;font:inhe
 .wrapc{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,var(--red),var(--red2));border-color:var(--gold)}
 .natc{display:block}.natc .natb{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}.natc .natb .btn{position:relative;padding:0 6px;font-size:14px;white-space:nowrap;min-height:40px}
 .natdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+.qzc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:10px 12px}.qz-i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:light-dark(#f4e6cf,rgba(255,255,255,.08))}
+.qz-t{flex:1;min-width:0;display:grid;gap:1px}.qz-t b{font-size:15px}.qz-t small{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qz-b{flex:none;min-height:36px;padding:0 14px;pointer-events:none}
+.qz-q{margin:4px 0 12px;font-size:18px;font-weight:700;line-height:1.35;text-align:center}.qz-ops{display:grid;gap:8px}
+.qz-op{display:block;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:16px;text-align:left}
+button.qz-op{cursor:pointer}.qz-op.sel{border-color:var(--gold);background:light-dark(#fbf1dc,rgba(243,217,164,.12));font-weight:700}
+.qz-op.ok{border-color:#2e9e5b;background:light-dark(#e3f5ea,rgba(46,158,91,.18));font-weight:700}.qz-op.no{border-color:var(--red);background:light-dark(#fbe4e4,rgba(200,40,40,.15))}.qz-op small{font-weight:400;color:var(--mute)}
+.qz-res{margin:12px 0 4px;font-size:15px;line-height:1.45;text-align:center}
+.qz-rk{list-style:none;margin:0;padding:0}.qz-rk li{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.qz-rk li span{width:30px;color:var(--mute);font-size:13px}.qz-rk li b{flex:1}.qz-rk li small{color:var(--mute);font-size:13px}.qz-rk li.me b{color:var(--red)}
+.qz-adm{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .natp{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;text-align:left}
 .natbody h2{margin:0 0 6px;text-align:center;font:400 30px/1.05 Anton,Impact,sans-serif}.nat-hd{font-size:46px;text-align:center;line-height:1;margin:4px 0 6px}
 .nat-tx{margin:0 0 8px;font-size:15px;line-height:1.45;text-align:center}.nat-cd{margin:0 0 12px;text-align:center;font-size:13px;color:var(--mute)}
@@ -517,6 +526,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="hnext"></div>
 <div id="havisos"></div>
 <div id="hmiss"></div>
+<div id="hquiz"></div>
 <div class="card hide" id="mypos" style="margin-bottom:12px;display:flex;align-items:center;gap:14px"></div>
 <div id="wrapA"></div>
 </div>
@@ -2958,6 +2968,104 @@ $('brest').addEventListener('click',async e=>{
   }catch(x){$('berr').textContent=x instanceof SyntaxError?'Texto inválido: confirma que colaste o texto todo, do primeiro { ao último }.':'Falha ao gravar: '+(x&&(x.message||x.code)||x)}
 });
 
+/* ---------- Pergunta da semana (quiz): 1 pergunta por semana, gerada dos dados dos jogos até à segunda dessa semana.
+   Aberta de segunda 00:00 a domingo 23:59. Cada um responde uma vez; a resposta fica no seu documento de convocatória
+   (votos/<conta>, chave quiz.<segunda>), que todos os membros já leem, por isso o ranking calcula-se na app, sem mexer no Supabase.
+   O admin pode trocar a pergunta da semana (config/quiz.troca[<segunda>] = n) ou tirá-la (config/quiz.off[<segunda>] = true). */
+let quizCfg={},quizSel=null,quizCache={};
+const quizWk=(d=today())=>{const o=dobj(d);return addD(d,-((o.getDay()+6)%7))};
+const quizFecho=wk=>new Date(addD(wk,6)+'T23:59:59').getTime();
+const quizTroca=wk=>+(((quizCfg.troca||{})[wk])||0);
+const quizOff=wk=>!!((quizCfg.off||{})[wk]);
+const qNm=n=>shortName(n);
+const qShuffle=(L,rnd)=>{const a=L.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* a resposta certa tem de ser única; as outras opções são os que vêm logo a seguir (para não ser óbvio) */
+function qTop(L,txt,ops){L=L.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(L.length<4||L[0][1]===L[1][1])return null;
+  return {ok:L[0][0],ops:L.slice(0,ops||4).map(x=>x[0]),val:L[0][1],txt}}
+/* números: certo + 3 vizinhos plausíveis */
+function qNum(v,rnd,passo){passo=passo||Math.max(1,Math.round(v*.12));const s=new Set([v]);let k=1;
+  const off=qShuffle([-2,-1,1,2,3],rnd);for(const o of off){if(s.size>=4)break;const x=v+o*passo;if(x>=0)s.add(x)}while(s.size<4)s.add(v+passo*(k++)+3);return [...s].sort((a,b)=>a-b).map(String)}
+const QUIZ_T=[
+  ['jogos',D=>qTop(D.act.map(n=>[n,D.c(n).J]),'Quem tem mais jogos nas Futeboladas desde 2024/25?'),x=>`${qNm(x.ok)} lidera com ${x.val} jogos. Assiduidade de funcionário público.`],
+  ['vit',D=>qTop(D.act.map(n=>[n,D.c(n).V]),'Quem tem mais vitórias nas Futeboladas desde 2024/25?'),x=>`${qNm(x.ok)}, com ${x.val} vitórias. Habituado a ganhar.`],
+  ['vitEp',D=>qTop(D.act.map(n=>[n,D.e(n).V]),'Quem tem mais vitórias esta época?'),x=>`${qNm(x.ok)}, com ${x.val} vitórias em ${EPOCA}.`],
+  ['derEp',D=>qTop(D.act.map(n=>[n,D.e(n).D]),'Quem perdeu mais jogos esta época?'),x=>`${qNm(x.ok)}, com ${x.val} derrotas. O importante é participar.`],
+  ['cap',D=>qTop(D.act.map(n=>[n,D.c(n).capJ]),'Quem foi capitão mais vezes desde 2024/25?'),x=>`${qNm(x.ok)}, ${x.val} vezes com a braçadeira.`],
+  ['serie',D=>qTop(D.act.map(n=>[n,D.c(n).bestW]),'Quem fez a maior série de vitórias seguidas desde 2024/25?'),x=>`${qNm(x.ok)}: ${x.val} vitórias seguidas.`],
+  ['muralha',D=>qTop(D.act.map(n=>[n,D.c(n).bestU]),'Quem esteve mais jogos seguidos sem perder desde 2024/25?'),x=>`${qNm(x.ok)}: ${x.val} jogos seguidos sem perder.`],
+  ['assid',D=>{const L=D.act.map(n=>{let b=0,c=0;for(const g of D.G){if(sideOf(g,n)){c++;b=Math.max(b,c)}else c=0}return [n,b]});return qTop(L,'Quem jogou mais quintas seguidas, sem falhar nenhuma?')},x=>`${qNm(x.ok)}: ${x.val} jogos seguidos. Nem a sogra o segura.`],
+  ['mvpEp',D=>{const L=D.act.map(n=>[n,D.e(n).mvp,D.e(n).J]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]);if(L.length<4||!L[0][1]||L[0][1]===L[1][1])return null;
+    return {ok:L[0][0],ops:L.slice(0,4).map(x=>x[0]),val:L[0][1],txt:'Quem tem mais MVPs esta época?'}},x=>`${qNm(x.ok)}, eleito MVP ${x.val} ${x.val>1?'vezes':'vez'}.`],
+  ['primeiro50',D=>{const L=[];for(const n of D.act){let c=0;for(const g of D.G)if(sideOf(g,n)&&++c===50){L.push([n,g.data]);break}}
+    if(!L.length)return null;L.sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0);if(L[1]&&L[1][1]===L[0][1])return null;
+    const resto=D.act.filter(n=>n!==L[0][0]).map(n=>[n,D.c(n).J]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);if(resto.length<3)return null;
+    return {ok:L[0][0],ops:[L[0][0],...resto],val:L[0][1],txt:'Quem foi o primeiro a chegar aos 50 jogos?'}},x=>`${qNm(x.ok)}, a ${fdt(x.val)}. E houve bolo?`],
+  ['estreia',D=>{const g=D.G[0];if(!g)return null;const ali=D.act.filter(n=>sideOf(g,n)),fora=D.act.filter(n=>!sideOf(g,n));if(!ali.length||fora.length<3)return null;
+    const ok=ali[Math.floor(D.rnd()*ali.length)];return {ok,ops:[ok,...qShuffle(fora,D.rnd).slice(0,3)],val:g.data,txt:`Destes, quem jogou no primeiro jogo registado na app (${fdt(g.data)})?`}},x=>`${qNm(x.ok)} estava lá, a ${fdt(x.val)}. Os outros três ainda não.`],
+  ['numJogos',D=>{const L=D.act.filter(n=>D.c(n).J>=10);if(!L.length)return null;const n=L[Math.floor(D.rnd()*L.length)],v=D.c(n).J;
+    return {ok:String(v),ops:qNum(v,D.rnd),val:v,p:n,txt:`Quantos jogos já fez o ${qNm(n)} nas Futeboladas desde 2024/25?`}},x=>`${x.val} jogos. ${x.val>=50?'Membro Gold, com direito a respeito.':x.val>=40?'Já cheira a Gold.':'Ainda tem muito para correr.'}`],
+  ['numVitEp',D=>{const L=D.act.filter(n=>D.e(n).J>=6);if(!L.length)return null;const n=L[Math.floor(D.rnd()*L.length)],v=D.e(n).V;
+    return {ok:String(v),ops:qNum(v,D.rnd,1),val:v,p:n,txt:`Quantas vitórias tem o ${qNm(n)} esta época?`}},x=>`${x.val} ${x.val===1?'vitória':'vitórias'} em ${EPOCA}.`],
+  ['totalJogos',D=>{const v=D.G.length;if(v<20)return null;return {ok:String(v),ops:qNum(v,D.rnd,Math.max(3,Math.round(v*.08))),val:v,txt:'Quantos jogos já se jogaram nas Futeboladas desde 2024/25?'}},x=>`${x.val} jogos. São muitas quintas-feiras.`],
+  ['dupla',D=>{for(const n of qShuffle(D.act,D.rnd)){const M=Object.entries(D.c(n).mates).filter(([m])=>D.act.includes(m)).map(([m,x])=>[m,x.v]);const q=qTop(M,`Com quem é que o ${qNm(n)} ganhou mais vezes, lado a lado?`);if(q&&q.val>=3)return {...q,p:n}}return null},x=>`${qNm(x.p)} e ${qNm(x.ok)}: ${x.val} vitórias juntos. Dupla de respeito.`],
+  ['carrasco',D=>{for(const n of qShuffle(D.act,D.rnd)){const M=Object.entries(D.c(n).opp).filter(([m])=>D.act.includes(m)).map(([m,x])=>[m,x.d]);const q=qTop(M,`Contra quem é que o ${qNm(n)} perdeu mais vezes?`);if(q&&q.val>=3)return {...q,p:n}}return null},x=>`O ${qNm(x.ok)} já ganhou ${x.val} vezes ao ${qNm(x.p)}. Um carrasco.`],
+  ['fregues',D=>{for(const n of qShuffle(D.act,D.rnd)){const M=Object.entries(D.c(n).opp).filter(([m])=>D.act.includes(m)).map(([m,x])=>[m,x.v]);const q=qTop(M,`Contra quem é que o ${qNm(n)} ganhou mais vezes?`);if(q&&q.val>=3)return {...q,p:n}}return null},x=>`${qNm(x.p)} já ganhou ${x.val} vezes ao ${qNm(x.ok)}. Freguês da casa.`],
+  ['coletes',D=>{const L=D.Gep.filter(g=>g.coletes==='a'||g.coletes==='b');if(L.length<5)return null;let c=0,s=0,e=0;for(const g of L){const r=g.coletes==='a'?g.r:INV[g.r];if(r==='V')c++;else if(r==='D')s++;else e++}
+    const ok=c>s?'Coletes':s>c?'S/ Coletes':'Empatados';return {ok,ops:['Coletes','S/ Coletes','Empatados'],val:[c,s,e],txt:'Esta época, quem ganhou mais jogos: os Coletes ou os S/ Coletes?'}},x=>`Coletes ${x.val[0]}, S/ Coletes ${x.val[1]}${x.val[2]?', '+x.val[2]+' empate'+(x.val[2]>1?'s':''):''}.`]
+];
+/* ordem fixa e baralhada dos tipos; cada semana avança um, e cada troca do admin avança mais um */
+const QUIZ_INI='2026-12-14';
+const QUIZ_ORD=qShuffle(QUIZ_T.map((_,i)=>i),seeded('futeboladas-quiz'));
+function quizQ(wk,n){n=n==null?quizTroca(wk):n;const ck=wk+'|'+n+'|'+games.length+'|'+roster.length+'|'+Object.keys(MVP.win).length;if(quizCache[ck]!==undefined)return quizCache[ck];
+  const G=careerGames().filter(g=>g.data<wk).map(g=>{const j=games.find(x=>x.id&&x.id===g.id);return j&&j.coletes?{...g,coletes:j.coletes}:g}),Gep=G.filter(g=>g.ep===EPOCA);
+  const act=roster.filter(r=>r.ativo!==false).map(r=>r.nome),cc={},ce={};
+  const D={G,Gep,act,c:x=>cc[x]||(cc[x]=career(x,G)),e:x=>ce[x]||(ce[x]=career(x,Gep))};
+  /* não repete o tipo das 3 semanas anteriores; cada troca do admin salta 7 tipos à frente */
+  const sem=Math.round((dobj(wk)-dobj(QUIZ_INI))/6048e5),T=QUIZ_T.length,usados=new Set();
+  for(let i=1;i<=3&&sem-i>=0;i++){const p=quizQ(addD(wk,-7*i),0);if(p)usados.add(p.id)}
+  let q=null;
+  for(let pass=0;pass<2&&!q;pass++)for(let k=0;k<T&&!q;k++){const i=QUIZ_ORD[(((sem+n*7+k)%T)+T)%T],[id,f,inf]=QUIZ_T[i];if(!pass&&usados.has(id))continue;D.rnd=seeded('quiz|'+wk+'|'+n+'|'+id);
+    const r=f(D);if(r){const ops=/^\d+$/.test(r.ops[0])?r.ops:qShuffle(r.ops,D.rnd);q={...r,id,ops,sig:id+'|'+(r.p||'')+'|'+r.ok,info:inf(r)}}}
+  return quizCache[ck]=q}
+const quizMine=wk=>(((votos[me.id]||{}).quiz||{})[wk])||null;
+const quizOk=(wk,a)=>{const q=quizQ(wk,a.n||0);return q&&q.sig===a.q?a.r===q.ok:!!a.ok};
+/* respostas de todos a uma semana: conta como certa se a resposta bate com a pergunta dessa semana
+   (se os dados mudaram entretanto e a pergunta já não é a mesma, vale o que a app disse na altura) */
+function quizRespostas(wk){const out=[];for(const v of Object.values(votos)){const a=v&&v.quiz&&v.quiz[wk];if(!a||!v.jogador||!inRoster(v.jogador))continue;
+  const ok=quizOk(wk,a);out.push({nome:v.jogador,r:a.r,ok,t:a.t})}return out}
+function quizRanking(){const ini=quizWk((games.filter(played).map(g=>g.data).sort()[0])||today()),R={};const wks=new Set();
+  for(const v of Object.values(votos))for(const wk of Object.keys((v&&v.quiz)||{}))if(wk>=ini&&wk<=quizWk())wks.add(wk);
+  for(const wk of wks)for(const a of quizRespostas(wk)){const x=R[a.nome]=R[a.nome]||{nome:a.nome,ok:0,n:0};x.n++;if(a.ok)x.ok++}
+  return Object.values(R).sort((a,b)=>b.ok-a.ok||a.n-b.n||a.nome.localeCompare(b.nome,'pt'))}
+function quizCardHTML(){const mp=myPlayer();if(!mp||!loaded)return'';const wk=quizWk(),a=quizMine(wk),q=a?quizQ(wk,a.n||0):quizOff(wk)?null:quizQ(wk);if(!q)return'';
+  const R=quizRanking(),pos=R.findIndex(x=>x.nome===mp);
+  const st=a?(quizOk(wk,a)?'✅ Acertaste':'❌ Falhaste')+(pos>=0?` · ${pos+1}.º no ranking`:''):'Ainda não respondeste';
+  return `<button class="card qzc" type="button" data-quiz><span class="qz-i" aria-hidden="true">❓</span><span class="qz-t"><b>Pergunta da semana</b><small>${st}</small></span><span class="btn${a?'':' pri'} qz-b">${a?'Ver':'Responder'}</span></button>`}
+function renderQuiz(){const box=$('hquiz');if(!box)return;box.innerHTML=quizCardHTML();quizRerender()}
+function quizHTML(){const mp=myPlayer(),wk=quizWk(),a=quizMine(wk),q=a?quizQ(wk,a.n||0):quizOff(wk)?null:quizQ(wk),aberto=Date.now()<=quizFecho(wk);
+  if(!q)return `<div class="nat-hd">❓</div><h2>Pergunta da semana</h2><p class="nat-tx">Esta semana não há pergunta. Volta na segunda.</p>`;
+  const resp=quizRespostas(wk),cert=resp.filter(x=>x.ok).length,lbl=o=>/^\d+$/.test(o)?o:inRoster(o)?qNm(o):o;
+  let h=`<div class="nat-hd">❓</div><h2>Pergunta da semana</h2><p class="nat-cd">Semana de ${fdtc(wk)} a ${fdtc(addD(wk,6))} · responde até domingo, 23h59</p><p class="qz-q">${esc(q.txt)}</p><div class="qz-ops">`;
+  if(a){h+=q.ops.map(o=>`<div class="qz-op${o===q.ok?' ok':''}${o===a.r&&o!==q.ok?' no':''}">${esc(lbl(o))}${o===a.r?' <small>(a tua)</small>':''}</div>`).join('')+'</div>';
+    h+=`<p class="qz-res">${quizOk(wk,a)?'✅ <b>Acertaste!</b>':'❌ <b>Falhaste.</b>'} ${esc(q.info)}</p><p class="nat-cd">${resp.length} ${resp.length===1?'resposta':'respostas'} até agora · ${resp.length?Math.round(cert/resp.length*100):0}% acertaram</p>`}
+  else if(!aberto)h+='</div><p class="nat-tx">Esta pergunta já fechou.</p>';
+  else h+=q.ops.map(o=>`<button class="qz-op${o===quizSel?' sel':''}" type="button" data-qop="${esc(o)}">${esc(lbl(o))}</button>`).join('')+`</div><button class="btn pri nat-go" type="button" data-qgo${quizSel?'':' disabled'}>Responder</button><p class="tag nat-ft">Só tens uma tentativa. A resposta certa aparece logo a seguir.</p>`;
+  const R=quizRanking();
+  if(R.length)h+=`<h3 class="nat-h3">Ranking da época</h3><ol class="qz-rk">${R.slice(0,10).map((x,i)=>`<li class="${x.nome===mp?'me':''}"><span>${i+1}.º</span><b>${esc(qNm(x.nome))}</b><small>${x.ok} ${x.ok===1?'certa':'certas'} em ${x.n}</small></li>`).join('')}</ol>${R.findIndex(x=>x.nome===mp)>=10?`<p class="nat-cd">Estás em ${R.findIndex(x=>x.nome===mp)+1}.º</p>`:''}`;
+  if(isAdm())h+=`<div class="qz-adm"><p class="tag" style="margin:0 0 8px">Administrador: se a pergunta não presta, troca-a por outra. ${resp.length?`<b>${resp.length} já responderam</b>; essas respostas continuam a contar.`:'Ainda ninguém respondeu.'}</p><div class="row" style="gap:8px"><button class="btn" type="button" data-qadm="troca">🔀 Trocar pergunta</button><button class="btn" type="button" data-qadm="off">${quizOff(wk)?'Repor':'🚫 Sem pergunta esta semana'}</button></div></div>`;
+  return h}
+function quizRerender(){const el=document.querySelector('.sheet[data-quiz]');if(!el)return;const b=el.querySelector('.natbody'),st=el.querySelector('.pcard').scrollTop;b.innerHTML=quizHTML();el.querySelector('.pcard').scrollTop=st}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-quiz]')&&!e.target.closest('.sheet')){quizSel=null;const el=natSheet(quizHTML(),'Pergunta da semana');el.dataset.quiz='1';
+    el.addEventListener('click',ev=>{if(ev.target===el||ev.target.closest('[data-wx]'))renderQuiz()});return}
+  const o=e.target.closest('[data-qop]');if(o){quizSel=o.dataset.qop;quizRerender();return}
+  const go=e.target.closest('[data-qgo]');if(go){const wk=quizWk(),q=quizQ(wk),mp=myPlayer();if(!q||!quizSel||!mp||!me.id||quizMine(wk))return;
+    if(Date.now()>quizFecho(wk))return note('Esta pergunta já fechou.');
+    const cur=votos[me.id]||{},quiz={...(cur.quiz||{}),[wk]:{q:q.sig,r:quizSel,ok:quizSel===q.ok,n:quizTroca(wk),t:Date.now()}};go.disabled=true;
+    if(await save('votos/'+me.id,{...cur,jogador:mp,v:cur.v||{},quiz})){votos[me.id]={...cur,jogador:mp,quiz};quizSel=null;renderQuiz()}else go.disabled=false;return}
+  const ad=e.target.closest('[data-qadm]');if(ad&&isAdm()){const wk=quizWk(),c={troca:{...(quizCfg.troca||{})},off:{...(quizCfg.off||{})}};
+    if(ad.dataset.qadm==='troca'){c.troca[wk]=quizTroca(wk)+1;delete c.off[wk]}else{if(c.off[wk])delete c.off[wk];else c.off[wk]=true}
+    ad.disabled=true;if(await save('config/quiz',c)){quizCfg=c;renderQuiz();note(ad.dataset.qadm==='troca'?'Pergunta trocada.':quizOff(wk)?'Esta semana fica sem pergunta.':'Pergunta reposta.')}else ad.disabled=false}});
 /* ---------- pedido de acesso ---------- */
 function renderAsk(){
   const box=$('askAccess');
@@ -2996,7 +3104,7 @@ function refresh(){
   syncPrivados();
   MVP=mvpResults(games,roster,mvpPub,Date.now(),g=>presence(g.data).go);
   for(const [g,n] of Object.entries(mvpAbertos))if(MVP.by[g]&&MVP.by[g].open)MVP.by[g].total=n;
-  renderAsk();renderMyCard();renderMVP();renderWrap();renderTable();renderHof();renderHome();renderMissoes();renderGames();renderPending();renderConv();renderPay();renderRoster();refreshSelects();
+  renderAsk();renderMyCard();renderMVP();renderWrap();renderQuiz();renderTable();renderHof();renderHome();renderMissoes();renderGames();renderPending();renderConv();renderPay();renderRoster();refreshSelects();
 }
 (async()=>{
   buildNav();
@@ -3009,6 +3117,7 @@ function refresh(){
   const docs=(s)=>Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
   db.doc('config/plantel').onSnapshot(s=>{roster=(s.exists&&s.data().roster)||[];done('plantel')},fail);
   db.doc('config/acessos').onSnapshot(s=>{acessos=(s.exists&&s.data().map)||{};refresh()},fail);
+  db.doc('config/quiz').onSnapshot(s=>{quizCfg=(s.exists&&s.data())||{};refresh()},()=>{});
   db.doc('config/resumo').onSnapshot(s=>{resumoQ=s.exists?s.data():null;refresh()},()=>{});
   db.doc('config/campo').onSnapshot(s=>{campo=s.exists?s.data():{nome:'Campo FUT7',morada:'Rua de Entrecampos 91, 4700-700 Braga'};$('kn').value=campo.nome||'';$('km').value=campo.morada||'';$('kla').value=campo.lat||'';$('klo').value=campo.lon||'';refresh()},fail);
   db.collection('jogos').onSnapshot(s=>{games=s.docs.map(d=>({id:d.id,...d.data()}));done('jogos')},fail);
