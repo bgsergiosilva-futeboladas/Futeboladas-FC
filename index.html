@@ -327,7 +327,16 @@ button.lu-p{background:none;border:0;padding:0;margin:0;cursor:pointer;font:inhe
 .pc-grid.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}.pc-grid.g3{margin:8px 0}.pc-grid.g4 .tl{padding:6px 8px}.pc-grid.g4 .tl b{font-size:18px}.pc-grid.g4 .tl span{font-size:10.5px}
 .wrapc{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,var(--red),var(--red2));border-color:var(--gold)}
 .natc{display:block}.natc .natb{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:10px}.natc .natb .btn{position:relative;padding:0 6px;font-size:14px;white-space:nowrap;min-height:40px}
+.natb4{gap:6px;grid-template-columns:.8fr 1.2fr .9fr 1fr}.natb4 .btn{padding:0 3px;font-size:13px;letter-spacing:-.2px}
 .natdot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+#filme{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none}
+#filme canvas{width:min(100vw,calc(100dvh*9/16));height:min(100dvh,calc(100vw*16/9));display:block}
+#filme .fx{position:absolute;top:max(48px,calc(env(safe-area-inset-top) + 34px));right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
+#filme .fb{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;padding:0 16px}
+#filme .fb button{border:0;border-radius:999px;padding:12px 18px;font:700 15px/1 Inter,system-ui,sans-serif;background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#filme .fb button.pri{background:var(--gold);color:#1d1214}
+#filme .fb button:disabled{opacity:.5}
+#filme .frec{position:absolute;top:max(100px,calc(env(safe-area-inset-top) + 90px));left:50%;transform:translateX(-50%);background:rgba(179,20,27,.92);color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;white-space:nowrap}
 .natp{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;text-align:left}
 .natbody h2{margin:0 0 6px;text-align:center;font:400 30px/1.05 Anton,Impact,sans-serif}.nat-hd{font-size:46px;text-align:center;line-height:1;margin:4px 0 6px}
 .nat-tx{margin:0 0 8px;font-size:15px;line-height:1.45;text-align:center}.nat-cd{margin:0 0 12px;text-align:center;font-size:13px;color:var(--mute)}
@@ -2376,7 +2385,7 @@ async function imgWrapped(w){const W=1080,H=1920,[c,x]=await cvStart(W,H);
   x.fillStyle='rgba(255,255,255,.6)';x.font=`500 26px ${BODY}`;x.textAlign='center';x.fillText(w.total+' jogos em '+w.Y+' · '+w.nJog+' jogadores · #FuteboladasWrapped',W/2,1878);return c}
 function renderWrap(){const box=$('wrapA'),Y=wrapYear(),mp=myPlayer(),w=Y&&mp?wrapData(mp,Y):null,nat=natalCardHTML(),hd=natalSub();
   const tag=hd||'O teu ano nas Futeboladas',tit=w?`${esc(mp.split(' ')[0])}, ${w.c.J} jogos em ${Y}`:'Natal nas Futeboladas';
-  box.innerHTML=w||nat?`<div class="card wrapc${nat?' natc':''}" style="margin-bottom:14px"><div><span class="tag" style="margin:0;color:#f3d9a4">${tag}</span><p style="margin:2px 0 0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff">${tit}</p></div>${nat?`<div class="natb" role="group" aria-label="Dezembro nas Futeboladas">${w?`<button class="btn" type="button" id="wrapgo">🎁 O meu ano</button>`:''}${nat}</div>`:`<button class="btn" type="button" id="wrapgo">🎁 Ver o meu ${Y}</button>`}</div>`:''}
+  box.innerHTML=w||nat?`<div class="card wrapc${nat?' natc':''}" style="margin-bottom:14px"><div><span class="tag" style="margin:0;color:#f3d9a4">${tag}</span><p style="margin:2px 0 0;font:400 30px/1.05 Anton,Impact,sans-serif;color:#fff">${tit}</p></div>${nat?`<div class="natb${w&&nat.includes('data-filme')?' natb4':''}" role="group" aria-label="Dezembro nas Futeboladas">${w?`<button class="btn" type="button" id="wrapgo">🎁 ${nat.includes('data-filme')?'Ano':'O meu ano'}</button>`:''}${nat}</div>`:`<button class="btn" type="button" id="wrapgo">🎁 Ver o meu ${Y}</button>`}</div>`:''}
 document.addEventListener('click',async e=>{const b=e.target.closest('#wrapgo');if(!b)return;const Y=wrapYear(),w=wrapData(myPlayer(),Y);if(!w)return;b.disabled=true;
   const cv=await imgWrapped(w);b.disabled=false;
   const el=document.createElement('div');el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','O meu '+Y);
@@ -2402,7 +2411,7 @@ const natSetSeen=k=>{try{localStorage.setItem('natVisto'+k,'1')}catch(x){}};
 function natDias(t){const d=Math.ceil((t-Date.now())/864e5);return d<=1?(t-Date.now()<36e5*12?'hoje às 21h00':'amanhã às 21h00'):'daqui a '+d+' dias'}
 function natalCardHTML(){const Y=natalYear(),mp=myPlayer();if(!Y||!mp)return'';const {tp,tg}=natT(Y),now=Date.now(),m=natMine(Y);
   const dP=now<tp?!(m.prendas||[]).length:!natSeen('p'+Y),dG=now<tg?!Object.keys(m.gala||{}).length:!natSeen('g'+Y);
-  return `<button class="btn" type="button" data-natal="p">🎅 Prendas${dP?'<i class="natdot" aria-label="por ver"></i>':''}</button><button class="btn" type="button" data-natal="g">🏆 Gala${dG?'<i class="natdot" aria-label="por ver"></i>':''}</button>`}
+  return `<button class="btn" type="button" data-natal="p">🎅 Prendas${dP?'<i class="natdot" aria-label="por ver"></i>':''}</button><button class="btn" type="button" data-natal="g">🏆 Gala${dG?'<i class="natdot" aria-label="por ver"></i>':''}</button>${now>=tg?`<button class="btn" type="button" data-filme>🎬 Filme${natSeen('f'+Y)?'':'<i class="natdot" aria-label="por ver"></i>'}</button>`:''}`}
 function natalSub(){const Y=natalYear();if(!Y||!myPlayer())return'';const {tp,tg}=natT(Y),now=Date.now();
   return now<tp?'🎄 Prendas abrem a 24 dez, 21h00':now<tg?'🎄 Prendas abertas · Gala a 31 dez':'🎄 Prendas e Gala já reveladas'}
 /* ---- folhas (sheet) ---- */
@@ -2442,9 +2451,68 @@ function natGalaHTML(){const Y=natalYear(),{tg}=natT(Y),now=Date.now(),mp=myPlay
   natSetSeen('g'+Y);const G=natGalaRes(R),meus=G.filter(g=>g.win.includes(mp));
   return `<div class="nat-hd">🏆</div><h2>Gala Futeboladas ${Y}</h2><p class="nat-tx">${meus.length?`Parabéns! Levaste <b>${meus.map(g=>esc(g.c[2])).join('</b> e <b>')}</b>. Discurso preparado?`:'E os vencedores são…'}</p>
   ${G.map(g=>`<div class="nat-slot nat-win${g.win.includes(mp)?' me':''}"><span class="nat-n">${g.c[1]}</span><div><small class="k">${esc(g.c[2])}</small><b>${g.win.length?esc(g.win.map(shortName).join(' e ')):'Sem votos'}</b>${g.win.length?`<small>${g.v} voto${g.v>1?'s':''}${g.rest.length?' · depois: '+g.rest.map(x=>esc(shortName(x.nome))+' ('+x.v+')').join(', '):''}</small>`:''}</div></div>`).join('')}
-  <div class="nat-sh">${natShareBtn('g')}</div>`}
+  <div class="nat-sh">${natShareBtn('g')}</div>
+  <button class="btn pri nat-go" type="button" data-filme>🎬 Ver o filme da época</button>`}
 function natOpen(k){const el=natSheet(k==='p'?natPrendasHTML():natGalaHTML(),k==='p'?'Amigo secreto':'Gala');el.dataset.nat=k;syncPrivados(true)}
 function natRerender(){const el=document.querySelector('.sheet[data-nat]');if(!el)return;const b=el.querySelector('.natbody'),st=el.querySelector('.pcard').scrollTop;b.innerHTML=el.dataset.nat==='p'?natPrendasHTML():natGalaHTML();el.querySelector('.pcard').scrollTop=st}
+/* ---------- «O filme da época» (Prendas + Gala): 5 filmes, cada jogador vê sempre o mesmo, sorteado pela conta ---------- */
+const FILME_CR={bancada:'A bola ainda não aterrou. Suspeita-se que esteja em Espanha.',mergulho:'Cai com estilo e levanta-se com a falta marcada.',mister:'Dá mais instruções do que toques na bola.',finta:'Fintou três. Perdeu a bola no quarto.',muralha:'Por ali não passava ninguém. Às vezes nem os colegas.',desculpa:'A bola, o piso, as botas, a lua. Nunca é culpa sua.',golo:'Ainda hoje se fala dele no grupo. Sobretudo quem o marcou.',fairplay:'Joga duro, mas sempre a sorrir.'};
+const filmeHash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
+const filmeQual=Y=>1+filmeHash((me.id||myPlayer()||'')+':'+Y)%5;
+function filmeRng(seed){let s=seed>>>0||1;return()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296}
+function filmeMistura(L,r){const a=[...L];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const filmeEnche=(L,n)=>{if(!L.length)return L;const o=[];for(let i=0;o.length<n;i++)o.push(L[i%L.length]);return o};
+function filmeImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function filmeDados(Y){const R=natRes,mp=myPlayer(),rnd=filmeRng(filmeHash('d'+(me.id||mp)+Y));
+  const pr=x=>{const p=natPr(x.p)||NAT_CARVAO;return {de:shortName(x.de),para:shortName(x.para),e:p[1],n:p[2],m:p[3]}};
+  const L=(R.prendas||[]),minhas=L.filter(x=>x.para===mp),outras=filmeMistura(L.filter(x=>x.para!==mp),rnd);
+  let gifts=[...minhas.slice(0,2),...outras].slice(0,6).map(pr);
+  if(!gifts.length)gifts=[{de:'Pai Natal',para:'todos',e:NAT_CARVAO[1],n:NAT_CARVAO[2],m:NAT_CARVAO[3]}];
+  gifts=filmeEnche(gifts,6);
+  const gala=natGalaRes(R).map(g=>({k:g.c[0],e:g.c[1],c:g.c[2],w:g.win.length?g.win.map(shortName).join(' e '):'Sem votos',v:g.v,o:g.rest.map(x=>[shortName(x.nome),x.v]),cr:FILME_CR[g.c[0]]||g.c[3]}));
+  const vot=filmeMistura(gala.filter(g=>g.v>0),rnd),base=vot.length?vot:gala;
+  const G=careerGames().filter(g=>g.data.startsWith(Y+'-')),nomes=new Set(),mv={};
+  for(const g of G){for(const n of [...g.a,...g.b])if(n&&n!==SUB&&n!==OUT&&!/^Substituto/.test(n))nomes.add(n);for(const n of g.mvp||[])mv[n]=(mv[n]||0)+1}
+  let col=0,scol=0,emp=0;for(const g of G){if(g.r==='E'){emp++;continue}const cg=g.id?(games.find(x=>x.id===g.id)||{}).coletes:null;if(cg!=='a'&&cg!=='b')continue;const ganhou=g.r==='V'?'a':'b';if(ganhou===cg)col++;else scol++}
+  const top=Object.entries(mv).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt'))[0];
+  return {Y,gifts,gala,reveals5:filmeEnche(base,5).slice(0,5),reveals2:filmeEnche(base,2).slice(0,2),
+    stats:{quintas:G.length,jog:nomes.size,col,scol,emp,mvp:top?shortName(top[0]):'',mvpN:top?top[1]:0},
+    logo:await filmeImg(document.querySelector('.brand img').src),campo:await filmeImg('assets/campo.jpg')}}
+let filmeJS=null;
+const filmeLoad=()=>filmeJS||(filmeJS=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='reel.js?v='+(typeof BUILD!=='undefined'?BUILD:'');s.onload=ok;s.onerror=()=>{filmeJS=null;ko()};document.head.appendChild(s)}));
+const filmeMime=()=>{if(!window.MediaRecorder)return'';for(const m of ['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(x){}return''};
+async function filmeOpen(){const Y=natalYear();if(!Y||!natRes||!natRes.gala){note('O filme sai a 31 de dezembro, depois da Gala.');return}
+  natSetSeen('f'+Y);if(document.getElementById('filme'))return;
+  const el=document.createElement('div');el.id='filme';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','O filme da época');
+  el.innerHTML=`<canvas width="1080" height="1920"></canvas><button class="fx" type="button" aria-label="Fechar">✕</button><div class="fb"><button type="button" data-f="rep">↻ Repetir</button><button type="button" class="pri" data-f="sh">📤 Partilhar vídeo</button></div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';
+  const cv=el.querySelector('canvas'),au=new Audio(),v=filmeQual(Y);au.preload='auto';au.src='assets/reel/'+v+'.m4a';au.crossOrigin='anonymous';
+  let AC=null,dst=null;try{AC=new (window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaElementSource(au);src.connect(AC.destination);dst=AC.createMediaStreamDestination();src.connect(dst)}catch(x){AC=null}
+  au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{}); /* desbloqueia o som no iPhone enquanto ainda há toque */
+  let film,stop=null,t0=0,rec=null,blob=null;
+  const fecha=()=>{if(stop)stop();au.pause();try{rec&&rec.state!=='inactive'&&rec.stop()}catch(x){}try{AC&&AC.close()}catch(x){}el.remove();document.body.style.overflow='';renderWrap()};
+  el.querySelector('.fx').onclick=fecha;
+  const clock=()=>au.paused||!au.duration?(performance.now()-t0)/1000:au.currentTime;
+  const toca=onEnd=>{if(stop)stop();au.currentTime=0;t0=performance.now();if(AC&&AC.state==='suspended')AC.resume();au.play().catch(()=>{});stop=Reel.run(film,cv,clock,()=>{au.pause();onEnd&&onEnd()})};
+  const bRep=el.querySelector('[data-f=rep]'),bSh=el.querySelector('[data-f=sh]');
+  try{await filmeLoad();film=await Reel.build(v,await filmeDados(Y))}catch(x){note('Não foi possível abrir o filme.');fecha();return}
+  toca();
+  bRep.onclick=()=>toca();
+  bSh.onclick=async()=>{
+    if(blob)return filmePartilha(blob,Y);
+    const mime=filmeMime();if(!mime||!cv.captureStream){note('Este telemóvel não consegue gravar o vídeo. Experimenta noutro telemóvel ou no computador.');return}
+    const st=cv.captureStream(30);if(dst)for(const tr of dst.stream.getAudioTracks())st.addTrack(tr);
+    const parts=[];try{rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:128e3})}catch(x){note('Este telemóvel não consegue gravar o vídeo.');return}
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+    const lab=document.createElement('div');lab.className='frec';el.appendChild(lab);bRep.disabled=bSh.disabled=true;
+    const tick=setInterval(()=>{lab.textContent='● A gravar o vídeo… '+Math.max(0,Math.ceil(film.T-clock()))+' s'},250);
+    rec.onstop=()=>{clearInterval(tick);lab.remove();bRep.disabled=bSh.disabled=false;blob=new Blob(parts,{type:mime.split(';')[0]});if(!blob.size){blob=null;note('A gravação falhou. Tenta outra vez.');return}bSh.textContent='📤 Enviar vídeo';bSh.focus()};
+    rec.start(1000);toca(()=>setTimeout(()=>{try{rec.stop()}catch(x){}},300))};
+}
+async function filmePartilha(blob,Y){const ext=blob.type.includes('mp4')?'mp4':'webm',f=new File([blob],'futeboladas-filme-'+Y+'.'+ext,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'O filme da época das Futeboladas 🎬 #FuteboladasNatal'})}catch(x){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);note('Vídeo guardado. Partilha-o no Instagram ou no WhatsApp.')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-filme]')){document.querySelector('.sheet[data-nat]')?.remove();document.body.style.overflow='';filmeOpen()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-natal]');if(!b)return;natDraft=null;natGDraft=null;natOpen(b.dataset.natal)});
 document.addEventListener('change',e=>{const s=e.target;if(!s.closest||!s.closest('.sheet[data-nat]'))return;
   if(s.dataset.npara!=null)natDraft[+s.dataset.npara].para=s.value;else if(s.dataset.nprenda!=null)natDraft[+s.dataset.nprenda].p=s.value;else if(s.dataset.ngala)natGDraft[s.dataset.ngala]=s.value;else return;
