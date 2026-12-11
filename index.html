@@ -336,7 +336,7 @@ button.lu-p{background:none;border:0;padding:0;margin:0;cursor:pointer;font:inhe
 #filme .fb button{border:0;border-radius:999px;padding:12px 18px;font:700 15px/1 Inter,system-ui,sans-serif;background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #filme .fb button.pri{background:var(--gold);color:#1d1214}
 #filme .fb button:disabled{opacity:.5}
-#filme .frec{position:absolute;top:max(100px,calc(env(safe-area-inset-top) + 90px));left:50%;transform:translateX(-50%);background:rgba(179,20,27,.92);color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:999px;white-space:nowrap}
+#filme .fmsg{position:absolute;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);margin:0 auto;max-width:420px;background:rgba(246,239,226,.96);color:#1d1214;font:600 14px/1.35 Inter,system-ui,sans-serif;padding:10px 14px;border-radius:14px;text-align:center}
 .natp{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;text-align:left}
 .natbody h2{margin:0 0 6px;text-align:center;font:400 30px/1.05 Anton,Impact,sans-serif}.nat-hd{font-size:46px;text-align:center;line-height:1;margin:4px 0 6px}
 .nat-tx{margin:0 0 8px;font-size:15px;line-height:1.45;text-align:center}.nat-cd{margin:0 0 12px;text-align:center;font-size:13px;color:var(--mute)}
@@ -2452,10 +2452,12 @@ function natGalaHTML(){const Y=natalYear(),{tg}=natT(Y),now=Date.now(),mp=myPlay
   return `<div class="nat-hd">🏆</div><h2>Gala Futeboladas ${Y}</h2><p class="nat-tx">${meus.length?`Parabéns! Levaste <b>${meus.map(g=>esc(g.c[2])).join('</b> e <b>')}</b>. Discurso preparado?`:'E os vencedores são…'}</p>
   ${G.map(g=>`<div class="nat-slot nat-win${g.win.includes(mp)?' me':''}"><span class="nat-n">${g.c[1]}</span><div><small class="k">${esc(g.c[2])}</small><b>${g.win.length?esc(g.win.map(shortName).join(' e ')):'Sem votos'}</b>${g.win.length?`<small>${g.v} voto${g.v>1?'s':''}${g.rest.length?' · depois: '+g.rest.map(x=>esc(shortName(x.nome))+' ('+x.v+')').join(', '):''}</small>`:''}</div></div>`).join('')}
   <div class="nat-sh">${natShareBtn('g')}</div>
-  <button class="btn pri nat-go" type="button" data-filme>🎬 Ver o filme da época</button>`}
+  <button class="btn pri nat-go" type="button" data-filme>🎬 Ver o filme da época</button>${me.owner?`<button class="btn nat-go" type="button" data-filmegera>🎞️ Gerar os vídeos para partilhar</button><p class="tag nat-ft">Só o admin vê isto. Faz uma vez, num computador (Chrome ou Edge), depois da Gala: cria os 5 vídeos com os resultados e guarda-os no servidor.</p>`:''}`}
 function natOpen(k){const el=natSheet(k==='p'?natPrendasHTML():natGalaHTML(),k==='p'?'Amigo secreto':'Gala');el.dataset.nat=k;syncPrivados(true)}
 function natRerender(){const el=document.querySelector('.sheet[data-nat]');if(!el)return;const b=el.querySelector('.natbody'),st=el.querySelector('.pcard').scrollTop;b.innerHTML=el.dataset.nat==='p'?natPrendasHTML():natGalaHTML();el.querySelector('.pcard').scrollTop=st}
-/* ---------- «O filme da época» (Prendas + Gala): 5 filmes, cada jogador vê sempre o mesmo, sorteado pela conta ---------- */
+/* ---------- «O filme da época» (Prendas + Gala): 5 filmes; cada jogador vê sempre o mesmo, sorteado pela conta.
+   Ver: desenhado ao vivo (reel.js). Partilhar: MP4 já feito (H.264/AAC) que o admin gera uma vez, num computador, depois da Gala,
+   e fica no Supabase Storage (bucket «filmes», <ano>/<n>.mp4; ver supabase/filmes.sql). ---------- */
 const FILME_CR={bancada:'A bola ainda não aterrou. Suspeita-se que esteja em Espanha.',mergulho:'Cai com estilo e levanta-se com a falta marcada.',mister:'Dá mais instruções do que toques na bola.',finta:'Fintou três. Perdeu a bola no quarto.',muralha:'Por ali não passava ninguém. Às vezes nem os colegas.',desculpa:'A bola, o piso, as botas, a lua. Nunca é culpa sua.',golo:'Ainda hoje se fala dele no grupo. Sobretudo quem o marcou.',fairplay:'Joga duro, mas sempre a sorrir.'};
 const filmeHash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
 const filmeQual=Y=>1+filmeHash((me.id||myPlayer()||'')+':'+Y)%5;
@@ -2463,9 +2465,10 @@ function filmeRng(seed){let s=seed>>>0||1;return()=>(s=(Math.imul(s,1664525)+101
 function filmeMistura(L,r){const a=[...L];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const filmeEnche=(L,n)=>{if(!L.length)return L;const o=[];for(let i=0;o.length<n;i++)o.push(L[i%L.length]);return o};
 function filmeImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
-async function filmeDados(Y){const R=natRes,mp=myPlayer(),rnd=filmeRng(filmeHash('d'+(me.id||mp)+Y));
+/* grupo=true: versão igual para todos (a dos MP4 partilhados); senão começa pelas prendas do próprio */
+async function filmeDados(Y,grupo){const R=natRes,mp=grupo?null:myPlayer(),rnd=filmeRng(filmeHash(grupo?'grupo'+Y:'d'+(me.id||mp)+Y));
   const pr=x=>{const p=natPr(x.p)||NAT_CARVAO;return {de:shortName(x.de),para:shortName(x.para),e:p[1],n:p[2],m:p[3]}};
-  const L=(R.prendas||[]),minhas=L.filter(x=>x.para===mp),outras=filmeMistura(L.filter(x=>x.para!==mp),rnd);
+  const L=(R.prendas||[]),minhas=mp?L.filter(x=>x.para===mp):[],outras=filmeMistura(L.filter(x=>x.para!==mp),rnd);
   let gifts=[...minhas.slice(0,2),...outras].slice(0,6).map(pr);
   if(!gifts.length)gifts=[{de:'Pai Natal',para:'todos',e:NAT_CARVAO[1],n:NAT_CARVAO[2],m:NAT_CARVAO[3]}];
   gifts=filmeEnche(gifts,6);
@@ -2480,39 +2483,63 @@ async function filmeDados(Y){const R=natRes,mp=myPlayer(),rnd=filmeRng(filmeHash
     logo:await filmeImg(document.querySelector('.brand img').src),campo:await filmeImg('assets/campo.jpg')}}
 let filmeJS=null;
 const filmeLoad=()=>filmeJS||(filmeJS=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='reel.js?v='+(typeof BUILD!=='undefined'?BUILD:'');s.onload=ok;s.onerror=()=>{filmeJS=null;ko()};document.head.appendChild(s)}));
-const filmeMime=()=>{if(!window.MediaRecorder)return'';for(const m of ['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'])try{if(MediaRecorder.isTypeSupported(m))return m}catch(x){}return''};
+const filmeCaminho=(Y,v)=>Y+'/'+v+'.mp4';
+async function filmeBaixa(Y,v){const r=await window.SB.storage.from('filmes').download(filmeCaminho(Y,v));if(r.error||!r.data||!r.data.size)throw r.error||new Error('vazio');return r.data}
+function filmeEcra(label,botoes){const el=document.createElement('div');el.id='filme';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);
+  el.innerHTML=`<canvas width="1080" height="1920"></canvas><button class="fx" type="button" aria-label="Fechar">✕</button><p class="fmsg" role="status" hidden></p><div class="fb">${botoes}</div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';return el}
 async function filmeOpen(){const Y=natalYear();if(!Y||!natRes||!natRes.gala){note('O filme sai a 31 de dezembro, depois da Gala.');return}
   natSetSeen('f'+Y);if(document.getElementById('filme'))return;
-  const el=document.createElement('div');el.id='filme';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','O filme da época');
-  el.innerHTML=`<canvas width="1080" height="1920"></canvas><button class="fx" type="button" aria-label="Fechar">✕</button><div class="fb"><button type="button" data-f="rep">↻ Repetir</button><button type="button" class="pri" data-f="sh">📤 Partilhar vídeo</button></div>`;
-  document.body.appendChild(el);document.body.style.overflow='hidden';
-  const cv=el.querySelector('canvas'),au=new Audio(),v=filmeQual(Y);au.preload='auto';au.src='assets/reel/'+v+'.m4a';au.crossOrigin='anonymous';
-  let AC=null,dst=null;try{AC=new (window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaElementSource(au);src.connect(AC.destination);dst=AC.createMediaStreamDestination();src.connect(dst)}catch(x){AC=null}
+  const el=filmeEcra('O filme da época',`<button type="button" data-f="rep">↻ Repetir</button><button type="button" class="pri" data-f="sh">📤 Partilhar vídeo</button>`);
+  const cv=el.querySelector('canvas'),au=new Audio(),v=filmeQual(Y);au.preload='auto';au.src='assets/reel/'+v+'.aac';
   au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{}); /* desbloqueia o som no iPhone enquanto ainda há toque */
-  let film,stop=null,t0=0,rec=null,blob=null;
-  const fecha=()=>{if(stop)stop();au.pause();try{rec&&rec.state!=='inactive'&&rec.stop()}catch(x){}try{AC&&AC.close()}catch(x){}el.remove();document.body.style.overflow='';renderWrap()};
+  let film,stop=null,t0=0,fechado=false,mp4=null,erro=false,espera=false;
+  /* o MP4 descarrega já em fundo: a partilha tem de abrir logo no toque, senão o iPhone recusa */
+  const prep=filmeBaixa(Y,v).then(b=>{mp4=b;if(espera&&!fechado){espera=false;bSh.disabled=false;bSh.textContent='📤 Enviar vídeo'}}).catch(()=>{erro=true;if(espera&&!fechado){espera=false;bSh.disabled=false;bSh.textContent='📤 Partilhar vídeo';filmeSemVideo()}});
+  const fecha=()=>{fechado=true;if(stop)stop();au.pause();el.remove();document.body.style.overflow='';renderWrap()};
   el.querySelector('.fx').onclick=fecha;
   const clock=()=>au.paused||!au.duration?(performance.now()-t0)/1000:au.currentTime;
-  const toca=onEnd=>{if(stop)stop();au.currentTime=0;t0=performance.now();if(AC&&AC.state==='suspended')AC.resume();au.play().catch(()=>{});stop=Reel.run(film,cv,clock,()=>{au.pause();onEnd&&onEnd()})};
+  const toca=()=>{if(stop)stop();au.currentTime=0;t0=performance.now();au.play().catch(()=>{});stop=Reel.run(film,cv,clock,()=>au.pause())};
   const bRep=el.querySelector('[data-f=rep]'),bSh=el.querySelector('[data-f=sh]');
   try{await filmeLoad();film=await Reel.build(v,await filmeDados(Y))}catch(x){note('Não foi possível abrir o filme.');fecha();return}
-  toca();
+  if(fechado)return;toca();
   bRep.onclick=()=>toca();
-  bSh.onclick=async()=>{
-    if(blob)return filmePartilha(blob,Y);
-    const mime=filmeMime();if(!mime||!cv.captureStream){note('Este telemóvel não consegue gravar o vídeo. Experimenta noutro telemóvel ou no computador.');return}
-    const st=cv.captureStream(30);if(dst)for(const tr of dst.stream.getAudioTracks())st.addTrack(tr);
-    const parts=[];try{rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:6e6,audioBitsPerSecond:128e3})}catch(x){note('Este telemóvel não consegue gravar o vídeo.');return}
-    rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
-    const lab=document.createElement('div');lab.className='frec';el.appendChild(lab);bRep.disabled=bSh.disabled=true;
-    const tick=setInterval(()=>{lab.textContent='● A gravar o vídeo… '+Math.max(0,Math.ceil(film.T-clock()))+' s'},250);
-    rec.onstop=()=>{clearInterval(tick);lab.remove();bRep.disabled=bSh.disabled=false;blob=new Blob(parts,{type:mime.split(';')[0]});if(!blob.size){blob=null;note('A gravação falhou. Tenta outra vez.');return}bSh.textContent='📤 Enviar vídeo';bSh.focus()};
-    rec.start(1000);toca(()=>setTimeout(()=>{try{rec.stop()}catch(x){}},300))};
-}
-async function filmePartilha(blob,Y){const ext=blob.type.includes('mp4')?'mp4':'webm',f=new File([blob],'futeboladas-filme-'+Y+'.'+ext,{type:blob.type});
+  bSh.onclick=()=>{if(mp4)return filmePartilha(mp4,Y);if(erro)return filmeSemVideo();espera=true;bSh.disabled=true;bSh.textContent='A preparar o vídeo…'};
+  void prep}
+const filmeMsg=t=>{const m=document.querySelector('#filme .fmsg');if(!m)return note(t);m.textContent=t;m.hidden=!t};
+const filmeSemVideo=()=>filmeMsg('O vídeo para partilhar ainda não está pronto. O administrador gera-o depois da Gala. Tenta mais logo.');
+async function filmePartilha(blob,Y){const f=new File([blob],'futeboladas-filme-'+Y+'.mp4',{type:'video/mp4'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:'O filme da época das Futeboladas 🎬 #FuteboladasNatal'})}catch(x){}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);note('Vídeo guardado. Partilha-o no Instagram ou no WhatsApp.')}
-document.addEventListener('click',e=>{if(e.target.closest('[data-filme]')){document.querySelector('.sheet[data-nat]')?.remove();document.body.style.overflow='';filmeOpen()}});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);filmeMsg('Vídeo guardado. Partilha-o no Instagram ou no WhatsApp.')}
+/* ---- admin: gera os 5 MP4 (H.264 + AAC) no browser e guarda-os no servidor. Precisa de Chrome/Edge (ou Safari 17+) num computador ---- */
+function filmeAdts(buf){const u=new Uint8Array(buf),fr=[];let i=0;
+  while(i+7<=u.length&&u[i]===0xFF&&(u[i+1]&0xF0)===0xF0){const hl=(u[i+1]&1)?7:9,len=((u[i+3]&3)<<11)|(u[i+4]<<3)|(u[i+5]>>5);if(len<hl)break;fr.push(u.slice(i+hl,i+len));i+=len}
+  const prof=(u[2]>>6)+1,sfi=(u[2]>>2)&15,ch=((u[2]&1)<<2)|(u[3]>>6);
+  return {fr,sr:[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000][sfi],ch,asc:new Uint8Array([(prof<<3)|(sfi>>1),((sfi&1)<<7)|(ch<<3)])}}
+async function filmeCodec(){if(!window.VideoEncoder||!window.VideoFrame)return null;for(const c of ['avc1.640028','avc1.4d0028','avc1.42002a'])try{if((await VideoEncoder.isConfigSupported({codec:c,width:1080,height:1920,bitrate:4e6,framerate:30})).supported)return c}catch(x){}return null}
+async function filmeGerar(){const Y=natalYear();if(!Y||!me.owner||!natRes||!natRes.gala)return;if(document.getElementById('filme'))return;
+  const codec=await filmeCodec();if(!codec){note('Este browser não consegue gerar os vídeos. Usa o Chrome ou o Edge num computador.');return}
+  const el=filmeEcra('Gerar vídeos',`<button type="button" class="pri" disabled data-f="st">A preparar…</button>`),cv=el.querySelector('canvas'),x=cv.getContext('2d'),st=el.querySelector('[data-f=st]');
+  let fechado=false;el.querySelector('.fx').onclick=()=>{fechado=true;el.remove();document.body.style.overflow='';renderWrap()};
+  try{await filmeLoad();const {Muxer,ArrayBufferTarget}=await import('./assets/vendor/mp4-muxer.mjs');const D=await filmeDados(Y,true),FPS=30;
+    for(let v=1;v<=5&&!fechado;v++){const film=await Reel.build(v,D),N=Math.round(film.T*FPS);
+      const A=filmeAdts(await (await fetch('assets/reel/'+v+'.aac')).arrayBuffer());
+      const target=new ArrayBufferTarget(),mux=new Muxer({target,video:{codec:'avc',width:1080,height:1920,frameRate:FPS},audio:{codec:'aac',numberOfChannels:A.ch,sampleRate:A.sr},fastStart:'in-memory'});
+      let falha=null;const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>falha=e});
+      enc.configure({codec,width:1080,height:1920,bitrate:4e6,framerate:FPS,avc:{format:'avc'}});
+      for(let i=0;i<N;i++){if(fechado||falha)break;x.setTransform(2,0,0,2,0,0);film.frame(x,i/FPS);
+        const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:i%(FPS*2)===0});f.close();
+        if(i%15===0){st.textContent=`A gerar o vídeo ${v} de 5 · ${Math.round(i/N*100)}%`;await new Promise(r=>requestAnimationFrame(r))}
+        while(enc.encodeQueueSize>6)await new Promise(r=>setTimeout(r,5))}
+      if(fechado)return;await enc.flush();if(falha)throw falha;
+      const d=1e6*1024/A.sr;A.fr.forEach((c,k)=>{if(k*d<film.T*1e6)mux.addAudioChunkRaw(c,'key',k*d,d,k?undefined:{decoderConfig:{codec:'mp4a.40.2',sampleRate:A.sr,numberOfChannels:A.ch,description:A.asc}})});
+      mux.finalize();st.textContent=`A enviar o vídeo ${v} de 5…`;
+      const r=await window.SB.storage.from('filmes').upload(filmeCaminho(Y,v),new Blob([target.buffer],{type:'video/mp4'}),{upsert:true,contentType:'video/mp4',cacheControl:'300'});
+      if(r.error)throw r.error}
+    if(!fechado){st.textContent='✓ Os 5 vídeos estão prontos';filmeMsg('Vídeos gerados e guardados. Já todos podem partilhar o filme.')}}
+  catch(e){console.warn(e);if(!fechado){st.textContent='Falhou';filmeMsg('Não foi possível gerar os vídeos: '+(e&&e.message||e))}}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-filmegera]')){document.querySelector('.sheet[data-nat]')?.remove();document.body.style.overflow='';filmeGerar();return}
+  if(e.target.closest('[data-filme]')){document.querySelector('.sheet[data-nat]')?.remove();document.body.style.overflow='';filmeOpen()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-natal]');if(!b)return;natDraft=null;natGDraft=null;natOpen(b.dataset.natal)});
 document.addEventListener('change',e=>{const s=e.target;if(!s.closest||!s.closest('.sheet[data-nat]'))return;
   if(s.dataset.npara!=null)natDraft[+s.dataset.npara].para=s.value;else if(s.dataset.nprenda!=null)natDraft[+s.dataset.nprenda].p=s.value;else if(s.dataset.ngala)natGDraft[s.dataset.ngala]=s.value;else return;
