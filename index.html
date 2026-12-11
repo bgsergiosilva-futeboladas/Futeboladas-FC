@@ -298,7 +298,7 @@ body.inicio #foot,body.noscr #foot{display:none}body.inicio main,body.noscr main
 .shb{background:linear-gradient(160deg,var(--red),var(--red2))!important;color:#fff!important;border:0!important;box-shadow:0 6px 16px rgba(179,20,27,.3)}.shb{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px!important;padding:0!important;border-radius:50%!important;flex:none}.shb .shi{width:19px;height:19px;flex:none;margin-top:-2px}.shb.ig{width:52px;height:52px}.shb.ig .shi{width:24px;height:24px}
 .itabs{display:flex;width:100%;box-sizing:border-box}.itabs label{flex:1}.itabs span{width:100%;justify-content:center;padding:0 4px;box-sizing:border-box;white-space:nowrap;font-size:14px}
 .hnext{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}.hn-d{flex:none;width:58px;height:62px;border-radius:16px;background:linear-gradient(160deg,var(--red),var(--red2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}.hn-d b{font:400 28px/1 Anton,Impact,sans-serif}.hn-d span{font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-.sjc{border-color:#e0a030!important}.sjc .hn-d{background:linear-gradient(160deg,#e0a030,#b97d17)}.sjav{display:flex;gap:12px;align-items:flex-start}.sjav p{margin:4px 0 6px;font-size:15px}.sj-i{font-size:26px;line-height:1.2;flex:none}
+.sjc{border-color:#e0a030!important}.sjc .hn-d{background:linear-gradient(160deg,#e0a030,#b97d17)}.sjav{display:flex;gap:12px;align-items:flex-start}.sjav p{margin:4px 0 6px;font-size:15px}.sj-i{font-size:26px;line-height:1.2;flex:none}.sj-fr{font-style:italic;color:#9a6608;color:light-dark(#9a6608,#e8b85a);font-weight:600}
 .hn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.hn-t>b{font-size:17px}.hn-t>span:last-child{font-size:14px;color:var(--mute)}.hn-go{font-size:22px;color:var(--mute);flex:none}
 .hav a{display:flex;align-items:center;gap:10px;padding:8px 0;text-decoration:none;color:inherit;font-size:15px}.hav a+a{border-top:1px solid var(--line)}.hav a span:nth-child(2){flex:1}
 button.hp{font:inherit;color:inherit;cursor:pointer}
@@ -1405,8 +1405,15 @@ function lineupHTML(t,date,o){
    ${ft}</div>`;
 }
 /* aviso de semana sem jogo (Início e Convocatória) */
-function avisoSemJogo(d,g){const nx=proxJogoReal(addD(d,7));
-  return `<div class="sjav"><span class="sj-i" aria-hidden="true">🚫</span><div><b>Não há jogo ${d===today()?'hoje':'esta quinta'}, ${fdtc(d)}</b>${g.motivo?`<p>${esc(g.motivo)}</p>`:''}<span class="tag" style="margin:0">Próximo jogo: quinta, ${fdtc(nx)} às 21h00.</span></div></div>`}
+/* frase motivacional nas semanas sem jogo: {n} = primeiro nome; muda a cada semana, fixa durante a semana */
+const FRASES_SJ=['Sem jogo esta semana, {n}. Aproveita para descansar essas pernas lendárias.','{n}, os campeões também treinam no sofá. Quinta que vem queremos-te a 100%.','Semana de folga, {n}. O pé esquerdo agradece, a equipa sente a tua falta.','{n}, guarda os golos para a próxima. Este campo não vai a lado nenhum.','Nada de bola esta quinta, {n}. Faz alongamentos, que a idade não perdoa.','Pausa técnica, {n}. Até os craques precisam de mudar os pitons.','{n}, uma semana sem futebol é uma semana a sonhar com o próximo hat-trick.','Esta quinta não há jogo, {n}, mas há tempo para lavar os coletes. Só uma sugestão.'];
+/* sorteio por conta + semana: aleatório entre jogadores, igual sempre que se entra na mesma semana */
+function fraseSemJogo(d,nome){const pn=String(nome||'').trim().split(/\s+/)[0];if(!pn)return '';
+  const k=(me.id||nome)+'|'+d;let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}
+  h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;
+  return FRASES_SJ[(h>>>0)%FRASES_SJ.length].replace('{n}',pn)}
+function avisoSemJogo(d,g,nome){const nx=proxJogoReal(addD(d,7)),fr=fraseSemJogo(d,nome);
+  return `<div class="sjav"><span class="sj-i" aria-hidden="true">🚫</span><div><b>Não há jogo ${d===today()?'hoje':'esta quinta'}, ${fdtc(d)}</b>${g.motivo?`<p>${esc(g.motivo)}</p>`:''}${fr?`<p class="sj-fr">${esc(fr)}</p>`:''}<span class="tag" style="margin:0">Próximo jogo: quinta, ${fdtc(nx)} às 21h00.</span></div></div>`}
 function renderConv(){
   if(!cdate||cAuto)cdate=convDefault();
   const d=dobj(cdate),g=games.find(x=>x.data===cdate);
@@ -1421,7 +1428,7 @@ function renderConv(){
   const fimJ=games.some(x=>x.data===cdate&&(x.r||x.cancelado));
   const closeTxt=notOpen?(isAdm()?'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30. Até lá ninguém pode responder nem ser marcado, nem pelo administrador.':'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30.'):fimJ?'Jogo terminado. Quem jogou fica no registo do jogo, em Jogos.':closed?(isAdm()?'Convocatória fechada para os jogadores. Como administrador ainda podes alterar a lista.':'Convocatória fechada: já não é possível responder nem mudar a resposta.'):'Respostas até '+DIA[new Date(convCloseAt(cdate)).getDay()]+', '+fdt(iso(new Date(convCloseAt(cdate))))+' às 23:59.';
   const sj=g&&g.cancelado&&!g.r&&cdate>=today()?g:null;
-  $('mine').innerHTML=sj?avisoSemJogo(cdate,sj):!me.id?'<p style="margin:0">Inicia sessão para responder à convocatória.</p>':!mp?'<p style="margin:0">A tua conta ainda não está associada a um jogador. Pede acesso no topo da Tabela.</p>':
+  $('mine').innerHTML=sj?avisoSemJogo(cdate,sj,mp):!me.id?'<p style="margin:0">Inicia sessão para responder à convocatória.</p>':!mp?'<p style="margin:0">A tua conta ainda não está associada a um jogador. Pede acesso no topo da Tabela.</p>':
    `<div class="row" style="justify-content:space-between"><div><b>${esc(mp)}</b>, vais jogar?<br><span class="tag" style="margin:0">${mine?mine.vai?(P.go.includes(mp)?'Estás confirmado.':'Estás em lista de espera ('+(P.wait.indexOf(mp)+1)+'.º). Só vais se alguém desistir; recebes um aviso se fores convocado.'):(mine.fora?'Estás marcado como fora ('+foraTxt(mine.fora)+').':'Disseste que não vais.'):'Ainda não respondeste.'}<br>${closeTxt}</span></div>
    <div class="row"><button class="btn ${mine&&mine.vai?'ok':''}" data-v="1" ${lock?'disabled':''}>Vou</button><button class="btn ${mine&&!mine.vai?'pri':''}" data-v="0" ${lock?'disabled':''}>Não vou</button></div></div>`;
   renderFora();
