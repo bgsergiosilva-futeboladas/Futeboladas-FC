@@ -1407,9 +1407,11 @@ function lineupHTML(t,date,o){
 /* aviso de semana sem jogo (Início e Convocatória) */
 /* frase motivacional nas semanas sem jogo: {n} = primeiro nome; muda a cada semana, fixa durante a semana */
 const FRASES_SJ=['Sem jogo esta semana, {n}. Aproveita para descansar essas pernas lendárias.','{n}, os campeões também treinam no sofá. Quinta que vem queremos-te a 100%.','Semana de folga, {n}. O pé esquerdo agradece, a equipa sente a tua falta.','{n}, guarda os golos para a próxima. Este campo não vai a lado nenhum.','Nada de bola esta quinta, {n}. Faz alongamentos, que a idade não perdoa.','Pausa técnica, {n}. Até os craques precisam de mudar os pitons.','{n}, uma semana sem futebol é uma semana a sonhar com o próximo hat-trick.','Esta quinta não há jogo, {n}, mas há tempo para lavar os coletes. Só uma sugestão.'];
+/* sorteio por conta + semana: aleatório entre jogadores, igual sempre que se entra na mesma semana */
 function fraseSemJogo(d,nome){const pn=String(nome||'').trim().split(/\s+/)[0];if(!pn)return '';
-  let h=0;for(const c of pn)h=(h*31+c.charCodeAt(0))%997;const w=Math.round(dobj(d)/6048e5);
-  return FRASES_SJ[(w+h)%FRASES_SJ.length].replace('{n}',pn)}
+  const k=(me.id||nome)+'|'+d;let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)}
+  h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;
+  return FRASES_SJ[(h>>>0)%FRASES_SJ.length].replace('{n}',pn)}
 function avisoSemJogo(d,g,nome){const nx=proxJogoReal(addD(d,7)),fr=fraseSemJogo(d,nome);
   return `<div class="sjav"><span class="sj-i" aria-hidden="true">🚫</span><div><b>Não há jogo ${d===today()?'hoje':'esta quinta'}, ${fdtc(d)}</b>${g.motivo?`<p>${esc(g.motivo)}</p>`:''}${fr?`<p class="sj-fr">${esc(fr)}</p>`:''}<span class="tag" style="margin:0">Próximo jogo: quinta, ${fdtc(nx)} às 21h00.</span></div></div>`}
 function renderConv(){
