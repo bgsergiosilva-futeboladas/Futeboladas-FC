@@ -714,7 +714,8 @@ function compute(games,roster,mvpW){
   for(const g of gs){
     for(const [team,res] of [[g.a,g.r],[g.b,INV[g.r]]]){
       team.forEach((n,i)=>{
-        if(!names.has(n)){guests++;return}
+        /* só conta quem entrou como «Substituto»; ex-jogadores ou nomes apagados do plantel não contam */
+        if(!names.has(n)){if(/^Substituto\b/.test(n))guests++;return}
         const s=st[n];s.J++;s[res]++;s.pj+=PTS[res];s.hist.push(res);
         if(i===0){s.cap++;if(res==='V'&&g.modo!=='auto')s.capW++}
       });
