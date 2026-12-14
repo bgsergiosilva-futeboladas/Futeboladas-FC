@@ -291,7 +291,7 @@ body.inicio #foot,body.noscr #foot{display:none}body.inicio main,body.noscr main
 .miss .ms{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 0}.miss .ms+.ms{border-top:1px solid var(--line)}
 .ms-l{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--f);background:var(--glass2);border:1px solid var(--line);color:var(--mute)}.ms.ok .ms-l{background:var(--gold);border-color:var(--gold);color:#2a1a00;font-size:15px}
 .ms-t{display:flex;flex-direction:column;gap:6px;min-width:0}.ms-t b{font-size:14px;font-weight:600}.ms-t i{display:block;height:6px;border-radius:3px;background:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));position:relative;overflow:hidden}.ms-t i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,var(--red),var(--gold));border-radius:3px}
-.ms-n{font:700 13px var(--f);color:var(--mute)}.ms.ok .ms-n{color:var(--gold)}
+.ms-n{font:700 13px var(--f);color:var(--mute)}.ms.ok .ms-n{color:var(--gold)}.ms.fail .ms-t b{color:var(--mute)}.ms.fail .ms-t small{font-size:12px;color:var(--mute);margin-top:-3px}.ms.fail .ms-n{font-size:12px}
 .mss{margin:0 0 12px;font:600 14px var(--f);color:var(--mute)}.mss b{font-size:22px;color:var(--gold)}.msel{display:flex;flex-wrap:wrap;gap:6px}.msel span{font:700 12px var(--f);padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--glass2)}.msel .m3{background:linear-gradient(90deg,#e8c56a,var(--gold));color:#2a1a00;border-color:var(--gold)}.msel .m2{background:light-dark(#e9e9ee,#4a4a55)}.msel .m1{background:light-dark(#f1d7c2,#5a3b25)}.msel .mc{border-style:dashed;color:var(--mute)}
 .festa-c{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:120}
 .festa-t{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:121;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:16px;background:linear-gradient(160deg,var(--red),var(--red2));color:#fff;font:700 15px var(--f);box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .35s ease}.festa-t.on{transform:translate(-50%,0)}
@@ -2814,26 +2814,26 @@ const MISSOES={
   media:[
     {id:'v2',t:'Ganha 2 jogos este mês',f:(n,k,G)=>[G.filter(g=>{const s=sideOf(g,n);return s&&resOf(g,s)==='V'}).length,2]},
     {id:'col',t:'Joga com 8 colegas diferentes na tua equipa',f:(n,k,G)=>{const S=new Set();for(const g of G){const s=sideOf(g,n);if(s)for(const m of g[s])if(m!==n&&m!==SUB)S.add(m)}return [S.size,8]}},
-    {id:'tod',t:'Não faltes a nenhuma quinta do mês',f:(n,k,G)=>[G.filter(g=>sideOf(g,n)).length,quintasMes(k).length]},
+    {id:'tod',t:'Não faltes a nenhuma quinta do mês',f:(n,k,G)=>[G.filter(g=>sideOf(g,n)).length,quintasMes(k).length,G.some(g=>!sideOf(g,n))]},
     {id:'cedo',t:'Responde à convocatória até terça, todas as semanas',f:(n,k)=>{const Q=quintasMes(k);return [Q.filter(d=>{const x=presence(d).map[n];return x&&x.t<=new Date(addD(d,-2)+'T23:59:59').getTime()}).length,Q.length]}}],
   dificil:[
     {id:'s3',t:'Ganha 3 jogos seguidos',f:(n,k,G)=>{let b=0,c=0;for(const g of G){const s=sideOf(g,n);if(!s)continue;c=resOf(g,s)==='V'?c+1:0;b=Math.max(b,c)}return [b,3]}},
     {id:'mvp',t:'Sê eleito MVP de um jogo',f:(n,k,G)=>[G.filter(g=>(MVP.win[g.id]||[]).includes(n)).length,1]},
-    {id:'inv',t:'Não percas nenhum jogo do mês (mínimo 3)',f:(n,k,G)=>{const R=G.map(g=>{const s=sideOf(g,n);return s?resOf(g,s):null}).filter(Boolean);return [R.includes('D')?0:R.length,3]}}]};
+    {id:'inv',t:'Não sofras nenhuma derrota este mês (mínimo 3 jogos)',f:(n,k,G)=>{const R=G.map(g=>{const s=sideOf(g,n);return s?resOf(g,s):null}).filter(Boolean);return [R.length,Math.min(3,quintasMes(k).length),R.includes('D')]}}]};
 function missoesDe(k){let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))>>>0;return ['facil','media','dificil'].map((n,i)=>MISSOES[n][(h+i*7)%MISSOES[n].length])}
 function missoesEstado(n,k){const G=games.filter(g=>played(g)&&g.data.startsWith(k)).sort((a,b)=>a.data<b.data?-1:1);
-  return missoesDe(k).map((m,i)=>{const [cur,tgt]=m.f(n,k,G);return {...m,nivel:['Fácil','Média','Difícil'][i],cur:Math.min(cur,tgt),tgt,ok:tgt>0&&cur>=tgt}})}
+  return missoesDe(k).map((m,i)=>{const [cur,tgt,fail]=m.f(n,k,G),ok=!fail&&tgt>0&&cur>=tgt;return {...m,nivel:['Fácil','Média','Difícil'][i],cur:Math.min(cur,tgt),tgt,ok,fail:!!fail}})}
 /* meses com missões (desde o 1.º jogo na app) com quantas cada jogador completou */
 function missoesHist(n){const ks=[...new Set(games.filter(played).map(g=>g.data.slice(0,7)))].sort(),cur=today().slice(0,7);if(!ks.includes(cur))ks.push(cur);
   return ks.map(k=>({k,n:missoesEstado(n,k).filter(x=>x.ok).length,curso:k===cur}))}
 function renderMissoes(){const box=$('hmiss');if(!box)return;const mp=myPlayer();if(!mp){box.innerHTML='';return}
   const k=today().slice(0,7),M=missoesEstado(mp,k),ok=M.filter(x=>x.ok).length;
-  const anel=m=>{const p=m.tgt?m.cur/m.tgt:0,C=2*Math.PI*9;return `<svg class="mring${m.ok?' ok':''}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-p)}"/>${m.ok?'<path d="M8 12.5l2.5 2.5L16 9.5"/>':''}</svg>`};
+  const anel=m=>{const p=m.fail?0:m.tgt?m.cur/m.tgt:0,C=2*Math.PI*9;return `<svg class="mring${m.ok?' ok':''}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-p)}"/>${m.ok?'<path d="M8 12.5l2.5 2.5L16 9.5"/>':''}</svg>`};
   box.innerHTML=`<button type="button" class="card mline" id="missgo" aria-label="Missões de ${MES[+k.slice(5)-1].toLowerCase()}: ${ok} de 3 completas. Ver detalhes"><span>🎯</span><b>Missões<span class="mdz"> de ${MES[+k.slice(5)-1].toLowerCase()}</span></b><span class="mrings">${M.map(anel).join('')}</span><span class="tag" style="margin:0">${ok}/3</span><span class="hn-go">›</span></button>`}
 function abrirMissoes(){const mp=myPlayer();if(!mp)return;const k=today().slice(0,7),M=missoesEstado(mp,k),fim=new Date(+k.slice(0,4),+k.slice(5),0).getDate()-new Date().getDate();
   const el=document.createElement('div');el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Missões do mês');
   el.innerHTML=`<div class="pcard miss"><button class="pc-x" type="button" data-mx aria-label="Fechar">✕</button><h2 style="margin:0 44px 2px 0">🎯 Missões de ${MES[+k.slice(5)-1].toLowerCase()}</h2><p class="tag" style="margin:0 0 8px">${M.filter(x=>x.ok).length} de 3 completas · ${fim>0?'faltam '+fim+' dia'+(fim>1?'s':''):'último dia'}. Não dão pontos: dão um selo no teu cartão.</p>
-  ${M.map(m=>`<div class="ms${m.ok?' ok':''}"><span class="ms-l">${m.ok?'✓':m.nivel[0]}</span><span class="ms-t"><b>${esc(m.t)}</b><i style="--p:${m.tgt?Math.round(m.cur/m.tgt*100):0}%"></i></span><span class="ms-n">${m.cur}/${m.tgt}</span></div>`).join('')}</div>`;
+  ${M.map(m=>`<div class="ms${m.ok?' ok':''}${m.fail?' fail':''}"><span class="ms-l">${m.ok?'✓':m.fail?'✕':m.nivel[0]}</span><span class="ms-t"><b>${esc(m.t)}</b>${m.fail?'<small>Já não dá este mês. No próximo há missões novas.</small>':''}<i style="--p:${m.fail?0:m.tgt?Math.round(m.cur/m.tgt*100):0}%"></i></span><span class="ms-n">${m.fail?'falhada':m.cur+'/'+m.tgt}</span></div>`).join('')}</div>`;
   document.body.appendChild(el);document.body.style.overflow='hidden';
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-mx]')){el.remove();document.body.style.overflow=''}})}
 document.addEventListener('click',e=>{if(e.target.closest('#missgo'))abrirMissoes()});
