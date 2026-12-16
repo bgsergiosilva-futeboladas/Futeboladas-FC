@@ -572,7 +572,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <p class="tag mbh hide" id="tabhint" style="margin:8px 0 0">Toca num jogador para ver forma, MVP, capitão, atrasos e todas as estatísticas.</p>
 <div class="row" style="margin:10px 0 0;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shtab><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <h2>Destaques</h2><div class="grid" id="stats"></div>
-<p class="tag" style="margin:16px 0 0">Pontos: vitória 3, empate 1, derrota 0; +1 ao capitão da equipa vencedora quando os capitães são sorteados e escolhem as equipas (com equipas automáticas não há este ponto); +1 ao MVP de cada jogo; −1 por atraso. Desempate pela % de vitórias. Os substitutos não entram na classificação.</p>
+<p class="tag" style="margin:16px 0 0">Pontos: vitória 3, empate 1, derrota 0; +1 ao capitão da equipa vencedora quando os capitães são sorteados e escolhem as equipas (com equipas automáticas não há este ponto); +1 ao MVP de cada jogo; −1 por atraso; −1 por cada 3 vezes sem responder à convocatória até quarta às 23:59 (Mul.). Desempate pela % de vitórias. Os substitutos não entram na classificação.</p>
 </div>
 <div data-it="premios" class="hide">
 <h2 style="margin-top:0">Prémios da época</h2><div class="grid" id="prizes"></div>
@@ -751,7 +751,7 @@ function compute(games,roster,mvpW){
   const names=new Set(roster.map(r=>r.nome));
   const gs=games.filter(played).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:0);
   const st={};
-  for(const r of roster)st[r.nome]={nome:r.nome,ativo:r.ativo!==false,J:0,V:0,E:0,D:0,pj:0,cap:0,capW:0,atr:0,mvp:0,hist:[]};
+  for(const r of roster)st[r.nome]={nome:r.nome,ativo:r.ativo!==false,J:0,V:0,E:0,D:0,pj:0,cap:0,capW:0,atr:0,mul:0,mvp:0,hist:[]};
   let guests=0;
   for(const g of gs){
     for(const [team,res] of [[g.a,g.r],[g.b,INV[g.r]]]){
@@ -763,10 +763,11 @@ function compute(games,roster,mvpW){
       });
     }
     for(const n of g.atr||[])if(st[n])st[n].atr++;
+    for(const n of multas().pen[g.data]||[])if(st[n])st[n].mul++;
     for(const n of (mvpW&&mvpW[g.id])||[])if(st[n])st[n].mvp++;
   }
   const total=gs.length;
-  const list=Object.values(st).filter(s=>s.ativo||s.J>0).map(s=>({...s,pts:s.pj+s.capW+s.mvp-s.atr,pv:s.J?s.V/s.J:0,media:s.J?s.pj/s.J:0,comp:total?s.J/total:0,forma:s.hist.slice(-5).reverse()}));
+  const list=Object.values(st).filter(s=>s.ativo||s.J>0).map(s=>({...s,pts:s.pj+s.capW+s.mvp-s.atr-s.mul,pv:s.J?s.V/s.J:0,media:s.J?s.pj/s.J:0,comp:total?s.J/total:0,forma:s.hist.slice(-5).reverse()}));
   list.sort((a,b)=>b.pts-a.pts||(a.J>0&&b.J>0?a.J-b.J:b.J-a.J)||b.pv-a.pv||a.nome.localeCompare(b.nome,'pt'));
   list.forEach((s,i)=>s.pos=i+1);
   return {list,total,guests};
@@ -1096,8 +1097,8 @@ function renderTable(){
   seasonMeta=S.total+' jogos'+(last?' · último a '+fdt(last.data):'');if(curView==='classificacao')$('vs').textContent=seasonMeta;
   const mv=s=>{if(s.ant==null)return'';const d=s.ant-s.pos;return d>0?`<span class="mv up">▲${d}</span>`:d<0?`<span class="mv dn">▼${-d}</span>`:'<span class="mv eq">=</span>'};
   $('tab').className='stand';
-  $('tab').innerHTML='<thead><tr><th>#</th><th class="l">Jogador</th><th>Pts</th><th>J</th><th class="dk">V</th><th class="dk">E</th><th class="dk">D</th><th class="mb" title="Vitórias-Empates-Derrotas">V-E-D</th><th>% V</th><th class="dk">Média</th><th class="l dk">Forma</th><th class="dk">Comp.</th><th class="dk">Cap.</th><th class="dk">+Cap</th><th class="dk">MVP</th><th class="dk">Atr.</th></tr></thead><tbody>'+
-   S.list.map(s=>{const fm=s.forma.map(r=>`<i class="f${r}">${r}</i>`).join('');return `<tr class="${s.pos<=3?'top3':''}${s.nome===myPlayer()?' me':''}" data-ant="${s.ant??''}"><td class="pos">${s.pos}</td><td class="l nm"><button type="button" class="pname pn2" data-card="${esc(s.nome)}">${avatar(s.nome)}<span class="pnt"><span class="pnl"><span class="pnn">${esc(s.nome)}</span>${mv(s)}${s.ativo?'':'<span class="tag">saiu</span>'}</span>${fm?`<span class="form mini-f mb">${fm}</span>`:''}</span></button></td><td class="pts">${s.pts}</td><td>${s.J}</td><td class="dk">${s.V}</td><td class="dk">${s.E}</td><td class="dk">${s.D}</td><td class="mb ved">${s.V}-${s.E}-${s.D}</td><td>${s.J?pct(s.pv):'—'}</td><td class="dk">${s.media.toFixed(2).replace('.',',')}</td><td class="l dk"><span class="form">${fm||'<span class="tag">sem jogos</span>'}</span></td><td class="dk">${pct(s.comp)}</td><td class="dk">${s.cap}</td><td class="dk">${s.capW}</td><td class="dk">${s.mvp||'0'}</td><td class="dk">${s.atr?'−'+s.atr:'0'}</td></tr>`}).join('')+'</tbody>';
+  $('tab').innerHTML='<thead><tr><th>#</th><th class="l">Jogador</th><th>Pts</th><th>J</th><th class="dk">V</th><th class="dk">E</th><th class="dk">D</th><th class="mb" title="Vitórias-Empates-Derrotas">V-E-D</th><th>% V</th><th class="dk">Média</th><th class="l dk">Forma</th><th class="dk">Comp.</th><th class="dk">Cap.</th><th class="dk">+Cap</th><th class="dk">MVP</th><th class="dk">Atr.</th><th class="dk" title="Pontos perdidos por não responder à convocatória (−1 a cada 3 faltas)">Mul.</th></tr></thead><tbody>'+
+   S.list.map(s=>{const fm=s.forma.map(r=>`<i class="f${r}">${r}</i>`).join('');return `<tr class="${s.pos<=3?'top3':''}${s.nome===myPlayer()?' me':''}" data-ant="${s.ant??''}"><td class="pos">${s.pos}</td><td class="l nm"><button type="button" class="pname pn2" data-card="${esc(s.nome)}">${avatar(s.nome)}<span class="pnt"><span class="pnl"><span class="pnn">${esc(s.nome)}</span>${mv(s)}${s.ativo?'':'<span class="tag">saiu</span>'}</span>${fm?`<span class="form mini-f mb">${fm}</span>`:''}</span></button></td><td class="pts">${s.pts}</td><td>${s.J}</td><td class="dk">${s.V}</td><td class="dk">${s.E}</td><td class="dk">${s.D}</td><td class="mb ved">${s.V}-${s.E}-${s.D}</td><td>${s.J?pct(s.pv):'—'}</td><td class="dk">${s.media.toFixed(2).replace('.',',')}</td><td class="l dk"><span class="form">${fm||'<span class="tag">sem jogos</span>'}</span></td><td class="dk">${pct(s.comp)}</td><td class="dk">${s.cap}</td><td class="dk">${s.capW}</td><td class="dk">${s.mvp||'0'}</td><td class="dk">${s.atr?'−'+s.atr:'0'}</td><td class="dk" title="${multaFaltas(s.nome)} sem resposta">${s.mul?'−'+s.mul:'0'}</td></tr>`}).join('')+'</tbody>';
   $('tabhint').classList.remove('hide');
   /* a minha posição */
   {const mp=myPlayer(),L=S.list,i=L.findIndex(x=>x.nome===mp),box=$('mypos');box.classList.toggle('hide',i<0);
@@ -1127,8 +1128,8 @@ function renderGames(){
   $('msel').innerHTML=[...keys].reverse().map(k=>`<option value="${k}"${k===month?' selected':''}>${mname(k)}</option>`).join('');
   const mg=GV.filter(g=>mkey(g.data)===month).sort((a,b)=>a.data<b.data?-1:1);
   const S=compute(mg,roster,MVP.win),rows=S.list.filter(s=>s.J>0);
-  $('mtab').innerHTML=rows.length?`<table class="mt"><thead><tr><th>#</th><th class="l">Jogador</th><th>Pts</th><th>J</th><th class="dk">V</th><th class="dk">E</th><th class="dk">D</th><th class="mb">V-E-D</th><th class="dk">+Cap</th><th>Atr.</th></tr></thead><tbody>`+
-    rows.map((s,i)=>`<tr><td class="pos">${i+1}</td><td class="l nm"><span class="dk">${esc(s.nome)}</span><span class="mb">${esc(shortName(s.nome))}</span></td><td class="pts">${s.pts}</td><td>${s.J}</td><td class="dk">${s.V}</td><td class="dk">${s.E}</td><td class="dk">${s.D}</td><td class="mb">${s.V}-${s.E}-${s.D}</td><td class="dk">${s.capW}</td><td>${s.atr?'−'+s.atr:'0'}</td></tr>`).join('')+'</tbody></table>':'<p style="margin:0">Sem jogos disputados neste mês.</p>';
+  $('mtab').innerHTML=rows.length?`<table class="mt"><thead><tr><th>#</th><th class="l">Jogador</th><th>Pts</th><th>J</th><th class="dk">V</th><th class="dk">E</th><th class="dk">D</th><th class="mb">V-E-D</th><th class="dk">+Cap</th><th>Atr.</th><th class="dk" title="Pontos perdidos por não responder à convocatória">Mul.</th></tr></thead><tbody>`+
+    rows.map((s,i)=>`<tr><td class="pos">${i+1}</td><td class="l nm"><span class="dk">${esc(s.nome)}</span><span class="mb">${esc(shortName(s.nome))}</span></td><td class="pts">${s.pts}</td><td>${s.J}</td><td class="dk">${s.V}</td><td class="dk">${s.E}</td><td class="dk">${s.D}</td><td class="mb">${s.V}-${s.E}-${s.D}</td><td class="dk">${s.capW}</td><td>${s.atr?'−'+s.atr:'0'}</td><td class="dk">${s.mul?'−'+s.mul:'0'}</td></tr>`).join('')+'</tbody></table>':'<p style="margin:0">Sem jogos disputados neste mês.</p>';
   $('mtitle').textContent='Jogos de '+mname(month);
   const resl={V:['Vitória','var(--win)'],E:['Empate','var(--draw)'],D:['Derrota','var(--loss)']};
   const team=(t,r,lbl,atr)=>`<div class="team"><h4>${lbl} ${r?`<span class="res" style="background:${resl[r][1]}">${resl[r][0]}</span>`:''}</h4><ol>${t.map((n,i)=>`<li class="${inRoster(n)?'':'g'}">${esc(n)}${i===0?'<span class="cap">C</span>':''}${atr.includes(n)?'<span class="late">atrasado</span>':''}</li>`).join('')}</ol></div>`;
@@ -1336,6 +1337,38 @@ function presence(date){
   const subs=((conv[date]||{}).subs||[]).slice(0,Math.max(0,MAXJ-Math.min(yes.length,MAXJ)));
   return {go:yes.slice(0,MAXJ),wait:yes.slice(MAXJ),no,none,map,subs};
 }
+/* ---------- multa por não responder à convocatória ----------
+   Conta, em cada jogo disputado (cancelados não contam) a partir de MULTA_INI, quem estava no plantel, tem conta na app
+   e não respondeu até quarta às 23:59 (resposta própria, «Estou fora» ou marcação do admin feita dentro do prazo).
+   Cada 3 faltas na época = −1 ponto, aplicado no jogo da 3.ª (6.ª, 9.ª…) falta. Não grava nada: sai das respostas guardadas. */
+const MULTA_INI='2027-01-07',MULTA_N=3;
+function semResposta(d,ini){const lim=convCloseAt(d),opn=convOpenAt(d),ok=new Set(),mk=mkey(d);
+  for(const v of Object.values(votos)){if(!v||!v.jogador)continue;const x=v.v&&v.v[d];if(x&&x.t>=opn&&x.t<=lim)ok.add(v.jogador);
+    for(const f of Array.isArray(v.fora)?v.fora:[])if(f&&f.de<=d&&d<=f.ate&&f.t<=lim)ok.add(v.jogador)}
+  for(const [n,x] of Object.entries((conv[d]||{}).manual||{}))if(x&&x.t<=lim)ok.add(n);
+  const contas=new Set(Object.values(acessos).map(a=>a&&a.jogador).filter(Boolean));
+  return roster.filter(r=>(!r.desde||r.desde<=mk)&&(r.ativo!==false||(r.saida&&mk<r.saida))&&contas.has(r.nome)&&(!ini||(ini[r.nome]&&ini[r.nome]<=d))&&!ok.has(r.nome)).map(r=>r.nome).sort((a,b)=>a.localeCompare(b,'pt'))}
+/* by[data]=[{n,c (n.º da falta),p (perdeu ponto)}], pen[data]=[nomes que perdem 1 ponto nesse jogo], cnt[nome]=total de faltas */
+let _mu=null,_muK=[];
+function multas(){const k=[games,votos,conv,roster,acessos];if(_mu&&k.every((x,i)=>x===_muK[i]))return _mu;
+  const R={by:{},pen:{},cnt:{}};
+  /* só com as respostas e o plantel carregados (senão toda a gente parecia não ter respondido) */
+  let pronto=false;try{pronto=!!(dOK.v&&dOK.c)}catch(x){}if(!pronto||!Object.keys(acessos).length)return R;
+  /* cada jogador só conta a partir da 1.ª semana em que aparece (respondeu, ficou fora, foi marcado ou jogou): quem entra a meio do mês não leva faltas das semanas anteriores */
+  const ini={},vi=(n,d)=>{if(n&&d&&(!ini[n]||d<ini[n]))ini[n]=d};
+  for(const v of Object.values(votos)){if(!v||!v.jogador)continue;for(const d of Object.keys(v.v||{}))vi(v.jogador,d);for(const f of Array.isArray(v.fora)?v.fora:[])if(f)vi(v.jogador,f.de)}
+  for(const [d,c] of Object.entries(conv))for(const n of Object.keys((c&&c.manual)||{}))vi(n,d);
+  for(const g of games)if(played(g))for(const n of [...g.a,...g.b])vi(n,g.data);
+  for(const g of games.filter(g=>played(g)&&g.data>=MULTA_INI).sort((a,b)=>a.data<b.data?-1:1))
+    R.by[g.data]=semResposta(g.data,ini).map(n=>{const c=R.cnt[n]=(R.cnt[n]||0)+1,p=c%MULTA_N===0;if(p)(R.pen[g.data]=R.pen[g.data]||[]).push(n);return{n,c,p}});
+  _mu=R;_muK=k;return R}
+const multaFaltas=n=>multas().cnt[n]||0;
+/* aviso na convocatória a quem ainda não respondeu (só enquanto se pode responder) */
+function avisoMulta(d,n){if(!d||d<MULTA_INI||convNotOpen(d)||convClosed(d))return'';const k=multaFaltas(n)%MULTA_N+1;
+  return k===MULTA_N?` Se não responderes até quarta, perdes 1 ponto (${k}.ª falta).`:` Sem resposta até quarta é a ${k}.ª falta de ${MULTA_N} (à ${MULTA_N}.ª perdes 1 ponto).`}
+const multaFalta=n=>MULTA_N-multaFaltas(n)%MULTA_N;
+function multaHTML(n){const f=multaFaltas(n);if(!f)return'';const p=Math.floor(f/MULTA_N),r=multaFalta(n);
+  return `<p class="pc-line">📵 Sem resposta à convocatória: <b>${f}</b> vez${f>1?'es':''}${p?` · <b>−${p}</b> ponto${p>1?'s':''}`:''} · ${r===1?'mais 1 e perde':'mais '+r+' e perde'} ${p?'outro':'1'} ponto</p>`}
 
 
 /* ---------- bonecos animados (um por página) ---------- */
@@ -1521,7 +1554,7 @@ function renderConv(){
   const closeTxt=notOpen?(isAdm()?'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30. Até lá ninguém pode responder nem ser marcado, nem pelo administrador.':'As inscrições abrem na segunda-feira, '+fdt(iso(new Date(convOpenAt(cdate))))+', às 08:30.'):fimJ?'Jogo terminado. Quem jogou fica no registo do jogo, em Jogos.':closed?(isAdm()?'Convocatória fechada para os jogadores. Como administrador ainda podes alterar a lista.':'Convocatória fechada: já não é possível responder nem mudar a resposta.'):'Respostas até '+DIA[new Date(convCloseAt(cdate)).getDay()]+', '+fdt(iso(new Date(convCloseAt(cdate))))+' às 23:59.';
   const sj=g&&g.cancelado&&!g.r&&cdate>=today()?g:null;
   $('mine').innerHTML=sj?avisoSemJogo(cdate,sj,mp):!me.id?'<p style="margin:0">Inicia sessão para responder à convocatória.</p>':!mp?'<p style="margin:0">A tua conta ainda não está associada a um jogador. Pede acesso no topo da Tabela.</p>':
-   `<div class="row" style="justify-content:space-between"><div><b>${esc(mp)}</b>, vais jogar?<br><span class="tag" style="margin:0">${mine?mine.vai?(P.go.includes(mp)?'Estás confirmado.':'Estás em lista de espera ('+(P.wait.indexOf(mp)+1)+'.º). Só vais se alguém desistir; recebes um aviso se fores convocado.'):(mine.fora?'Estás marcado como fora ('+foraTxt(mine.fora)+').':'Disseste que não vais.'):'Ainda não respondeste.'}<br>${closeTxt}</span></div>
+   `<div class="row" style="justify-content:space-between"><div><b>${esc(mp)}</b>, vais jogar?<br><span class="tag" style="margin:0">${mine?mine.vai?(P.go.includes(mp)?'Estás confirmado.':'Estás em lista de espera ('+(P.wait.indexOf(mp)+1)+'.º). Só vais se alguém desistir; recebes um aviso se fores convocado.'):(mine.fora?'Estás marcado como fora ('+foraTxt(mine.fora)+').':'Disseste que não vais.'):'Ainda não respondeste.'+avisoMulta(cdate,mp)}<br>${closeTxt}</span></div>
    <div class="row"><button class="btn ${mine&&mine.vai?'ok':''}" data-v="1" ${lock?'disabled':''}>Vou</button><button class="btn ${mine&&!mine.vai?'pri':''}" data-v="0" ${lock?'disabled':''}>Não vou</button></div></div>`;
   renderFora();
   $('ccount').textContent=(P.go.length+P.subs.length)+'/'+MAXJ;
@@ -2184,7 +2217,7 @@ function playerStats(nome){
   const gs=games.filter(played).sort((a,b)=>a.data<b.data?-1:1),seq=[],mates={},months={};
   for(const g of gs){const side=g.a.includes(nome)?'a':g.b.includes(nome)?'b':null;if(!side)continue;
     const res=side==='a'?g.r:INV[g.r];seq.push(res);
-    const mk=mkey(g.data);months[mk]=(months[mk]||0)+PTS[res]+((g[side][0]===nome&&res==='V'&&g.modo!=='auto')?1:0)+(((MVP.win[g.id]||[]).includes(nome))?1:0)-((g.atr||[]).includes(nome)?1:0);
+    const mk=mkey(g.data);months[mk]=(months[mk]||0)+PTS[res]+((g[side][0]===nome&&res==='V'&&g.modo!=='auto')?1:0)+(((MVP.win[g.id]||[]).includes(nome))?1:0)-((g.atr||[]).includes(nome)?1:0)-((multas().pen[g.data]||[]).includes(nome)?1:0);
     for(const m of g[side])if(m!==nome&&inRoster(m)){const x=mates[m]=mates[m]||{j:0,v:0};x.j++;if(res==='V')x.v++}}
   let bestW=0,curW=0,bestU=0,curU=0;for(const r of seq){curW=r==='V'?curW+1:0;curU=r!=='D'?curU+1:0;bestW=Math.max(bestW,curW);bestU=Math.max(bestU,curU)}
   let cur={t:null,n:0};for(let i=seq.length-1;i>=0;i--){if(cur.t===null)cur.t=seq[i];if(seq[i]!==cur.t)break;cur.n++}
@@ -2348,6 +2381,14 @@ function cronica(g){const F=cronicaFactos(g);if(!F)return null;
     if(nos.length&&ok.length){t+=' ';t+=nos.length===1?pick([`Quem falhou foi o ${nos[0]}. Jura que tocou na opção errada sem querer.`,`O ${nos[0]} falhou e já culpa o ecrã do telemóvel.`,`O ${nos[0]} errou com uma convicção que impressiona.`]):nos.length<=5?pick([`Do outro lado, ${lista(nos)} falharam. Fica a dúvida se conhecem o grupo onde jogam.`,`${lista(nos)} erraram. Para a semana há mais, e o cábula não ajuda.`,`${lista(nos)} falharam em bloco. Pelo menos são consistentes.`]):pick([`${nos.length} falharam. A memória coletiva está pela hora da morte.`,`${nos.length} erraram. Era de escolha múltipla, convém lembrar.`])}
     if(tempo.length)t+=' '+(tempo.length===1?pick([`O ${tempo[0]} deixou acabar o tempo. Ainda deve estar a pensar.`,`O ${tempo[0]} carregou em «Começar» e foi buscar um café. Os dois minutos não esperaram.`]):pick([`${lista(tempo)} deixaram acabar o tempo. Os dois minutos passaram a voar.`,`${lista(tempo)} ficaram a olhar para o relógio até ele chegar a zero.`]));
     P3.push(t)}
+  /* quem não respondeu à convocatória até quarta: a multa (−1 ponto à 3.ª, 6.ª… falta) e quantas faltam para a próxima */
+  {const M=(multas().by[g.data]||[]).filter(x=>inRoster(x.n));
+   if(M.length){u=90;const fx=c=>MULTA_N-c%MULTA_N,nm=x=>sh(x.n),pen=M.filter(x=>x.p),av=M.filter(x=>!x.p);let t='';
+    for(const x of pen)t+=(t?' ':'')+pick([`Multa para o ${nm(x)}: ${x.c}.ª vez sem responder à convocatória e lá se vai um ponto da tabela.`,`O ${nm(x)} voltou a ignorar a convocatória (${x.c}.ª vez) e perde um ponto. O telemóvel dele só serve para o grupo do WhatsApp, pelos vistos.`,`${x.c}.ª convocatória sem resposta para o ${nm(x)}: menos um ponto na tabela. A conta chegou.`]);
+    if(av.length===1){const x=av[0],r=fx(x.c);t+=(t?' ':'')+pick([`O ${nm(x)} não respondeu à convocatória a tempo. É a ${x.c}.ª falta: ${r===1?'mais uma e perde':'mais '+r+' e perde'} um ponto.`,`Cartão amarelo para o ${nm(x)}, que não respondeu à convocatória (${x.c}.ª falta). ${r===1?'À próxima perde':'Faltam '+r+' para perder'} um ponto.`,`O ${nm(x)} deixou a convocatória sem resposta. Vai na ${x.c}.ª falta; ${r===1?'à próxima é menos um ponto':'mais '+r+' e é menos um ponto'}.`])}
+    else if(av.length>1){const L=av.map(x=>{const r=fx(x.c);return `${nm(x)} (${x.c}.ª falta, ${r===1?'à próxima perde':'faltam '+r+' para perder'} um ponto)`});
+      t+=(t?' ':'')+pick([`Não responderam à convocatória a tempo: ${lista(L)}.`,`Convocatória sem resposta até quarta: ${lista(L)}. O botão «Vou» não morde.`,`Na lista dos que se esqueceram de responder à convocatória: ${lista(L)}.`])}
+    P3.push(t)}}
   if(F.atr.length)P3.push(F.atr.length>1?pick([`E a lista dos atrasados: ${lista(F.atr.map(sh))}. Menos um ponto para cada um e um despertador de Natal já encomendado.`,`Atrasados da noite: ${lista(F.atr.map(sh))}. Um ponto a menos e muita conversa para justificar.`]):pick([`Nota de rodapé para o ${sh(F.atr[0])}, que chegou atrasado e perde um ponto.`,`O ${sh(F.atr[0])} chegou atrasado: menos um ponto e muita explicação para dar no grupo.`,`O ${sh(F.atr[0])} chegou tarde e deixou um ponto à porta. A culpa foi do GPS, claro.`,`Um ponto a menos para o ${sh(F.atr[0])}, que chegou atrasado. Fica a dica: o jogo é às 21h, não às 21h e tal.`]));
   const fx=t=>t.replace(/\.\.(?!\.)/g,'.').replace(/\.:/g,':');return {titulo:fx(titulo),P:[P1,P2,P3].filter(x=>x.length).map(x=>fx(x.filter(Boolean).join(' '))).filter(Boolean)}}
 /* quiz da semana anterior ao jogo (fechou no domingo, por isso já não muda) */
@@ -2874,6 +2915,7 @@ function openCard(nome){
   <div data-pt="epoca"${pctab==='epoca'?'':' class="hide"'}>
   <div class="pc-grid g4">${tile(s.J,'Jogos')}${tile(s.V,'Vitórias')}${tile(s.E,'Empates')}${tile(s.D,'Derrotas')}${tile(s.J?pct(s.pv):'–','% vitórias')}${tile(s.J?(s.pts/s.J).toFixed(2).replace('.',','):'–','Pontos/jogo')}${tile(s.mvp,'MVP')}${tile(pct(s.comp||0),'Comparência')}${tile(s.cap,'Capitão')}${tile(s.capW,'Vitórias capitão')}${tile(s.bestW,'Série de vitórias')}${tile(s.atr,'Atrasos')}</div>
   ${curTxt?`<p class="pc-line">Série atual: <b>${s.cur.n} ${curTxt}</b>${s.first?' · 1.º jogo da época a '+fdt(s.first.data):''}</p>`:s.first?`<p class="pc-line">1.º jogo da época a ${fdt(s.first.data)}</p>`:''}
+  ${multaHTML(nome)}
   ${ms.length?`<h3 class="pc-h3">Pontos por mês</h3><div class="pc-bars">${ms.map(([k,v])=>`<div class="pc-bar"><span>${MES[+k.slice(5)-1].slice(0,3)}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><b>${v}</b></div>`).join('')}</div>`:''}
   </div>
   <div data-pt="carreira"${pctab==='carreira'?'':' class="hide"'}>
