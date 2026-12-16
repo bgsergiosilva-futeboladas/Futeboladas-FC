@@ -631,14 +631,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </div>
 <div data-ct="lista" class="hide">
 <div class="two" id="clists" style="margin-top:14px">
-<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Vão jogar</h2><span class="count" id="ccount"></span></div><ul class="plist" id="cyes"></ul><div id="csub" class="hide" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><p class="tag" id="csubinfo" style="margin:0 0 8px"></p><div class="row"><input type="text" id="csubn" placeholder="Nome do substituto" autocomplete="off" style="flex:1 1 12em;width:auto"><select id="csubsk" class="adm" aria-label="Skill do substituto" style="width:6em"></select><button class="btn pri" id="csubb" type="button">Adicionar substituto</button></div></div><h3 id="cwaitH" class="hide" style="margin:14px 0 4px">Suplentes</h3><ul class="plist" id="cwait"></ul></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Vão jogar</h2><span class="count" id="ccount"></span></div><ul class="plist" id="cyes"></ul><div id="csub" class="hide" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><p class="tag" id="csubinfo" style="margin:0 0 8px"></p><div class="row"><input type="text" id="csubn" list="subsdl" placeholder="Nome do substituto" autocomplete="off" style="flex:1 1 12em;width:auto"><select id="csubsk" class="adm" aria-label="Skill do substituto" style="width:6em"></select><button class="btn pri" id="csubb" type="button">Adicionar substituto</button></div><p class="tag hide" id="csubh" style="margin:6px 0 0"></p></div><h3 id="cwaitH" class="hide" style="margin:14px 0 4px">Suplentes</h3><ul class="plist" id="cwait"></ul></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Não vão</h2><span class="count" id="cnon"></span></div><ul class="plist" id="cno"></ul>
 <div class="row" style="justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><h2 style="margin:0">Ainda não responderam</h2><span class="count" id="cnonen"></span></div><ul class="plist" id="cnone"></ul></div>
 </div>
 </div>
 <div data-ct="gestao" class="hide" style="margin-top:14px">
 <div class="row hide" id="cadmnote" style="margin:0 2px 14px;gap:10px;align-items:center;flex-wrap:nowrap"><p class="tag" style="margin:0;flex:1">As equipas já estão publicadas: os jogadores só veem o separador Jogo.</p><button class="btn pri" id="cavisar" type="button" style="flex:none">Avisar convocados</button></div>
-<div class="card hide" id="cfillc" style="margin-bottom:14px"><h2 style="margin:0 0 6px">Preencher vagas</h2><div id="cfill" class="hide" ><p class="tag" id="cfillinfo" style="margin:0 0 8px"></p><div class="row"><select id="cfillsel" aria-label="Jogador para a vaga" style="flex:1 1 12em;width:auto"></select><input type="text" id="cfilln" class="hide" placeholder="Nome do substituto" autocomplete="off" aria-label="Nome do substituto" style="flex:1 1 12em;width:auto"><select id="cfillsk" class="hide" aria-label="Skill do substituto" style="width:6em"></select><button class="btn pri" id="cfillb" type="button">Adicionar</button></div></div></div>
+<div class="card hide" id="cfillc" style="margin-bottom:14px"><h2 style="margin:0 0 6px">Preencher vagas</h2><div id="cfill" class="hide" ><p class="tag" id="cfillinfo" style="margin:0 0 8px"></p><div class="row"><select id="cfillsel" aria-label="Jogador para a vaga" style="flex:1 1 12em;width:auto"></select><input type="text" id="cfilln" class="hide" list="subsdl" placeholder="Nome do substituto" autocomplete="off" aria-label="Nome do substituto" style="flex:1 1 12em;width:auto"><select id="cfillsk" class="hide" aria-label="Skill do substituto" style="width:6em"></select><button class="btn pri" id="cfillb" type="button">Adicionar</button></div><p class="tag hide" id="cfillh" style="margin:6px 0 0"></p></div></div><datalist id="subsdl"></datalist>
 <div class="card hide" id="cdesist" style="margin-bottom:14px;border-color:#e0a030"></div>
 <details class="card hide" id="crec" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">📬 Quem recebeu o aviso das equipas</summary><div id="crecb" style="margin-top:8px"><p class="tag">A carregar…</p></div></details>
 <details class="card adm" id="sjd" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">📅 Dias sem jogo</summary>
@@ -1020,7 +1020,29 @@ const SKDEF=3;
 let skills={jog:{},subs:{}};
 const okSk=v=>typeof v==='number'&&v>=0&&v<=5;
 const skillOf=n=>{const s=(skills.jog||{})[n];if(okSk(s))return s;const r=(roster.find(r=>r.nome===n)||{}).skill;return okSk(r)?r:SKDEF};
-const subSk=(d,x)=>{const v=(skills.subs||{})[d+'|'+x.nome];return okSk(v)?v:okSk(x.skill)?x.skill:null};
+/* substitutos: identificados pelo nome (sem contar maiúsculas). O skill que o admin lhe deu num jogo passa para os seguintes,
+   e o ajuste aprendido fica em skills.aj com a chave «Substituto · Nome», como o dos jogadores do plantel */
+const SUBP='Substituto · ',nk=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase();
+function subBase(nome,d){if(!nome||nome===SUB)return null;let v=null,bd='';
+  for(const [k,x] of Object.entries(skills.subs||{})){const i=k.indexOf('|'),kd=k.slice(0,i);if(!okSk(x)||nk(k.slice(i+1))!==nk(nome)||(d&&kd>d)||kd<bd)continue;bd=kd;v=x}
+  return v}
+const subSk=(d,x)=>{const v=(skills.subs||{})[d+'|'+x.nome];return okSk(v)?v:okSk(x.skill)?x.skill:subBase(x.nome,d)};
+const ajSub=nome=>{const k=nk(SUBP+nome),e=Object.entries(skills.aj||{}).find(([n])=>nk(n)===k);return e&&typeof e[1]==='number'&&Math.abs(e[1])<=1?e[1]:0};
+/* substitutos que já vieram (nome como foi escrito da primeira vez, datas em que jogou), do mais recente para o mais antigo */
+function subsConhecidos(){const m=new Map();
+  for(const d of Object.keys(conv).sort())for(const x of (conv[d].subs||[])){if(!x||!x.nome||x.nome===SUB||inRoster(x.nome))continue;const k=nk(x.nome),o=m.get(k)||{nome:x.nome,datas:[]};o.datas.push(d);m.set(k,o)}
+  return [...m.values()].sort((a,b)=>a.datas[a.datas.length-1]<b.datas[b.datas.length-1]?1:-1)}
+const subConhecido=n=>subsConhecidos().find(o=>nk(o.nome)===nk(n));
+/* nomes dos substitutos de cada lado de um jogo (pela ordem de g.a/g.b): gravados no jogo (g.sn)
+   ou, nos jogos registados antes disso, tirados das equipas publicadas na convocatória */
+function subsJogo(g){const c=L=>(L||[]).filter(n=>n===SUB).length,cut=(a,b)=>({a:a.slice(0,c(g.a)),b:b.slice(0,c(g.b))});
+  if(!Array.isArray(g.a)||!Array.isArray(g.b))return{a:[],b:[]};
+  if(g.sn&&Array.isArray(g.sn.a)&&Array.isArray(g.sn.b))return cut(g.sn.a,g.sn.b);
+  const t=(conv[g.data]||{}).equipas;if(!t||t.modo!=='auto'||!Array.isArray(t.a)||!Array.isArray(t.b))return{a:[],b:[]};
+  const E=eqEfetivas(g.data)||t,sw=!!(t.coletes&&g.coletes&&t.coletes!==g.coletes),nm=L=>(L||[]).map(String).filter(x=>x.startsWith(SUBP)).map(x=>x.slice(SUBP.length));
+  return cut(nm(sw?E.b:E.a),nm(sw?E.a:E.b))}
+/* g.a/g.b com «Substituto · Nome» no lugar de «Substituto» quando se sabe quem foi */
+function ladosComNomes(g){const S=subsJogo(g),f=(L,q)=>{q=q.slice();return (L||[]).map(n=>n===SUB&&q.length?SUBP+q.shift():n)};return{a:f(g.a,S.a),b:f(g.b,S.b)}}
 /* ---------- equipas que aprendem (só admin calcula; o servidor lê skills.aj para o apontador) ----------
    Só jogos com equipas automáticas. Dois sinais, sempre pequenos e acumulados:
    1) troca depois de publicar: a equipa que cedeu o jogador mais forte (pelo skill) foi julgada mais forte → +AJ_T a quem estava nela, −AJ_T à outra;
@@ -1030,20 +1052,22 @@ const AJ_T=.1,AJ_R=.1,AJ_MAX=.5;
 function trocasJogo(g){const t=(conv[g.data]||{}).equipas;if(!t||t.modo!=='auto'||!t.an||!t.bn||g.modo!=='auto'||!Array.isArray(g.a))return null;
   const sw=!!(t.coletes&&g.coletes&&t.coletes!==g.coletes),A=sw?t.bn:t.an,B=sw?t.an:t.bn;/* A/B publicados alinhados com g.a/g.b */
   const ab=A.filter(n=>n!==SUB&&g.b.includes(n)),ba=B.filter(n=>n!==SUB&&g.a.includes(n));
-  if(!ab.length&&!ba.length)return null;return{A,B,ab,ba}}
-function aprendido(){const aj={},info={},trocas=[];
+  if(!ab.length&&!ba.length)return null;const AL=sw?t.b:t.a,BL=sw?t.a:t.b;return{A,B,ab,ba,AL:Array.isArray(AL)?AL:A,BL:Array.isArray(BL)?BL:B}}
+function aprendido(){const aj={},info={},trocas=[],can={};
   const G=games.filter(g=>played(g)&&g.modo==='auto'&&Array.isArray(g.a)).sort((a,b)=>a.data<b.data?-1:1);
-  const add=(n,v,k)=>{if(n===SUB)return;aj[n]=(aj[n]||0)+v;const x=info[n]||(info[n]={t:0,j:0});x[k]++};
+  /* substitutos com nome: a mesma pessoa em jogos diferentes junta-se numa só chave «Substituto · Nome» (grafia da 1.ª vez) */
+  const key=n=>{n=String(n);if(!n.startsWith(SUBP))return n;const k=nk(n);return can[k]||(can[k]=n)};
+  const add=(n,v,k)=>{if(!n||n===SUB)return;n=key(n);aj[n]=(aj[n]||0)+v;const x=info[n]||(info[n]={t:0,j:0});x[k]++};
   for(const g of G){
-    const vs=n=>{if(n===SUB)return null;return skillOf(n)};
-    const sum=L=>{const k=L.map(vs).filter(v=>v!=null),av=k.length?k.reduce((x,y)=>x+y,0)/k.length:SKDEF;return L.reduce((x,n)=>x+(n===SUB?av:vs(n)),0)};
-    const tr=trocasJogo(g);
+    const vs=n=>{if(n===SUB)return null;if(n.startsWith(SUBP)){const v=subSk(g.data,{nome:n.slice(SUBP.length)});return okSk(v)?v:null}return skillOf(n)};
+    const sum=L=>{const k=L.map(vs).filter(v=>v!=null),av=k.length?k.reduce((x,y)=>x+y,0)/k.length:SKDEF;return L.reduce((x,n)=>{const v=vs(n);return x+(v==null?av:v)},0)};
+    const L=ladosComNomes(g),tr=trocasJogo(g);
     if(tr){const d=tr.ab.reduce((x,n)=>x+skillOf(n),0)-tr.ba.reduce((x,n)=>x+skillOf(n),0);
       /* d>0: a equipa A cedeu mais skill → foi julgada mais forte */
-      if(d!==0){const forte=d>0?tr.A:tr.B,fraca=d>0?tr.B:tr.A;for(const n of forte)add(n,AJ_T,'t');for(const n of fraca)add(n,-AJ_T,'t')}
+      if(d!==0){const forte=d>0?tr.AL:tr.BL,fraca=d>0?tr.BL:tr.AL;for(const n of forte)add(n,AJ_T,'t');for(const n of fraca)add(n,-AJ_T,'t')}
       trocas.push({data:g.data,g,ab:tr.ab,ba:tr.ba,d})}
-    const e=Math.max(.2,Math.min(.8,.5+(sum(g.a)-sum(g.b))*.04)),sa=g.r==='V'?1:g.r==='E'?.5:0;
-    for(const n of g.a)add(n,AJ_R*(sa-e),'j');for(const n of g.b)add(n,AJ_R*(e-sa),'j')}
+    const e=Math.max(.2,Math.min(.8,.5+(sum(L.a)-sum(L.b))*.04)),sa=g.r==='V'?1:g.r==='E'?.5:0;
+    for(const n of L.a)add(n,AJ_R*(sa-e),'j');for(const n of L.b)add(n,AJ_R*(e-sa),'j')}
   for(const n in aj){const v=Math.round(Math.max(-AJ_MAX,Math.min(AJ_MAX,aj[n]))*10)/10;if(v)aj[n]=v;else delete aj[n]}
   return{aj,info,trocas}}
 const ajOf=n=>{const v=(skills.aj||{})[n];return typeof v==='number'&&Math.abs(v)<=1?v:0};
@@ -1143,7 +1167,7 @@ function renderGames(){
    $('gtop').classList.toggle('hide',gview==='meus');
    $('gtop').innerHTML=(g&&g.r&&!g.cancelado?placarHTML(g,false):'')+(C||bars?`<div class="card" style="margin-bottom:14px">${C}${bars?`<h3 style="margin:${C?'16px':'0'} 0 0;font-size:15px">🏆 MVP do jogo de ${fdt(g.data)}</h3>${mvpBars(m)}`:m&&m.open?`<p class="tag" style="margin:12px 0 0">🏆 Votação do MVP a decorrer: os votos aparecem quando fechar. <a href="#classificacao" data-goitab="jogo">Votar ›</a></p>`:''}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`:'')}
   $('glist').innerHTML=sg.map(g=>g.cancelado?`<div class="card game"><h3>${fdt(g.data)} · Não houve jogo${acts(g)}</h3>${g.motivo?`<p style="margin:0;grid-column:1/-1" class="tag">${esc(g.motivo)}</p>`:''}</div>`:
-    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}${team(g.a,g.r,eqNome(g.coletes,'a',g),g.atr||[])}${team(g.b,INV[g.r],eqNome(g.coletes,'b',g),g.atr||[])}</div>`).join('');
+    `<div class="card game"><h3>${fdt(g.data)}${acts(g)}</h3>${g.r?'':`<p class="tag" style="margin:0;grid-column:1/-1">⏳ ${g.modo==='capitaes'?'Capitães sorteados.':'Equipas publicadas (automáticas).'} ${Date.now()<gameStart(g.data)?'Ainda não se jogou.':g.modo==='capitaes'?'Falta escolher os restantes jogadores, quem ganhou e quem chegou atrasado.':'Falta registar quem ganhou e quem chegou atrasado.'}</p>`}${gameMeta(g)}${g.r?'':`<div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn shb" aria-label="Partilhar" title="Partilhar" type="button" data-shg="${g.id}"><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`}${(L=>team(L.a,g.r,eqNome(g.coletes,'a',g),g.atr||[])+team(L.b,INV[g.r],eqNome(g.coletes,'b',g),g.atr||[]))(ladosComNomes(g))}</div>`).join('');
 }
 var gsel=null;
 /* Jogos → "Os meus jogos": só os jogos de quem está ligado, com o resultado do seu lado */
@@ -1293,6 +1317,8 @@ $('f').addEventListener('submit',async e=>{
     const all=[...a,...b].filter(n=>n!==SUB);const dup=all.find((n,i)=>all.indexOf(n)!==i);
     if(dup)return err(dup+' aparece mais do que uma vez.');
     doc={data,r,a,b,atr:[...document.querySelectorAll('#flate input:checked')].map(i=>i.value)};if(fCol)doc.coletes=fCol;if(modo)doc.modo=modo;
+    /* nomes dos substitutos (os do registo anterior ou os das equipas publicadas), para o skill deles continuar de jogo para jogo */
+    {const cur=editId&&games.find(g=>g.id===editId),S=subsJogo({...doc,...(cur&&cur.sn?{sn:cur.sn}:{})});if(S.a.length||S.b.length)doc.sn=S}
     /* quem disse que ia e desistiu antes do jogo (para a crónica): só o admin e os apontadores leem as desistências, por isso fica gravado no jogo */
     {const cur=editId&&games.find(g=>g.id===editId),des=desistentes(data,[...a,...b],cur&&cur.des);if(des.length)doc.des=des}
     const fg={a,b,modo},rt=r==='E'?'Empate':r==='V'?'Ganhou a '+eqNome(fCol,'a',fg):'Ganhou a '+eqNome(fCol,'b',fg),at=doc.atr.length?'\nAtrasados: '+doc.atr.join(', '):'';
@@ -1530,9 +1556,10 @@ function renderConv(){
   const g0=games.some(x=>x.data===cdate&&(x.r||x.cancelado)),free=MAXJ-P.go.length-P.subs.length-pendS.length;
   const canSub=!g0&&!!myPlayer()&&free>0&&!notOpen&&(P.none.length===0||P.go.length+P.subs.length+P.none.length<MAXJ);
   keepSel($('cyes'),()=>$('cyes').innerHTML=(P.go.map((n,i)=>`<li><span><span class="dot y"></span>${i+1}. ${esc(n)}</span>${ctl(n)}</li>`).join('')
-    +P.subs.map((s,i)=>{const sk=isAdm()?subSk(cdate,s):null,inf=[s.curto?'Nas equipas: '+esc(s.curto):'',(s.nome===SUB?'Vaga preenchida por ':'Trazido por ')+esc(shortName(s.por||'?'))].filter(Boolean).join(' · ');
+    +P.subs.map((s,i)=>{const sk=isAdm()?subSk(cdate,s):null,o=s.nome!==SUB&&subConhecido(s.nome),ant=o?o.datas.filter(d=>d<cdate).length:0,aj=isAdm()&&s.nome!==SUB?ajSub(s.nome):0,
+        inf=[s.curto?'Nas equipas: '+esc(s.curto):'',(s.nome===SUB?'Vaga preenchida por ':'Trazido por ')+esc(shortName(s.por||'?')),ant?(ant+1)+'.ª vez':'',aj?'aprendido '+(aj>0?'+':'−')+Math.abs(aj).toFixed(1).replace('.',','):''].filter(Boolean).join(' · ');
       return `<li class="subli"><div class="sl-t"><span class="dot w"></span><div><div class="sl-n"><b>${P.go.length+i+1}. ${s.nome===SUB?'Substituto':esc(s.nome)}</b>${s.nome===SUB?'':'<span class="sl-p">Substituto</span>'}</div><small>${inf}</small></div></div>${isApo()?`<div class="sl-c">${isAdm()?`<select data-ss="${i}" class="sl-sk${sk==null?' falta':''}" aria-label="Skill do substituto">${subSkOpts(sk)}</select>`:''}${s.nome!==SUB?`<button type="button" class="sl-b" data-rn="${i}" aria-label="Mudar o nome nas equipas" title="Nome nas equipas">✎</button>`:''}<button type="button" class="sl-b no" data-rs="${i}" aria-label="Retirar substituto" title="Retirar">✕</button></div>`:''}</li>`}).join('')
-    +pendS.map(([id,p])=>`<li><span><span class="dot"></span>Substituto · ${esc(p.doc.nome)} <span class="tag">pendente · proposto por ${esc(p.autor||'?')}</span></span>${isAdm()?`<span class="mini"><select data-sk2="${id}" aria-label="Skill do substituto" style="width:5.5em;min-height:34px">${subSkOpts(null)}</select><button class="btn ok" data-sa="${id}">Aprovar</button><button class="btn no" data-sr="${id}">Rejeitar</button></span>`:''}</li>`).join(''))||'<li class="tag">Ainda ninguém confirmou.</li>');
+    +pendS.map(([id,p])=>`<li><span><span class="dot"></span>Substituto · ${esc(p.doc.nome)} <span class="tag">pendente · proposto por ${esc(p.autor||'?')}</span></span>${isAdm()?`<span class="mini"><select data-sk2="${id}" aria-label="Skill do substituto" style="width:5.5em;min-height:34px">${subSkOpts(subBase(p.doc.nome,p.alvo))}</select><button class="btn ok" data-sa="${id}">Aprovar</button><button class="btn no" data-sr="${id}">Rejeitar</button></span>`:''}</li>`).join(''))||'<li class="tag">Ainda ninguém confirmou.</li>');
   $('csub').classList.toggle('hide',!canSub||isApo());
   /* admin e apontadores: preencher as vagas que faltam com um jogador (sem repetir) ou com "Substituto" (pode repetir) */
   const canFill=isApo()&&!g0&&!notOpen&&free>0;$('cfill').classList.toggle('hide',!canFill);
@@ -1541,6 +1568,7 @@ function renderConv(){
     const cur=$('cfillsel').value;$('cfilln').classList.toggle('hide',cur!==SUB);$('cfillsel').innerHTML='<option value="">— escolher —</option>'+livre.map(n=>`<option>${esc(n)}</option>`).join('')+`<option value="${SUB}">Substituto</option>`;
     if([...$('cfillsel').options].some(o=>o.value===cur))$('cfillsel').value=cur}
   if(isAdm()&&!$('csubsk').options.length)$('csubsk').innerHTML=subSkOpts(null);
+  {const h=subsConhecidos().filter(o=>!((conv[cdate]||{}).subs||[]).some(x=>nk(x.nome)===nk(o.nome))).map(o=>`<option value="${esc(o.nome)}">`).join('');if($('subsdl').innerHTML!==h)$('subsdl').innerHTML=h}
   $('csubinfo').textContent=canSub?(P.none.length===0?'Já todos responderam e faltam '+free+' jogador'+(free>1?'es':'')+'.':'Mesmo que todos os que faltam respondam, não se chega a 14: faltam pelo menos '+(MAXJ-P.go.length-P.subs.length-P.none.length)+'.')+' Podes propor um substituto; o administrador tem de aprovar.':'';
   $('cwaitH').classList.toggle('hide',!P.wait.length);
   $('cwait').innerHTML=P.wait.map(n=>`<li><span><span class="dot w"></span>${esc(n)}</span>${ctl(n)}</li>`).join('');
@@ -1615,12 +1643,23 @@ $('cavisar').addEventListener('click',async()=>{if(!isAdm()||!window.SB||jogoCom
     note(error?'Não foi possível enviar o aviso ('+error.message+').':'Aviso enviado'+(data&&data.enviados!=null?' para '+data.enviados+' telemóve'+(data.enviados===1?'l':'is'):'')+'. Vê quem recebeu em “📬 Quem recebeu”.');if(!error){$('crec').open=true;loadRec()}}catch(x){note('Não foi possível enviar o aviso.')}
   b.disabled=false});
 $('cfillsel').addEventListener('change',e=>{const s=e.target.value===SUB;$('cfilln').classList.toggle('hide',!s);$('cfillsk').classList.toggle('hide',!s||!isAdm());if(s&&isAdm()&&!$('cfillsk').options.length)$('cfillsk').innerHTML=subSkOpts(null);if(s)$('cfilln').focus()});
+/* substituto que já veio: diz quantas vezes e põe logo o skill que tinha (o admin pode mudar) */
+function subHint(inp,sel,hint){const o=subConhecido(inp.value),h=$(hint);
+  if(!o){h.classList.add('hide');h.textContent='';return}
+  const v=subBase(o.nome,cdate),a=isAdm()?ajSub(o.nome):0,n=o.datas.filter(d=>d<cdate).length;
+  h.textContent=o.nome+(n?' já veio '+n+(n>1?' vezes':' vez')+' como substituto (a última a '+fdt(o.datas.filter(d=>d<cdate).pop())+')':' já está registado como substituto')+(isAdm()&&okSk(v)?' · skill '+v+(a?' ('+(a>0?'+':'−')+Math.abs(a).toFixed(1).replace('.',',')+' aprendido)':''):'')+'.';
+  h.classList.remove('hide');
+  if(isAdm()&&okSk(v)&&$(sel)&&$(sel).value==='')$(sel).value=String(v)}
+$('csubn').addEventListener('input',()=>subHint($('csubn'),'csubsk','csubh'));
+$('cfilln').addEventListener('input',()=>subHint($('cfilln'),'cfillsk','cfillh'));
+/* mesmo nome que um substituto que já veio: fica com a grafia e o nome nas equipas dessa vez */
+function subNorm(n){const o=subConhecido(n);if(!o)return{nome:n};let curto=null;for(const d of o.datas){const e=((conv[d]||{}).subs||[]).find(x=>nk(x.nome)===nk(n));if(e&&e.curto)curto=e.curto}return{nome:o.nome,curto}}
 $('cfillb').addEventListener('click',async()=>{const n=$('cfillsel').value;if(!n)return note('Escolhe primeiro o jogador ou “Substituto”.');
   const c=conv[cdate]||{};let ok;
-  const nm=$('cfilln').value.trim().replace(/\s+/g,' ');
+  const nm0=$('cfilln').value.trim().replace(/\s+/g,' '),kn0=nm0?subNorm(nm0):{},nm=kn0.nome||nm0;
   if(n===SUB&&nm&&(roster.some(r=>r.nome.toLowerCase()===nm.toLowerCase())||(c.subs||[]).some(x=>x.nome.toLowerCase()===nm.toLowerCase())))return note(nm+' já está na lista de jogadores ou de substitutos.');
-  let curto=null;
-  if(n===SUB&&nm){const w=nm.split(' '),f=w[0];
+  let curto=kn0.curto||null;
+  if(n===SUB&&nm&&!curto){const w=nm.split(' '),f=w[0];
     if(roster.some(r=>r.ativo!==false&&r.nome.split(/\s+/)[0].toLowerCase()===f.toLowerCase())){
       const sug=w[1]?f+' '+w[1][0]+'.':f+' (S)';
       curto=prompt('Já há um '+f+' no plantel. Como queres que o substituto apareça nas equipas?',sug);
@@ -1628,9 +1667,10 @@ $('cfillb').addEventListener('click',async()=>{const n=$('cfillsel').value;if(!n
   const sk=$('cfillsk').value;if(n===SUB&&isAdm()&&sk==='')return note('Atribui a skill (0 a 5) ao substituto.');
   if(n===SUB){ok=await save('conv/'+cdate,{...c,subs:[...(c.subs||[]),{nome:nm||SUB,por:myPlayer()||'Administrador',...(curto?{curto}:{})}]});if(ok&&isAdm())ok=await saveSubSk(cdate,nm||SUB,+sk)}
   else{const man={...(c.manual||{})};man[n]={vai:true,t:Date.now(),adm:true};ok=await save('conv/'+cdate,{...c,manual:man})}
-  if(ok){$('cfillsel').value='';$('cfilln').value='';$('cfilln').classList.add('hide');$('cfillsk').value='';$('cfillsk').classList.add('hide');pingEspera(cdate)}});
-$('csubb').addEventListener('click',async()=>{const n=$('csubn').value.trim().replace(/\s+/g,' ');if(!n)return note('Escreve o nome do substituto.');
-  if(isAdm()){const sk=$('csubsk').value;if(sk==='')return note('Atribui a skill (0 a 5) ao substituto.');const c=conv[cdate]||{};if(await save('conv/'+cdate,{...c,subs:[...(c.subs||[]),{nome:n,por:myPlayer()||'Administrador'}]})&&await saveSubSk(cdate,n,+sk)){$('csubn').value='';$('csubsk').value=''}return}
+  if(ok){$('cfillsel').value='';$('cfilln').value='';$('cfilln').classList.add('hide');$('cfillsk').value='';$('cfillsk').classList.add('hide');$('cfillh').classList.add('hide');pingEspera(cdate)}});
+$('csubb').addEventListener('click',async()=>{const n0=$('csubn').value.trim().replace(/\s+/g,' ');if(!n0)return note('Escreve o nome do substituto.');
+  const kn0=subNorm(n0),n=kn0.nome;if(((conv[cdate]||{}).subs||[]).some(x=>nk(x.nome)===nk(n)))return note(n+' já está na lista de substitutos.');
+  if(isAdm()){const sk=$('csubsk').value;if(sk==='')return note('Atribui a skill (0 a 5) ao substituto.');const c=conv[cdate]||{};if(await save('conv/'+cdate,{...c,subs:[...(c.subs||[]),{nome:n,por:myPlayer()||'Administrador',...(kn0.curto?{curto:kn0.curto}:{})}]})&&await saveSubSk(cdate,n,+sk)){$('csubn').value='';$('csubsk').value='';$('csubh').classList.add('hide')}return}
   if(await propor({tipo:'substituto',alvo:cdate,doc:{nome:n}})){$('csubn').value='';note('Substituto enviado para aprovação do administrador.')}});
 $('cyes').addEventListener('change',async e=>{const s=e.target;if(!s.dataset.ss||!isAdm()||s.value==='')return;const x=((conv[cdate]||{}).subs||[])[+s.dataset.ss];if(x)await saveSubSk(cdate,x.nome,+s.value)});
 $('cyes').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!isApo())return;
@@ -1762,7 +1802,7 @@ const pkey=P=>P.go.join('|')+'#'+P.subs.map(s=>s.nome+':'+subSk(cdate,s)).join('
 let tKey=null;
 /* chave das equipas: muda só quando muda alguma coisa que as afeta (presenças, skills, jogos ou equipas publicadas) —
    assim as equipas não mudam ao entrar na app enquanto os dados ainda estão a chegar */
-const teamKey=P=>cdate+'#'+pkey(P)+'#'+games.filter(played).length+'#'+(isAdm()?JSON.stringify(skills.jog||{})+JSON.stringify(skills.aj||{})+JSON.stringify(Object.entries(skills.subs||{}).filter(([k])=>k.startsWith(cdate+'|'))):'')+'#'+JSON.stringify(((conv[cdate]||{}).equipas)||null);
+const teamKey=P=>cdate+'#'+pkey(P)+'#'+games.filter(played).length+'#'+(isAdm()?JSON.stringify(skills.jog||{})+JSON.stringify(skills.aj||{})+JSON.stringify(skills.subs||{}):'')+'#'+JSON.stringify(((conv[cdate]||{}).equipas)||null);
 function buildTeams(prev){
   if(!cdate||cAuto)cdate=convDefault();tDate=cdate;
   const P=presence(cdate),key=teamKey(P);
@@ -1775,9 +1815,11 @@ function buildTeams(prev){
       /* o administrador tem as skills: calcula aqui */
       for(const p of pl)if(p.nome!==SUB)p.skill=Math.round((skillOf(p.nome)+ajOf(p.nome))*10)/10;
       const r0=pl.filter(p=>p.nome!==SUB),avg0=r0.length?Math.round(r0.reduce((s,p)=>s+p.skill,0)/r0.length):SKDEF;
-      for(const p of pl)if(p.sub){const v=subSk(cdate,{nome:p.sub});p.skill=okSk(v)?v:avg0}
-      const kn=pl.filter(p=>okSk(p.skill)),avg=kn.length?Math.round(kn.reduce((s,p)=>s+p.skill,0)/kn.length):SKDEF;
-      for(const p of pl)if(!okSk(p.skill))p.skill=avg;
+      /* substituto com nome: o skill que já tinha (deste jogo ou do último em que veio) mais o que as equipas aprenderam com ele */
+      for(const p of pl)if(p.sub){const v=subSk(cdate,{nome:p.sub});p.skill=okSk(v)?Math.round((v+ajSub(p.sub))*10)/10:avg0}
+      /* com o ajuste o skill pode passar de 5 ou ficar abaixo de 0 (ex.: 5 + 0,1): continua a valer, só os lugares vazios levam a média */
+      const isN=v=>typeof v==='number'&&isFinite(v),kn=pl.filter(p=>isN(p.skill)),avg=kn.length?Math.round(kn.reduce((s,p)=>s+p.skill,0)/kn.length):SKDEF;
+      for(const p of pl)if(!isN(p.skill))p.skill=avg;
       const pub=(conv[cdate]||{}).equipas,pA=pub&&pub.modo==='auto'&&pub.a?pub:null;
       tOpts=balance(pl,pairHistory(games,roster),pA).map(o=>({a:withCaptain(o.a),b:withCaptain(o.b),mv:o.mv}));
     }else{
@@ -1856,7 +1898,7 @@ function ajHTML(){const {aj,info,trocas}=aprendido(),L=Object.entries(aj).sort((
     return `<p class="avsk"><b>${fdtc(t.data)}</b>: ${t.ab.length?nm(t.ab)+' passou da '+esc(A)+' para a '+esc(B):''}${t.ab.length&&t.ba.length?' e ':''}${t.ba.length?nm(t.ba)+' da '+esc(B)+' para a '+esc(A):''}.${t.d?' Conta como a '+esc(t.d>0?A:B)+' ter sido vista como mais forte.':' Mesmo skill dos dois lados: não conta.'}</p>`}).join('');
   return `<h3 class="pc-h3" style="margin-top:14px">O que as equipas já aprenderam</h3>
     ${tr?'<p class="tag" style="margin:0 0 6px">Trocas feitas depois de publicar:</p>'+tr:'<p class="tag">Ainda não houve trocas depois de publicar.</p>'}
-    ${L.length?`<div class="avaj">${L.map(([n,v])=>`<span class="${v>0?'up':'dn'}"><b>${esc(shortName(n))}</b> ${skillOf(n)} ${sg(v)}<small>${info[n].t?info[n].t+' troca'+(info[n].t>1?'s':'')+' · ':''}${info[n].j} jogo${info[n].j>1?'s':''}</small></span>`).join('')}</div>`:''}
+    ${L.length?`<div class="avaj">${L.map(([n,v])=>{const sb=n.startsWith(SUBP);return `<span class="${v>0?'up':'dn'}"><b>${esc(sb?n.slice(SUBP.length):shortName(n))}</b>${sb?' <i>(sub)</i>':''} ${sb?(subBase(n.slice(SUBP.length))??'?'):skillOf(n)} ${sg(v)}<small>${info[n].t?info[n].t+' troca'+(info[n].t>1?'s':'')+' · ':''}${info[n].j} jogo${info[n].j>1?'s':''}</small></span>`}).join('')}</div>`:''}
     <p class="tag">Ao fazer equipas, soma-se ao skill um ajuste pequeno (no máximo ±0,5) que vem das trocas feitas depois de publicar e dos resultados dos jogos com equipas automáticas. O skill que puseste não muda. Uma troca só diz que uma equipa parecia mais forte, não diz quem está mal avaliado, por isso cada uma vale pouco e o ajuste só cresce se se repetir.</p>`}
 /* totais das respostas: admin e apontadores (o servidor só devolve contagens, nunca quem respondeu o quê) */
 let eqTot=null,eqTotT=0;
@@ -1898,7 +1940,8 @@ async function preRegistar(data,eq){
   if(!eq||!isAdm())return;
   const id='g'+data.replace(/-/g,''),g=games.find(x=>x.id===id);
   if(g&&(g.r||g.cancelado))return;
-  if(eq.modo==='auto'&&eq.an)await save('jogos/'+id,{data,a:eq.an,b:eq.bn,modo:'auto',coletes:eq.coletes,atr:[]});
+  if(eq.modo==='auto'&&eq.an){const sn=L=>(L||[]).map(String).filter(x=>x.startsWith(SUBP)).map(x=>x.slice(SUBP.length)),S={a:sn(eq.a),b:sn(eq.b)};
+    await save('jogos/'+id,{data,a:eq.an,b:eq.bn,modo:'auto',coletes:eq.coletes,atr:[],...(S.a.length||S.b.length?{sn:S}:{})})}
   /* sorteio de capitães: fica o registo da quinta só com os capitães; o resto escolhe-se ao registar o resultado */
   if(eq.modo==='capitaes'&&eq.capA&&eq.capB)await save('jogos/'+id,{data,a:[eq.capA],b:[eq.capB],modo:'capitaes',coletes:eq.coletes,atr:[]});
 }
@@ -3033,13 +3076,13 @@ function renderPending(){
   const qt=document.querySelector('#nav a[data-k="pagamentos"]'),qn=Object.values(propostas).filter(p=>p.tipo==='pagamento'&&p.estado==='pendente').length;
   if(qt){const old=qt.querySelector('.badge');if(old)old.remove();if(isTes()&&qn)qt.insertAdjacentHTML('beforeend',`<span class="badge">${qn}</span>`)}
   box.classList.toggle('hide',!list.length);if(!list.length)return;
-  keepSel(box,()=>box.innerHTML=`<h2 style="margin:0 0 6px">${isAdm()?'Para aprovar ('+list.length+')':'Os meus registos enviados'}</h2><ul class="plist">`+list.map(([id,p])=>`<li style="flex-wrap:wrap;align-items:flex-start"><span style="flex:1 1 16em">${propSummary(p)}<br><span class="tag" style="margin:0">${isAdm()?'Enviado por '+esc(p.autor||'apontador')+' · ':''}${new Date(p.t).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${p.estado==='rejeitada'?' · <b class="owe">Rejeitado</b>'+(p.nota?': '+esc(p.nota):''):isAdm()?'':' · à espera de aprovação'}</span></span><span class="mini" style="flex-wrap:wrap">${isAdm()&&p.tipo==='substituto'?`<select data-sk2="${id}" aria-label="Skill do substituto" style="width:5.5em;min-height:36px">${subSkOpts(null)}</select>`:''}${isAdm()?`<input type="text" data-nota="${id}" placeholder="Nota (se rejeitar)" style="width:11em;min-height:36px"><button class="btn ok" data-pa="${id}">Aprovar</button><button class="btn no" data-pr2="${id}">Rejeitar</button>`:`<button class="btn" data-pc="${id}">${p.estado==='rejeitada'?'Dispensar':'Cancelar envio'}</button>`}</span></li>`).join('')+'</ul>');
+  keepSel(box,()=>box.innerHTML=`<h2 style="margin:0 0 6px">${isAdm()?'Para aprovar ('+list.length+')':'Os meus registos enviados'}</h2><ul class="plist">`+list.map(([id,p])=>`<li style="flex-wrap:wrap;align-items:flex-start"><span style="flex:1 1 16em">${propSummary(p)}<br><span class="tag" style="margin:0">${isAdm()?'Enviado por '+esc(p.autor||'apontador')+' · ':''}${new Date(p.t).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${p.estado==='rejeitada'?' · <b class="owe">Rejeitado</b>'+(p.nota?': '+esc(p.nota):''):isAdm()?'':' · à espera de aprovação'}</span></span><span class="mini" style="flex-wrap:wrap">${isAdm()&&p.tipo==='substituto'?`<select data-sk2="${id}" aria-label="Skill do substituto" style="width:5.5em;min-height:36px">${subSkOpts(subBase(p.doc.nome,p.alvo))}</select>`:''}${isAdm()?`<input type="text" data-nota="${id}" placeholder="Nota (se rejeitar)" style="width:11em;min-height:36px"><button class="btn ok" data-pa="${id}">Aprovar</button><button class="btn no" data-pr2="${id}">Rejeitar</button>`:`<button class="btn" data-pc="${id}">${p.estado==='rejeitada'?'Dispensar':'Cancelar envio'}</button>`}</span></li>`).join('')+'</ul>');
 }
 async function aprovarProp(id,sk){const p=propostas[id];if(!p)return;let ok;
   if(p.tipo==='substituto'&&(sk===undefined||sk===null||sk===''))return note('Atribui a skill (0 a 5) ao substituto antes de aprovar.');
   if(p.tipo==='jogo'){ok=await save('jogos/'+p.alvo,p.doc);if(ok&&p.de&&p.de!==p.alvo)try{await db.doc('jogos/'+p.de).delete()}catch(x){}
     if(ok&&p.doc&&p.doc.r)avisaResultado(p.alvo)}   /* resultado aprovado: aviso a todos */
-  else if(p.tipo==='substituto'){const c=conv[p.alvo]||{};ok=await save('conv/'+p.alvo,{...c,subs:[...(c.subs||[]),{nome:p.doc.nome,por:p.autor||''}]})&&await saveSubSk(p.alvo,p.doc.nome,+sk)}
+  else if(p.tipo==='substituto'){const c=conv[p.alvo]||{},kn0=subNorm(p.doc.nome);ok=await save('conv/'+p.alvo,{...c,subs:[...(c.subs||[]),{nome:kn0.nome,por:p.autor||'',...(kn0.curto?{curto:kn0.curto}:{})}]})&&await saveSubSk(p.alvo,kn0.nome,+sk)}
   else{const c=conv[p.alvo]||{};ok=await save('conv/'+p.alvo,{...c,equipas:p.doc});if(ok){await preRegistar(p.alvo,p.doc);avisaEquipas(p.alvo)}}
   if(ok)try{await db.doc('propostas/'+id).delete()}catch(x){}}
 $('ppanel').addEventListener('click',async e=>{
