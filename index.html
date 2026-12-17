@@ -868,7 +868,7 @@ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
 const APPVER='1.5';
-const BUILD='20261217123317';
+const BUILD='20261217130317';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -1208,6 +1208,12 @@ $('glist').addEventListener('click',async e=>{
   if(b.dataset.e){startEdit(b.dataset.e);return}
   if(b.dataset.d){
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmar?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Apagar'}},4000);return}
+    const g=games.find(x=>x.id===b.dataset.d);
+    if(g&&!g.r&&!g.cancelado&&(conv[g.data]||{}).equipas&&Date.now()<gameStart(g.data)){
+      /* jogo pré-registado pelas equipas publicadas: apagá-lo sozinho deixava as equipas na convocatória */
+      const m=(prompt('Apagar este jogo cancela as equipas publicadas na convocatória ('+fdt(g.data)+'). O jogo e as inscrições continuam.\n\nRazão (os jogadores veem):')||'').trim().replace(/\s+/g,' ');
+      if(!m){delete b.dataset.sure;b.textContent='Apagar';return}
+      const e=await cancelarEquipas(g.data,m);if(e)note(e);return}
     try{await db.doc('jogos/'+b.dataset.d).delete()}catch(err){note('Não foi possível apagar.')}
   }
 });
@@ -1677,21 +1683,26 @@ $('cavisar').addEventListener('click',async()=>{if(!isAdm()||!window.SB||jogoCom
   b.disabled=false});
 /* ---------- admin e apontadores: cancelar as equipas publicadas (com a razão); o jogo e as inscrições continuam ---------- */
 function cancHora(t){const o=new Date(t),[,m,dd]=iso(o).split('-');return DIA[o.getDay()].slice(0,3).toLowerCase()+', '+(+dd)+' '+MES[m-1].slice(0,3).toLowerCase()+' às '+String(o.getHours()).padStart(2,'0')+':'+String(o.getMinutes()).padStart(2,'0')}
-$('ccb').addEventListener('click',async()=>{
-  const d=cdate,c=conv[d]||{},m=$('ccm').value.trim().replace(/\s+/g,' '),msg=t=>{$('ccmsg').textContent=t};
-  if(!isApo())return msg('Só o administrador e os apontadores podem cancelar as equipas.');
-  if(!c.equipas)return msg('Não há equipas publicadas.');
-  if(!m){$('ccm').focus();return msg('Escreve a razão: é o que os jogadores vão ver.')}
+/* cancela as equipas publicadas de d com a razão m; devolve '' se correu bem, senão a mensagem de erro */
+async function cancelarEquipas(d,m){const c=conv[d]||{};
+  if(!isApo())return 'Só o administrador e os apontadores podem cancelar as equipas.';
+  if(!c.equipas)return 'Não há equipas publicadas.';
+  if(!m)return 'Escreve a razão: é o que os jogadores vão ver.';
   const id='g'+d.replace(/-/g,''),g=games.find(x=>x.id===id);
-  if((g&&(g.r||g.cancelado))||Date.now()>=gameStart(d))return msg('O jogo já começou ou terminou.');
-  if(!confirm('Cancelar as equipas publicadas para '+fdt(d)+'?\n\nO jogo e as inscrições continuam. Os jogadores vão ver a razão:\n«'+m+'»'))return;
+  if((g&&(g.r||g.cancelado))||Date.now()>=gameStart(d))return 'O jogo já começou ou terminou.';
   const {equipas:_,...resto}=c,nv={...resto,eqCanc:{motivo:m,por:myPlayer()?myPlayer()+' ('+(isAdm()?'admin':'apontador')+')':'Administrador',uid:me.id,t:Date.now()}};
-  $('ccb').disabled=true;
-  if(await save('conv/'+d,nv)){conv[d]=nv;
-    /* o pré-registo do jogo com estas equipas sai também (o admin apaga já; para o apontador apaga o servidor) */
-    if(g&&isAdm())try{await db.doc('jogos/'+id).delete()}catch(x){}
-    try{window.SB&&window.SB.functions.invoke('notificar',{body:{eqcanc:d}}).catch(()=>{})}catch(x){}
-    msg('');$('ccm').value='';$('ccanc').open=false;note('Equipas canceladas. Faz as novas em Equipas e publica de novo.');renderConv()}
+  if(!await save('conv/'+d,nv))return 'Não foi possível gravar.';
+  conv[d]=nv;
+  /* o pré-registo do jogo com estas equipas sai também (o admin apaga já; para o apontador apaga o servidor) */
+  if(g&&isAdm())try{await db.doc('jogos/'+id).delete()}catch(x){}
+  try{window.SB&&window.SB.functions.invoke('notificar',{body:{eqcanc:d}}).catch(()=>{})}catch(x){}
+  note('Equipas canceladas. Faz as novas em Equipas e publica de novo.');refresh();return ''}
+$('ccb').addEventListener('click',async()=>{
+  const d=cdate,m=$('ccm').value.trim().replace(/\s+/g,' '),msg=t=>{$('ccmsg').textContent=t};
+  if(!m){$('ccm').focus();return msg('Escreve a razão: é o que os jogadores vão ver.')}
+  if(!(conv[d]||{}).equipas)return msg('Não há equipas publicadas.');
+  if(!confirm('Cancelar as equipas publicadas para '+fdt(d)+'?\n\nO jogo e as inscrições continuam. Os jogadores vão ver a razão:\n«'+m+'»'))return;
+  $('ccb').disabled=true;const e=await cancelarEquipas(d,m);msg(e);if(!e){$('ccm').value='';$('ccanc').open=false}
   $('ccb').disabled=false});
 /* alerta na app: uma vez por cancelamento, a quem não cancelou, enquanto não houver equipas novas */
 let cancOk=false;
