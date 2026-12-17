@@ -623,6 +623,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="ftv" id="ticket"></div>
 <div class="seg ctabs hide" id="ctabs" role="tablist" aria-label="Secções da convocatória" style="margin-top:14px"><label data-ctl="jogo"><input type="radio" name="ctab" value="jogo" checked><span>Jogo</span></label><label data-ctl="lista"><input type="radio" name="ctab" value="lista"><span>Lista</span></label><label class="apo" data-ctl="gestao"><input type="radio" name="ctab" value="gestao"><span>Gestão</span></label></div>
 <div data-ct="jogo">
+<div class="card sjc hide" id="ceqc" style="margin-top:14px"></div>
 <div class="card" id="mine" style="margin-top:14px"></div>
 <p class="tag hide" id="cjsum" style="margin:10px 4px 0"></p>
 <details class="card hide" id="cfora" style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">✈️ Vou estar fora</summary><div id="cforab" style="margin-top:8px"></div></details>
@@ -639,10 +640,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </div>
 <div data-ct="gestao" class="hide" style="margin-top:14px">
 <div class="row hide" id="cadmnote" style="margin:0 2px 14px;gap:10px;align-items:center;flex-wrap:nowrap"><p class="tag" style="margin:0;flex:1">As equipas já estão publicadas: os jogadores só veem o separador Jogo.</p><button class="btn pri" id="cavisar" type="button" style="flex:none">Avisar convocados</button></div>
-<details class="card hide" id="ccanc" style="margin-bottom:14px;border-color:#c0392b"><summary style="cursor:pointer;font-weight:600;min-height:32px">❌ Cancelar a convocatória de um jogador</summary>
-<p class="tag" style="margin:8px 0 0">Tira o jogador da lista e das equipas (entra o primeiro da lista de espera ou fica a vaga para preencher). O jogador recebe uma notificação com a razão.</p>
-<div class="two"><div><label for="ccj">Jogador</label><select id="ccj"></select></div><div><label for="ccm">Razão (o jogador vê)</label><input type="text" id="ccm" maxlength="140" placeholder="Ex.: quotas em atraso, lesionado"></div></div>
-<div class="row" style="margin-top:10px"><button class="btn no" id="ccb" type="button">Cancelar convocatória</button><span class="tag" id="ccmsg"></span></div></details>
+<details class="card hide" id="ccanc" style="margin-bottom:14px;border-color:#c0392b"><summary style="cursor:pointer;font-weight:600;min-height:32px">❌ Cancelar as equipas</summary>
+<p class="tag" style="margin:8px 0 0">Retira as equipas publicadas. O jogo e as inscrições continuam; depois fazes as equipas de novo em Equipas e voltas a publicar. Os jogadores veem o aviso com a razão e os convocados recebem uma notificação.</p>
+<label for="ccm">Razão (os jogadores veem)</label><input type="text" id="ccm" maxlength="140" placeholder="Ex.: equipas desequilibradas, faltou um guarda-redes">
+<div class="row" style="margin-top:10px"><button class="btn no" id="ccb" type="button">Cancelar as equipas</button><span class="tag" id="ccmsg"></span></div></details>
 <div class="card hide" id="cfillc" style="margin-bottom:14px"><h2 style="margin:0 0 6px">Preencher vagas</h2><div id="cfill" class="hide" ><p class="tag" id="cfillinfo" style="margin:0 0 8px"></p><div class="row"><select id="cfillsel" aria-label="Jogador para a vaga" style="flex:1 1 12em;width:auto"></select><input type="text" id="cfilln" class="hide" list="subsdl" placeholder="Nome do substituto" autocomplete="off" aria-label="Nome do substituto" style="flex:1 1 12em;width:auto"><select id="cfillsk" class="hide" aria-label="Skill do substituto" style="width:6em"></select><button class="btn pri" id="cfillb" type="button">Adicionar</button></div><p class="tag hide" id="cfillh" style="margin:6px 0 0"></p></div></div><datalist id="subsdl"></datalist>
 <div class="card hide" id="cdesist" style="margin-bottom:14px;border-color:#e0a030"></div>
 <details class="card hide" id="crec" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:600;min-height:32px">📬 Quem recebeu o aviso das equipas</summary><div id="crecb" style="margin-top:8px"><p class="tag">A carregar…</p></div></details>
@@ -1611,11 +1612,11 @@ function renderConv(){
   {const c=P.go.length+P.subs.length;$('cjsum').classList.toggle('hide',!!t||notOpen||fimJ);$('cjsum').innerHTML=`<b>${c}/${MAXJ}</b> confirmados${P.wait.length?' · '+P.wait.length+' em lista de espera':''}${P.none.length?' · '+P.none.length+' ainda não responderam':''} · <a href="#" data-gotab="lista">ver a lista</a>`}
   $('cfillc').classList.toggle('hide',$('cfill').classList.contains('hide'));
   $('cadmnote').classList.toggle('hide',!(t&&isApo()));$('cavisar').classList.toggle('hide',!isAdm()||jogoComecou(cdate));$('crec').classList.toggle('hide',!(t&&isAdm()));if($('crec').dataset.d!==cdate){$('crec').dataset.d=cdate;$('crec').open=false}
-  {const pode=isApo()&&!g0&&!notOpen&&!jogoComecou(cdate)&&P.go.length>0;$('ccanc').classList.toggle('hide',!pode);
+  {const pode=!!t&&isApo()&&!g0&&!notOpen&&!jogoComecou(cdate);$('ccanc').classList.toggle('hide',!pode);
    if($('ccanc').dataset.d!==cdate){$('ccanc').dataset.d=cdate;$('ccanc').open=false;$('ccm').value='';$('ccmsg').textContent=''}
-   if(pode){const cur=$('ccj').value,h='<option value="">— escolher —</option>'+[...P.go].sort((a,b)=>a.localeCompare(b,'pt')).map(n=>`<option>${esc(n)}</option>`).join('');if($('ccj').dataset.h!==h){$('ccj').dataset.h=h;$('ccj').innerHTML=h;if(P.go.includes(cur))$('ccj').value=cur}}}
-  /* o jogador a quem cancelaram a convocatória vê sempre a razão no topo da Convocatória */
-  if(mine&&mine.canc&&!mine.vai&&!fimJ){$('mine').classList.remove('hide');$('mine').innerHTML=`<div class="sjav"><span class="sj-i" aria-hidden="true">❌</span><div><b>A tua convocatória foi cancelada</b><p>${esc(mine.canc.motivo||'')}</p><span class="tag" style="margin:0">Cancelada por ${esc(mine.canc.por||'?')} · ${cancHora(mine.t)}</span></div></div>`}
+   /* equipas canceladas e ainda não republicadas: aviso com a razão no topo do Jogo */
+   const ec=!t&&!fimJ&&(conv[cdate]||{}).eqCanc;$('ceqc').classList.toggle('hide',!ec);
+   if(ec)$('ceqc').innerHTML=`<div class="sjav"><span class="sj-i" aria-hidden="true">❌</span><div><b>As equipas foram canceladas</b><p>${esc(ec.motivo||'')}</p><span class="tag" style="margin:0">Canceladas por ${esc(ec.por||'?')} · ${cancHora(ec.t)}. O jogo mantém-se: as equipas vão ser refeitas.</span></div></div>`}
   if(!t||t.modo==='capitaes')delete $('cteams').dataset.k;
   if(t&&t.modo==='capitaes'){$('cteams').innerHTML=`<h2 style="margin-top:0">Capitães sorteados</h2><p class="tag" style="margin:0 0 8px">Os dois capitães escolhem as equipas. O capitão da equipa vencedora ganha 1 ponto extra.</p><div class="pitch">${[[eqNome(t.coletes,'a',{a:[t.capA]}),t.capA,'a'],[eqNome(t.coletes,'b',{b:[t.capB]}),t.capB,'b']].map(([l,c,k])=>`<div class="side" style="${t.coletes===k?'border-color:var(--gold)':''}"><h3>${l}<span class="bib ${t.coletes===k?'on':''}">${t.coletes===k?'De coletes':'Sem coletes'}</span></h3><p class="big" style="margin:0">${esc(c)}<span class="cap">C</span></p></div>`).join('')}</div>`}
   else if(t){const g0=games.find(x=>x.data===cdate)||{},k=cdate+'|'+JSON.stringify(t)+'|'+(g0.r||'')+(g0.cancelado?'c':'')+(g0.coletes||'');if($('cteams').dataset.k!==k){$('cteams').dataset.k=k;$('cteams').innerHTML=lineupHTML(t,cdate)}}
@@ -1666,35 +1667,36 @@ $('cavisar').addEventListener('click',async()=>{if(!isAdm()||!window.SB||jogoCom
   try{const {data,error}=await window.SB.functions.invoke('notificar',{body:{equipas:cdate,forcar:true}});
     note(error?'Não foi possível enviar o aviso ('+error.message+').':'Aviso enviado'+(data&&data.enviados!=null?' para '+data.enviados+' telemóve'+(data.enviados===1?'l':'is'):'')+'. Vê quem recebeu em “📬 Quem recebeu”.');if(!error){$('crec').open=true;loadRec()}}catch(x){note('Não foi possível enviar o aviso.')}
   b.disabled=false});
-/* ---------- admin e apontadores: cancelar a convocatória de um jogador (com a razão, que o jogador recebe) ---------- */
+/* ---------- admin e apontadores: cancelar as equipas publicadas (com a razão); o jogo e as inscrições continuam ---------- */
 function cancHora(t){const o=new Date(t),[,m,dd]=iso(o).split('-');return DIA[o.getDay()].slice(0,3).toLowerCase()+', '+(+dd)+' '+MES[m-1].slice(0,3).toLowerCase()+' às '+String(o.getHours()).padStart(2,'0')+':'+String(o.getMinutes()).padStart(2,'0')}
 $('ccb').addEventListener('click',async()=>{
-  const d=cdate,n=$('ccj').value,m=$('ccm').value.trim().replace(/\s+/g,' '),msg=t=>{$('ccmsg').textContent=t};
-  if(!isApo())return msg('Só o administrador e os apontadores podem cancelar.');
-  if(!n)return msg('Escolhe o jogador.');
-  if(!m){$('ccm').focus();return msg('Escreve a razão: é o que o jogador vai ver.')}
-  if(games.some(x=>x.data===d&&(x.r||x.cancelado))||Date.now()>=gameStart(d))return msg('O jogo já começou ou terminou.');
-  if(!presence(d).go.includes(n))return msg(n+' já não está convocado.');
-  if(!confirm('Cancelar a convocatória de '+n+' para '+fdt(d)+'?\n\n'+shortName(n)+' vai receber a razão:\n«'+m+'»'))return;
-  const c=conv[d]||{},man={...(c.manual||{})},por=myPlayer()?myPlayer()+' ('+(isAdm()?'admin':'apontador')+')':'Administrador';
-  man[n]={vai:false,t:Date.now(),adm:true,canc:{motivo:m,por,uid:me.id}};
+  const d=cdate,c=conv[d]||{},m=$('ccm').value.trim().replace(/\s+/g,' '),msg=t=>{$('ccmsg').textContent=t};
+  if(!isApo())return msg('Só o administrador e os apontadores podem cancelar as equipas.');
+  if(!c.equipas)return msg('Não há equipas publicadas.');
+  if(!m){$('ccm').focus();return msg('Escreve a razão: é o que os jogadores vão ver.')}
+  const id='g'+d.replace(/-/g,''),g=games.find(x=>x.id===id);
+  if((g&&(g.r||g.cancelado))||Date.now()>=gameStart(d))return msg('O jogo já começou ou terminou.');
+  if(!confirm('Cancelar as equipas publicadas para '+fdt(d)+'?\n\nO jogo e as inscrições continuam. Os jogadores vão ver a razão:\n«'+m+'»'))return;
+  const {equipas:_,...resto}=c,nv={...resto,eqCanc:{motivo:m,por:myPlayer()?myPlayer()+' ('+(isAdm()?'admin':'apontador')+')':'Administrador',uid:me.id,t:Date.now()}};
   $('ccb').disabled=true;
-  if(await save('conv/'+d,{...c,manual:man})){conv[d]={...c,manual:man};msg('');$('ccm').value='';$('ccj').value='';$('ccanc').open=false;pingEspera(d);
-    try{window.SB&&window.SB.functions.invoke('notificar',{body:{cancjog:d,nome:n}}).catch(()=>{})}catch(x){}
-    note('Convocatória de '+shortName(n)+' cancelada. Recebe a notificação com a razão.')}
+  if(await save('conv/'+d,nv)){conv[d]=nv;
+    /* o pré-registo do jogo com estas equipas sai também (o admin apaga já; para o apontador apaga o servidor) */
+    if(g&&isAdm())try{await db.doc('jogos/'+id).delete()}catch(x){}
+    try{window.SB&&window.SB.functions.invoke('notificar',{body:{eqcanc:d}}).catch(()=>{})}catch(x){}
+    msg('');$('ccm').value='';$('ccanc').open=false;note('Equipas canceladas. Faz as novas em Equipas e publica de novo.');renderConv()}
   $('ccb').disabled=false});
-/* alerta ao jogador: aparece uma vez por cancelamento, enquanto o jogo ainda não passou */
+/* alerta na app: uma vez por cancelamento, a quem não cancelou, enquanto não houver equipas novas */
 let cancOk=false;
-function alertaCancel(){const mp=myPlayer();if(!me.id||!mp)return;
-  const d=Object.keys(conv).filter(x=>x>=today()&&!games.some(g=>g.data===x&&(g.r||g.cancelado))).sort().find(x=>{const y=presence(x).map[mp];return y&&y.canc&&!y.vai});if(!d)return;
-  const x=presence(d).map[mp],k=d+'|'+x.t;let visto='';try{visto=localStorage.getItem('cancVisto')||''}catch(e){}if(visto===k||document.getElementById('cancav'))return;
+function alertaCancel(){if(!me.id||!myPlayer())return;
+  const d=Object.keys(conv).filter(x=>x>=today()&&conv[x]&&conv[x].eqCanc&&!conv[x].equipas&&conv[x].eqCanc.uid!==me.id&&!games.some(g=>g.data===x&&(g.r||g.cancelado))).sort()[0];if(!d)return;
+  const ec=conv[d].eqCanc,k=d+'|'+ec.t;let visto='';try{visto=localStorage.getItem('cancVisto')||''}catch(e){}if(visto===k||document.getElementById('cancav'))return;
   if(document.getElementById('novid')||document.querySelector('.sheet:not(.hide)')){clearTimeout(alertaCancel.t);alertaCancel.t=setTimeout(alertaCancel,1500);return}
-  const el=document.createElement('div');el.className='sheet';el.id='cancav';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Convocatória cancelada');
+  const el=document.createElement('div');el.className='sheet';el.id='cancav';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Equipas canceladas');
   el.innerHTML=`<div class="pcard" style="max-width:420px;text-align:center"><div style="font-size:44px;line-height:1">❌</div>
-    <p style="margin:10px 0 0;font:700 12px var(--f);letter-spacing:.06em;color:#c0392b">CONVOCATÓRIA CANCELADA</p>
-    <h2 style="margin:4px 0 10px;font-size:22px">Já não jogas ${d===today()?'hoje':DIA[dobj(d).getDay()].toLowerCase()+', '+fdtc(d)}</h2>
-    <div style="background:rgba(192,57,43,.08);border:1px solid #c0392b;border-radius:12px;padding:12px 14px;margin:0 0 10px;text-align:left"><small class="tag" style="margin:0">Razão</small><p style="margin:2px 0 0;font-size:17px;font-weight:600">${esc(x.canc.motivo||'—')}</p></div>
-    <p class="tag" style="margin:0 0 14px">Cancelada por ${esc(x.canc.por||'?')} · ${cancHora(x.t)}</p>
+    <p style="margin:10px 0 0;font:700 12px var(--f);letter-spacing:.06em;color:#c0392b">EQUIPAS CANCELADAS</p>
+    <h2 style="margin:4px 0 10px;font-size:22px">As equipas ${d===today()?'de hoje':'de '+DIA[dobj(d).getDay()].toLowerCase()+', '+fdtc(d)} foram canceladas</h2>
+    <div style="background:rgba(192,57,43,.08);border:1px solid #c0392b;border-radius:12px;padding:12px 14px;margin:0 0 10px;text-align:left"><small class="tag" style="margin:0">Razão</small><p style="margin:2px 0 0;font-size:17px;font-weight:600">${esc(ec.motivo||'—')}</p></div>
+    <p class="tag" style="margin:0 0 14px">Canceladas por ${esc(ec.por||'?')} · ${cancHora(ec.t)}<br>O jogo mantém-se. Recebes um aviso quando as novas equipas forem publicadas.</p>
     <button class="btn pri" type="button" data-cancx style="width:100%">Ok, percebido</button></div>`;
   document.body.appendChild(el);
   const fecha=()=>{try{localStorage.setItem('cancVisto',k)}catch(e){}el.remove()};
