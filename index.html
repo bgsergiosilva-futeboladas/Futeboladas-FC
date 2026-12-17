@@ -96,6 +96,7 @@ h1,h2,h3{letter-spacing:-.02em;line-height:1.1}
 .lu-ft.res div{flex:1;text-align:center!important;padding:0}.lu-ft.res small{display:block;font:700 11px var(--f);letter-spacing:.08em;opacity:.8;margin-bottom:2px}
 .lu-ft.res.co{background:#f2c200;color:#2a2000}.lu-ft.res.sc{background:#c81d24;color:#fff}.lu-ft.res.dr{background:#1d1214;color:#fff}
 .lu-tv .l.fim{background:#1d1214}
+.lu-sh{position:absolute;right:10px;bottom:10px;z-index:100}.lu:not(.calm) .lu-sh{animation:luPop .5s cubic-bezier(.3,1.5,.5,1) both 1.9s}
 .stand tr.me td{background:light-dark(rgba(201,160,74,.18),rgba(201,160,74,.16))}.stand tr.me td.nm b,.stand tr.me td.nm{font-weight:800}
 .roast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);z-index:90;transform:translateX(-50%);width:min(92vw,420px);padding:14px 16px 14px 52px;border-radius:16px;background:#1d1214;color:#fff;font:600 15px/1.35 var(--f);box-shadow:0 14px 40px rgba(0,0,0,.45);border:2px solid var(--gold);animation:roastIn .35s cubic-bezier(.3,1.5,.5,1) both;cursor:pointer}
 .roast::before{content:"🔥";position:absolute;left:14px;top:12px;font-size:24px}
@@ -862,7 +863,7 @@ const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto
 const DIA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 let curView='classificacao',seasonMeta='';
 const APPVER='1.5';
-const BUILD='20261214112451';
+const BUILD='20261217092930';
 /* nova versão publicada? recarrega sozinho quando a app volta a ficar visível */
 async function checkVersion(){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
   if(v.b&&BUILD!=='dev'&&v.b!==BUILD){if(document.visibilityState==='visible'&&!document.querySelector('.sheet:not(.hide)')&&!formOpen)location.reload();else window.__novaVersao=true}}catch(x){}}
@@ -1362,6 +1363,17 @@ function presence(date){
   const subs=((conv[date]||{}).subs||[]).slice(0,Math.max(0,MAXJ-Math.min(yes.length,MAXJ)));
   return {go:yes.slice(0,MAXJ),wait:yes.slice(MAXJ),no,none,map,subs};
 }
+/* quem não respondeu à convocatória até quarta às 23:59 (resposta própria, «Estou fora» ou marcação do admin dentro do prazo).
+   Só para a crónica (sem pontos): conta quem estava no plantel, tem conta na app e já tinha aparecido numa semana anterior ou nesta. */
+const SEMRESP_INI='2026-12-17';
+function semResposta(d){if(d<SEMRESP_INI||!Object.keys(acessos).length)return[];const lim=convCloseAt(d),opn=convOpenAt(d),ok=new Set(),vi=new Set(),mk=mkey(d);
+  for(const v of Object.values(votos)){if(!v||!v.jogador)continue;const x=v.v&&v.v[d];if(x&&x.t>=opn&&x.t<=lim)ok.add(v.jogador);
+    if(Object.keys(v.v||{}).some(k=>k<=d))vi.add(v.jogador);
+    for(const f of Array.isArray(v.fora)?v.fora:[]){if(f&&f.de<=d)vi.add(v.jogador);if(f&&f.de<=d&&d<=f.ate&&f.t<=lim)ok.add(v.jogador)}}
+  for(const [k,c] of Object.entries(conv))for(const [n,x] of Object.entries((c&&c.manual)||{})){if(k<=d)vi.add(n);if(k===d&&x&&x.t<=lim)ok.add(n)}
+  for(const g of games)if(played(g)&&g.data<=d)for(const n of [...g.a,...g.b])vi.add(n);
+  const contas=new Set(Object.values(acessos).map(a=>a&&a.jogador).filter(Boolean));
+  return roster.filter(r=>(!r.desde||r.desde<=mk)&&(r.ativo!==false||(r.saida&&mk<r.saida))&&contas.has(r.nome)&&vi.has(r.nome)&&!ok.has(r.nome)).map(r=>r.nome)}
 
 
 /* ---------- bonecos animados (um por página) ---------- */
@@ -1496,17 +1508,20 @@ function luResult(t,date){const g=games.find(x=>x.data===date);if(!g)return null
   const gk=g.r==='V'?'a':'b';/* lado vencedor no registo do jogo */
   let k=gk;if(t.coletes&&g.coletes)k=(gk===g.coletes)?t.coletes:(t.coletes==='a'?'b':'a');/* alinha pelos coletes */
   return{k}}
+/* posição de cada jogador no campo (em % do campo + escala da perspetiva); ti=0 é a equipa de cima. Igual na app e na imagem */
+function luPos(tm,ti,date){const n=tm.L.length,rnd=seeded(date+tm.k);
+  const slots=LU_SLOTS.slice(0,Math.max(n,1));const rest=slots.slice(1);for(let i=rest.length-1;i>0;i--){const r=Math.floor(rnd()*(i+1));[rest[i],rest[r]]=[rest[r],rest[i]]}
+  const order=[slots[0],...rest];
+  return tm.L.map((nm,i)=>{const [,x,y]=order[i]||[0,.5,.5],top=ti===0;
+    const fx=top?1-x:x,fy=top?y*.47+.02:1-(y*.47+.02);return luPt(fx,fy)})}
 /* o: rascunho na página Equipas (sem animação de entrada, jogadores tocáveis para trocar, skill opcional) */
 function lineupHTML(t,date,o){
   LU_DATE=date;const res=o?null:luResult(t,date);const calm=!!o||matchMedia('(prefers-reduced-motion:reduce)').matches;
   const teams=[['a',t.a||[]],['b',t.b||[]]].map(([k,L])=>({k,L,col:t.coletes?t.coletes===k:null,win:res&&res.k?res.k===k:null}));
   teams.sort((x,y)=>(y.col?1:0)-(x.col?1:0));
   const lbl=tm=>eqNome(t.coletes,tm.k,t);
-  let j=0;const dots=teams.map((tm,ti)=>{const n=tm.L.length,rnd=seeded(date+tm.k);
-    const slots=LU_SLOTS.slice(0,Math.max(n,1));const rest=slots.slice(1);for(let i=rest.length-1;i>0;i--){const r=Math.floor(rnd()*(i+1));[rest[i],rest[r]]=[rest[r],rest[i]]}
-    const order=[slots[0],...rest];
-    return tm.L.map((nm,i)=>{const [,x,y]=order[i]||[0,.5,.5],top=ti===0;
-      const fx=top?1-x:x,fy=top?y*.47+.02:1-(y*.47+.02),[px,py,sc]=luPt(fx,fy);
+  let j=0;const dots=teams.map((tm,ti)=>{const pos=luPos(tm,ti,date);
+    return tm.L.map((nm,i)=>{const [px,py,sc]=pos[i];
       const tg=o?'button':'div',at=o?` type="button" data-k="${tm.k}" data-i="${i}" aria-label="${esc(nm)}: tocar para trocar"`:'',sk=o&&o.skill?o.skill(tm.k,i):null;
       return `<${tg}${at} class="lu-p ${tm.col?'co':'sc'}${tm.win===true?' win':tm.win===false?' lose':''}${o&&o.sel&&o.sel.k===tm.k&&o.sel.i===i?' sel':''}" style="left:${px.toFixed(2)}%;top:${py.toFixed(2)}%;z-index:${Math.round(py)};--s:${sc.toFixed(3)}"><div class="lu-b" style="animation-delay:${calm?0:(1.9+(j++)*.09).toFixed(2)}s"><span class="lu-d">${i===0?'C':''}</span><span class="lu-n">${esc(shortName(nm))}${sk!=null?`<small class="lu-sk">${sk}</small>`:''}</span></div></${tg}>`}).join('')}).join('');
   const d=dobj(date);
@@ -1518,7 +1533,7 @@ function lineupHTML(t,date,o){
     :res.empate?`<div class="lu-ft res dr"><div><small>RESULTADO FINAL</small>🤝 Empate entre as duas equipas</div></div>`
     :`<div class="lu-ft res ${wt.col===false?'sc':'co'}"><div><small>RESULTADO FINAL</small>🏆 Ganhou a ${lbl(wt)}</div></div>`;
   return `<div class="lu${calm?' calm':''}${o?' draft':''}"><div class="lu-hd"><div><b>${!res?'Os 7 de cada lado':res.canc?'Jogo cancelado':'Fim do jogo'}</b><span>${DIA[d.getDay()]}, ${fdt(date)} · 21:00</span></div><div class="lu-tv"><span>F<i>TV</i></span>${o?'<span class="l fim">PROPOSTA</span>':res?'<span class="l fim">FINAL</span>':'<span class="l">● EM DIRETO</span>'}</div></div>
-   <div class="lu-st">${luPitchSVG()}${dots}${banner}${ov}
+   <div class="lu-st">${luPitchSVG()}${dots}${banner}${ov}${res&&!res.canc&&!o?`<button class="btn shb ig lu-sh" aria-label="Partilhar no Instagram" title="Partilhar no Instagram" type="button" data-shcampo><svg class="shi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5M7 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:''}
     <div class="lu-splash" aria-hidden="true"><img src="assets/logo.webp" alt=""><b>${res?'Já temos o resultado final!':'Já temos o 7 inicial de cada equipa!'}</b></div></div>
    ${ft}</div>`;
 }
@@ -2391,6 +2406,11 @@ function cronica(g){const F=cronicaFactos(g);if(!F)return null;
     if(nos.length&&ok.length){t+=' ';t+=nos.length===1?pick([`Quem falhou foi o ${nos[0]}. Jura que tocou na opção errada sem querer.`,`O ${nos[0]} falhou e já culpa o ecrã do telemóvel.`,`O ${nos[0]} errou com uma convicção que impressiona.`]):nos.length<=5?pick([`Do outro lado, ${lista(nos)} falharam. Fica a dúvida se conhecem o grupo onde jogam.`,`${lista(nos)} erraram. Para a semana há mais, e o cábula não ajuda.`,`${lista(nos)} falharam em bloco. Pelo menos são consistentes.`]):pick([`${nos.length} falharam. A memória coletiva está pela hora da morte.`,`${nos.length} erraram. Era de escolha múltipla, convém lembrar.`])}
     if(tempo.length)t+=' '+(tempo.length===1?pick([`O ${tempo[0]} deixou acabar o tempo. Ainda deve estar a pensar.`,`O ${tempo[0]} carregou em «Começar» e foi buscar um café. Os dois minutos não esperaram.`]):pick([`${lista(tempo)} deixaram acabar o tempo. Os dois minutos passaram a voar.`,`${lista(tempo)} ficaram a olhar para o relógio até ele chegar a zero.`]));
     P3.push(t)}
+  /* quem não respondeu à convocatória a tempo: só gozo, sem perder pontos */
+  {const M=semResposta(g.data).map(sh);u=90;
+   if(M.length===1){const n=M[0];P3.push(pick([`O ${n} nem se deu ao trabalho de responder à convocatória. Dois botões, «Vou» e «Não vou», e mesmo assim foi difícil.`,`Convocatória sem resposta do ${n}. Consta que o telemóvel dele só abre o grupo do WhatsApp para mandar memes.`,`O ${n} deixou a convocatória a ler. Nem um «Não vou» por educação.`,`Ninguém sabe do ${n}: não respondeu à convocatória. Já foi pedido o alerta às autoridades.`,`O ${n} ignorou a convocatória com a frieza de um guarda-redes num penálti. Fica registado.`]))}
+   else if(M.length>1&&M.length<=5)P3.push(pick([`Não responderam à convocatória: ${lista(M)}. O botão «Vou» não morde, rapazes.`,`${lista(M)} deixaram a convocatória sem resposta. Diz que a rede em casa deles só apanha à quinta.`,`Prémio «visto às 23h59» para ${lista(M)}, que nem responderam à convocatória.`,`A convocatória ficou à espera de ${lista(M)}. Ainda está.`]));
+   else if(M.length>5)P3.push(pick([`${M.length} jogadores nem responderam à convocatória. Se isto fosse a tropa, era fim de semana no quartel para todos.`,`${M.length} sem resposta à convocatória. O administrador já pondera mandar convites em papel.`]))}
   if(F.atr.length)P3.push(F.atr.length>1?pick([`E a lista dos atrasados: ${lista(F.atr.map(sh))}. Menos um ponto para cada um e um despertador de Natal já encomendado.`,`Atrasados da noite: ${lista(F.atr.map(sh))}. Um ponto a menos e muita conversa para justificar.`]):pick([`Nota de rodapé para o ${sh(F.atr[0])}, que chegou atrasado e perde um ponto.`,`O ${sh(F.atr[0])} chegou atrasado: menos um ponto e muita explicação para dar no grupo.`,`O ${sh(F.atr[0])} chegou tarde e deixou um ponto à porta. A culpa foi do GPS, claro.`,`Um ponto a menos para o ${sh(F.atr[0])}, que chegou atrasado. Fica a dica: o jogo é às 21h, não às 21h e tal.`]));
   const fx=t=>t.replace(/\.\.(?!\.)/g,'.').replace(/\.:/g,':');return {titulo:fx(titulo),P:[P1,P2,P3].filter(x=>x.length).map(x=>fx(x.filter(Boolean).join(' '))).filter(Boolean)}}
 /* quiz da semana anterior ao jogo (fechou no domingo, por isso já não muda) */
@@ -2461,14 +2481,59 @@ async function imgTabela(){const S=standings(games,roster,MVP.win),L=S.list.filt
     x.textAlign='right';x.fillStyle=top?CV.red:CV.ink;x.font=`800 ${Math.round(rh*.55)}px ${BODY}`;x.fillText(s.pts,760,yy);
     x.font=`500 ${Math.round(rh*.48)}px ${BODY}`;x.fillStyle=CV.ink;[[s.J,850],[s.V,920],[s.E,980],[s.D,1030]].forEach(([t,X])=>x.fillText(t,X,yy));y+=rh});
   x.textAlign='center';x.fillStyle=CV.mute;x.font=`500 26px ${BODY}`;x.fillText('Futeboladas FC · fut7 à quinta',W/2,H-40);return c}
+/* campo do fim do jogo (como na Convocatória), equipa vencedora destacada — 1080×1920 (story do Instagram) */
+async function imgCampo(t,date){const W=1080,H=1920,[c,x]=await cvStart(W,H);x.fillStyle=CV.cream;x.fillRect(0,0,W,H);
+  LU_DATE=date;const d=dobj(date),res=luResult(t,date)||{};
+  await cvHeader(x,W,DIA[d.getDay()].replace(/^./,m=>m.toUpperCase())+', '+fdt(date)+' · 21h00');
+  const teams=[['a',t.a||[]],['b',t.b||[]]].map(([k,L])=>({k,L,col:t.coletes?t.coletes===k:null,win:res.k?res.k===k:null}));
+  teams.sort((p,q)=>(q.col?1:0)-(p.col?1:0));
+  const lbl=tm=>eqNome(t.coletes,tm.k,t),wi=res.k?teams.findIndex(tm=>tm.win):-1,wt=wi>=0?teams[wi]:null;
+  x.textAlign='center';x.fillStyle=CV.ink;x.font=`86px ${DISP}`;x.fillText('FIM DO JOGO',W/2,340);
+  /* campo */
+  const X0=50,Y0=385,PW=W-100,PH=1190,P=(px,py)=>[X0+px/100*PW,Y0+py/100*PH],Q=(u,v)=>{const [a,b]=luPt(u,v);return P(a,b)};
+  x.save();cvRound(x,X0,Y0,PW,PH,34);x.clip();{const g=x.createLinearGradient(0,Y0,0,Y0+PH);g.addColorStop(0,'#0d1a12');g.addColorStop(1,'#14301e');x.fillStyle=g;x.fillRect(X0,Y0,PW,PH)}
+  const poly=(pts,close)=>{x.beginPath();pts.forEach(([u,v],i)=>{const [a,b]=Q(u,v);i?x.lineTo(a,b):x.moveTo(a,b)});if(close)x.closePath()};
+  for(let i=0;i<12;i++){const a=i/12,b=(i+1)/12;poly([[0,a],[1,a],[1,b],[0,b]],true);x.fillStyle=i%2?'#2a7d43':'#2f8a4a';x.fill()}
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3.5;x.lineJoin='round';
+  poly([[0,0],[1,0],[1,1],[0,1]],true);x.stroke();poly([[0,.5],[1,.5]]);x.stroke();
+  poly(Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return[.5+.16*Math.cos(a),.5+.075*Math.sin(a)]}),true);x.stroke();
+  poly([[.26,0],[.26,.12],[.74,.12],[.74,0]]);x.stroke();poly([[.26,1],[.26,.88],[.74,.88],[.74,1]]);x.stroke();
+  poly([[.4,0],[.4,.04],[.6,.04],[.6,0]]);x.stroke();poly([[.4,1],[.4,.96],[.6,.96],[.6,1]]);x.stroke();
+  /* jogadores (de trás para a frente) */
+  const all=[];teams.forEach((tm,ti)=>{const pos=luPos(tm,ti,date);tm.L.forEach((nm,i)=>all.push({tm,nm,i,p:pos[i]}))});
+  all.sort((p,q)=>p.p[1]-q.p[1]);
+  for(const o of all){const [px,py,sc]=o.p,[cx,cy]=P(px,py),k=sc*2.55,r=12*k,co=o.tm.col,win=o.tm.win===true,lose=o.tm.win===false;
+    x.save();if(lose)x.globalAlpha=.72;
+    if(win){x.save();x.shadowColor='rgba(255,216,74,.95)';x.shadowBlur=30*k/2.5;x.beginPath();x.arc(cx,cy,r+6*k/2.5*1.6,0,Math.PI*2);x.fillStyle='#ffd84a';x.fill();x.restore()}
+    x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=8;x.shadowOffsetY=4;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=co?'#f2c200':'#c81d24';x.fill();x.restore();
+    x.lineWidth=2.2*k;x.strokeStyle='#fff';x.beginPath();x.arc(cx,cy,r-1.1*k,0,Math.PI*2);x.stroke();
+    if(o.i===0){x.fillStyle=co?'#2a2000':'#fff';x.font=`900 ${Math.round(11*k)}px Georgia, serif`;x.textAlign='center';x.fillText('C',cx,cy+4*k)}
+    const nm=(win?'🏆 ':'')+shortName(o.nm),fs=Math.round(14*k);x.font=`800 ${fs}px ${BODY}`;const tw=x.measureText(nm).width,bw=tw+14*k,bh=fs+9*k;
+    let bx=cx-bw/2;bx=Math.max(X0+8,Math.min(X0+PW-8-bw,bx));const by=cy+r+4*k;
+    x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=8;x.shadowOffsetY=3;cvRound(x,bx,by,bw,bh,5*k);x.fillStyle=co?'#1d1214':'#fff';x.fill();x.restore();
+    x.fillStyle=co?'#ffe066':'#1d1214';x.textAlign='left';x.fillText(nm,bx+7*k,by+bh/2+fs*.36);x.restore()}
+  if(wt){const top=wi===0,bt='🏆 VENCEDORES';x.font=`40px ${DISP}`;const bw=x.measureText(bt).width+48,bh=64,by=top?Y0+22:Y0+PH-22-bh;
+    x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14;x.shadowOffsetY=5;cvRound(x,X0+22,by,bw,bh,32);const g=x.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'#ffe27a');g.addColorStop(1,'#c9a04a');x.fillStyle=g;x.fill();x.restore();
+    x.fillStyle='#2a1a00';x.textAlign='left';x.fillText(bt,X0+46,by+bh/2+15)}
+  x.restore();
+  /* faixa do resultado */
+  const fy=Y0+PH+30,fh=150,bg=!wt?'#1d1214':wt.col?'#f2c200':'#c81d24',fg=wt&&wt.col?'#2a2000':'#fff';
+  cvRound(x,X0,fy,PW,fh,26);x.fillStyle=bg;x.fill();x.textAlign='center';x.fillStyle=fg;
+  x.font=`800 28px ${BODY}`;x.globalAlpha=.8;x.fillText('RESULTADO FINAL',W/2,fy+52);x.globalAlpha=1;
+  const rt=wt?'🏆 Ganhou a '+lbl(wt):'🤝 Empate entre as duas equipas';cvFit(x,rt,PW-60,62,DISP);x.fillText(rt,W/2,fy+122);
+  /* MVP, se já fechou */
+  const g=games.find(z=>z.data===date),mv=g?MVP.win[g.id]||[]:[],m=g&&MVP.by[g.id];
+  if(mv.length&&m&&!m.open){x.fillStyle=CV.gold;cvFit(x,'🏆 MVP: '+mv.map(shortName).join(' e ')+' · '+m.max+' votos',W-120,38,BODY,'700');x.fillText('🏆 MVP: '+mv.map(shortName).join(' e ')+' · '+m.max+' votos',W/2,fy+fh+62)}
+  x.textAlign='center';x.fillStyle=CV.mute;x.font=`500 26px ${BODY}`;x.fillText('Futeboladas FC · '+(campo.nome||'FUT7 Palmeira'),W/2,H-40);return c}
 async function partilharImg(c,nome,texto){
   const b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return note('Não foi possível criar a imagem.');
   const f=new File([b],nome,{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:texto||''})}catch(x){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);note('Imagem guardada. Partilha-a no WhatsApp.')}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-shg],[data-shtab],[data-shconv]');if(!b)return;e.preventDefault();b.disabled=true;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-shg],[data-shtab],[data-shconv],[data-shcampo]');if(!b)return;e.preventDefault();b.disabled=true;
   try{if(b.dataset.shg){const g=games.find(x=>x.id===b.dataset.shg);if(g)await partilharImg(await imgJogo(g),'futeboladas-'+g.data+'.png')}
     else if(b.dataset.shtab!==undefined)await partilharImg(await imgTabela(),'futeboladas-tabela.png')
+    else if(b.dataset.shcampo!==undefined){const t=eqEfetivas(cdate);if(t&&t.a)await partilharImg(await imgCampo(t,cdate),'futeboladas-campo-'+cdate+'.png','Fim do jogo nas Futeboladas ⚽ #Futeboladas')}
     else{const t=eqEfetivas(cdate);if(t&&t.a)await partilharImg(await imgJogo({data:cdate,a:t.a,b:t.b,coletes:t.coletes,modo:'auto'}),'futeboladas-equipas-'+cdate+'.png')}}
   finally{b.disabled=false}});
 /* ---------- Wrapped: o ano de cada jogador (ano civil), em dezembro e até 6 de janeiro, imagem de story 1080×1920 ---------- */
