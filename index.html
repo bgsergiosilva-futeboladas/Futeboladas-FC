@@ -640,6 +640,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </div>
 <div data-ct="gestao" class="hide" style="margin-top:14px">
 <div class="row hide" id="cadmnote" style="margin:0 2px 14px;gap:10px;align-items:center;flex-wrap:nowrap"><p class="tag" style="margin:0;flex:1">As equipas já estão publicadas: os jogadores só veem o separador Jogo.</p><button class="btn pri" id="cavisar" type="button" style="flex:none">Avisar convocados</button></div>
+<div class="card hide" id="cpv" style="margin-bottom:14px;border-color:var(--gold)"></div>
 <details class="card hide" id="ccanc" style="margin-bottom:14px;border-color:#c0392b"><summary style="cursor:pointer;font-weight:600;min-height:32px">❌ Cancelar as equipas</summary>
 <p class="tag" style="margin:8px 0 0">Retira as equipas publicadas. O jogo e as inscrições continuam; depois fazes as equipas de novo em Equipas e voltas a publicar. Os jogadores veem o aviso com a razão e os convocados recebem uma notificação.</p>
 <label for="ccm">Razão (os jogadores veem)</label><input type="text" id="ccm" maxlength="140" placeholder="Ex.: equipas desequilibradas, faltou um guarda-redes">
@@ -1059,8 +1060,8 @@ function trocasJogo(g){const t=(conv[g.data]||{}).equipas;if(!t||t.modo!=='auto'
   const sw=!!(t.coletes&&g.coletes&&t.coletes!==g.coletes),A=sw?t.bn:t.an,B=sw?t.an:t.bn;/* A/B publicados alinhados com g.a/g.b */
   const ab=A.filter(n=>n!==SUB&&g.b.includes(n)),ba=B.filter(n=>n!==SUB&&g.a.includes(n));
   if(!ab.length&&!ba.length)return null;const AL=sw?t.b:t.a,BL=sw?t.a:t.b;return{A,B,ab,ba,AL:Array.isArray(AL)?AL:A,BL:Array.isArray(BL)?BL:B}}
-function aprendido(){const aj={},info={},trocas=[],can={};
-  const G=games.filter(g=>played(g)&&g.modo==='auto'&&Array.isArray(g.a)).sort((a,b)=>a.data<b.data?-1:1);
+function aprendido(ate){const aj={},info={},trocas=[],can={};
+  const G=games.filter(g=>played(g)&&g.modo==='auto'&&Array.isArray(g.a)&&(!ate||g.data<ate)).sort((a,b)=>a.data<b.data?-1:1);
   /* substitutos com nome: a mesma pessoa em jogos diferentes junta-se numa só chave «Substituto · Nome» (grafia da 1.ª vez) */
   const key=n=>{n=String(n);if(!n.startsWith(SUBP))return n;const k=nk(n);return can[k]||(can[k]=n)};
   const add=(n,v,k)=>{if(!n||n===SUB)return;n=key(n);aj[n]=(aj[n]||0)+v;const x=info[n]||(info[n]={t:0,j:0});x[k]++};
@@ -1631,10 +1632,46 @@ function renderConv(){
    /* equipas canceladas e ainda não republicadas: aviso com a razão no topo do Jogo */
    const ec=!t&&!fimJ&&(conv[cdate]||{}).eqCanc;$('ceqc').classList.toggle('hide',!ec);
    if(ec)$('ceqc').innerHTML=`<div class="sjav"><span class="sj-i" aria-hidden="true">❌</span><div><b>As equipas foram canceladas</b><p>${esc(ec.motivo||'')}</p><span class="tag" style="margin:0">Canceladas por ${esc(ec.por||'?')} · ${cancHora(ec.t)}. O jogo mantém-se: as equipas vão ser refeitas.</span></div></div>`}
+  renderPrev(t,cdate);
   if(!t||t.modo==='capitaes')delete $('cteams').dataset.k;
   if(t&&t.modo==='capitaes'){$('cteams').innerHTML=`<h2 style="margin-top:0">Capitães sorteados</h2><p class="tag" style="margin:0 0 8px">Os dois capitães escolhem as equipas. O capitão da equipa vencedora ganha 1 ponto extra.</p><div class="pitch">${[[eqNome(t.coletes,'a',{a:[t.capA]}),t.capA,'a'],[eqNome(t.coletes,'b',{b:[t.capB]}),t.capB,'b']].map(([l,c,k])=>`<div class="side" style="${t.coletes===k?'border-color:var(--gold)':''}"><h3>${l}<span class="bib ${t.coletes===k?'on':''}">${t.coletes===k?'De coletes':'Sem coletes'}</span></h3><p class="big" style="margin:0">${esc(c)}<span class="cap">C</span></p></div>`).join('')}</div>`}
   else if(t){const g0=games.find(x=>x.data===cdate)||{},k=cdate+'|'+JSON.stringify(t)+'|'+(g0.r||'')+(g0.cancelado?'c':'')+(g0.coletes||'');if($('cteams').dataset.k!==k){$('cteams').dataset.k=k;$('cteams').innerHTML=lineupHTML(t,cdate)}}
 }
+/* ---------- previsão do vencedor (só o admin vê) ----------
+   força de cada jogador = skill que o admin deu + ajuste aprendido com os resultados ANTERIORES a esse jogo (aprendido(data); substitutos com nome usam o deles,
+   «Substituto» sem nome conta como a média da equipa). Probabilidade = logística da diferença de força; PV_K afinado nos 25 jogos
+   de jun–dez 2026 (melhor ajuste ≈0,15 por ponto de skill). Limitada a 10–90%: com tão poucos jogos nunca há certezas. Empates não entram. */
+const PV_K=.15;
+/* ajuste aprendido só com os jogos antes de d (assim a previsão não muda depois do resultado e o histórico não usa o futuro) */
+let pvC={k:'',m:{}};
+function pvAj(d){const k=games.length+'|'+JSON.stringify(skills.jog||{})+JSON.stringify(skills.subs||{})+'|'+games.map(g=>g.data+(g.r||'')).join();
+  if(pvC.k!==k)pvC={k,m:{}};return pvC.m[d]||(pvC.m[d]=aprendido(d).aj)}
+const pvAjOf=(aj,n)=>{const k=nk(n),e=Object.entries(aj).find(([x])=>nk(x)===k);return e?e[1]:0};
+function pvRat(n,d){n=String(n);if(n===SUB)return null;const aj=pvAj(d);
+  if(n.startsWith(SUBP)){const nm=n.slice(SUBP.length),v=subSk(d,{nome:nm});return okSk(v)?v+pvAjOf(aj,n):null}
+  return skillOf(n)+(aj[n]||0)}
+function pvTot(L,d){const v=(L||[]).map(n=>pvRat(n,d)),k=v.filter(x=>x!=null),av=k.length?k.reduce((x,y)=>x+y,0)/k.length:SKDEF;return v.reduce((s,x)=>s+(x==null?av:x),0)}
+const pvP=(A,B,d)=>Math.min(.9,Math.max(.1,1/(1+Math.exp(-PV_K*(pvTot(A,d)-pvTot(B,d))))));
+/* como teria corrido nos jogos já feitos (com as skills de hoje, por isso um pouco otimista; o ajuste aprendido só usa os jogos anteriores) */
+function pvHist(ate){const out=[];
+  for(const g of games.filter(g=>played(g)&&(g.r==='V'||g.r==='D')&&Array.isArray(g.a)&&Array.isArray(g.b)&&g.data<ate).sort((x,y)=>x.data<y.data?-1:1)){
+    const L=ladosComNomes(g),p=pvP(L.a,L.b,g.data);if(Math.abs(p-.5)<.005)continue;
+    const fa=p>.5,ok=fa===(g.r==='V');out.push({d:g.data,pf:fa?p:1-p,ok})}
+  return out}
+function renderPrev(t,date){const box=$('cpv');const pode=isAdm()&&t&&t.modo==='auto'&&Array.isArray(t.a)&&Array.isArray(t.b)&&skOk;
+  box.classList.toggle('hide',!pode);if(!pode)return;
+  const pa=pvP(t.a,t.b,date),fa=pvTot(t.a,date),fb=pvTot(t.b,date),res=luResult(t,date);
+  const L=[['a',pa,fa],['b',1-pa,fb]].sort((x,y)=>(t.coletes===y[0]?1:0)-(t.coletes===x[0]?1:0));
+  const fav=Math.abs(pa-.5)<.05?null:pa>.5?'a':'b',pct=v=>Math.round(v*100)+'%',n1=v=>v.toFixed(1).replace('.',',');
+  const bar=([k,p,f])=>{const co=t.coletes?t.coletes===k:k==='a';return `<div style="margin:8px 0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(eqNome(t.coletes,k,t))}</b><span><b style="font-size:18px">${pct(p)}</b> <span class="tag" style="margin:0">força ${n1(f)}</span></span></div>
+    <div style="height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px"><div style="height:100%;width:${(p*100).toFixed(1)}%;background:${co?'#f2c200':'#c81d24'}"></div></div></div>`};
+  const H=pvHist(date),ac=H.filter(x=>x.ok).length,cl=H.filter(x=>x.pf>=.6),acl=cl.filter(x=>x.ok).length;
+  const fim=res&&!res.canc?(res.empate?'Acabou empatado: a previsão não conta.':fav?(res.k===fav?'✅ A previsão acertou: ganhou o favorito.':'❌ A previsão falhou: ganhou quem tinha menos hipóteses.'):'Era um jogo equilibrado; ganhou a '+esc(eqNome(t.coletes,res.k,t))+'.'):'';
+  box.innerHTML=`<h2 style="margin:0 0 2px">🔮 Previsão do jogo</h2><p class="tag" style="margin:0 0 4px">Só tu vês isto. ${fav?'Favorita: <b>'+esc(eqNome(t.coletes,fav,t))+'</b>.':'Jogo equilibrado, sem favorito claro.'}</p>
+    ${L.map(bar).join('')}
+    ${fim?`<p style="margin:8px 0 0">${fim}</p>`:''}
+    <p class="tag" style="margin:10px 0 0">Com base no skill de cada jogador e no que a app aprendeu com os resultados. ${H.length?`Nos ${H.length} jogos anteriores, o favorito ganhou ${ac} (${pct(ac/H.length)})${cl.length?`; quando dava 60% ou mais, ganhou ${acl} de ${cl.length}`:''}. Conta com as skills de hoje, por isso o histórico é um pouco otimista.`:''}</p>
+    ${H.length?`<p class="tag" style="margin:6px 0 0">Últimos jogos: ${H.slice(-5).reverse().map(x=>`${fdtc(x.d)} ${x.ok?'✅':'❌'} ${pct(x.pf)}`).join(' · ')}</p>`:''}`}
 /* ---------- admin: quem recebeu os avisos das equipas (notif_log.det, só o admin lê) ---------- */
 const REC_TIPO={pub:'Equipas publicadas',man:'Avisar convocados',lem:'Lembrete no dia do jogo'};
 async function loadRec(){const box=$('crecb');if(!box||!isAdm()||!window.SB)return;const d=cdate;
