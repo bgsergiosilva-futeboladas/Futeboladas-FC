@@ -531,9 +531,15 @@ if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
     const { data: dn } = await sb.from("donos").select("user_id");
     const donos = (dn || []).map((d: Any) => d.user_id);
     const papeis = (uid: string) => { const a = D.acessos[uid] || {}; const q = Array.isArray(a.papeis) ? [...a.papeis] : a.papel ? [a.papel] : []; if (donos.includes(uid)) q.push("admin"); return q; };
-    const para = [...new Set([...Object.keys(D.acessos), ...donos])].filter((uid) => uid !== u.user.id && papeis(uid).some((x: string) => x === "admin" || x === "apontador"));
+    const para = [...new Set([...Object.keys(D.acessos), ...donos])].filter((uid) => uid !== u.user.id && !(p.doc.adm && (D.acessos[uid] || {}).jogador === p.doc.nome) && papeis(uid).some((x: string) => x === "admin" || x === "apontador"));
     const P = presenca(D, p.alvo);
-    const n = await enviar(sb, para, { title: "↩️ Desistência", body: `${p.doc.nome} mudou para “Não vou” no jogo de quinta, ${fdt(p.alvo)}. Vão ${P.go.length} de ${MAXJ}.`, url: "/#convocatoria" });
+    const mot = p.doc.motivo ? ` Motivo: ${String(p.doc.motivo).slice(0, 120)}` : "";
+    let n = await enviar(sb, para, { title: "↩️ Desistência", body: p.doc.adm ? `O administrador tirou o ${p.doc.nome} da convocatória de quinta, ${fdt(p.alvo)}.${mot} Vão ${P.go.length} de ${MAXJ}.` : `${p.doc.nome} mudou para “Não vou” no jogo de quinta, ${fdt(p.alvo)}.${mot} Vão ${P.go.length} de ${MAXJ}.`, url: "/#convocatoria" });
+    // o admin tirou o jogador: o próprio jogador é avisado, com o motivo
+    if (p.doc.adm && papeis(u.user.id).includes("admin")) {
+      const dele = Object.keys(D.acessos).filter((uid) => uid !== u.user.id && (D.acessos[uid] || {}).jogador === p.doc.nome);
+      if (dele.length) n += await enviar(sb, dele, { title: "❌ Convocatória cancelada", body: `O administrador cancelou a tua convocatória para quinta, ${fdt(p.alvo)}.${mot}`, url: "/#convocatoria" });
+    }
     await sb.from("notif_log").update({ n }).eq("chave", `desist|${body.desistencia}`);
     return json({ enviados: n });
   }
