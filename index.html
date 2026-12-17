@@ -1321,7 +1321,7 @@ $('f').addEventListener('submit',async e=>{
     /* nomes dos substitutos (os do registo anterior ou os das equipas publicadas), para o skill deles continuar de jogo para jogo */
     {const cur=editId&&games.find(g=>g.id===editId),S=subsJogo({...doc,...(cur&&cur.sn?{sn:cur.sn}:{})});if(S.a.length||S.b.length)doc.sn=S}
     /* quem disse que ia e desistiu antes do jogo (para a crónica): só o admin e os apontadores leem as desistências, por isso fica gravado no jogo */
-    {const cur=editId&&games.find(g=>g.id===editId),des=desistentes(data,[...a,...b],cur&&cur.des);if(des.length)doc.des=des}
+    {const cur=editId&&games.find(g=>g.id===editId),des=desistentes(data,[...a,...b],cur&&cur.des);if(des.length){doc.des=des;const M={...((cur&&cur.desm)||{}),...motivosDes(data)},dm={};for(const n of des)if(M[n])dm[n]=M[n];if(Object.keys(dm).length)doc.desm=dm}}
     const fg={a,b,modo},rt=r==='E'?'Empate':r==='V'?'Ganhou a '+eqNome(fCol,'a',fg):'Ganhou a '+eqNome(fCol,'b',fg),at=doc.atr.length?'\nAtrasados: '+doc.atr.join(', '):'';
     if(!confirm('Confirmas as equipas e o resultado?\n\n'+eqNome(fCol,'a',fg)+': '+a.join(', ')+'\n'+eqNome(fCol,'b',fg)+': '+b.join(', ')+'\nResultado: '+rt+at+''+(editId&&(games.find(g=>g.id===editId)||{}).r?'\n\nEste jogo já tinha resultado confirmado. Como administrador podes alterá-lo.':'\n\nDepois de gravar já não é possível alterar (só o administrador).')))return;
   }
@@ -1335,6 +1335,14 @@ $('f').addEventListener('submit',async e=>{
   }
 });
 
+/* desistência de quem já estava convocado: a justificação é obrigatória (fica na crónica). null = cancelou */
+function pedeMotivo(nome,proprio){let q=proprio?'Estavas convocado. Porque é que desistes?\n\n(A justificação é obrigatória e pode aparecer na crónica do jogo.)':'Motivo da desistência do '+nome+'?\n\n(Obrigatório. Pode aparecer na crónica do jogo.)';
+  for(;;){const m=prompt(q);if(m===null)return null;const t=m.replace(/\s+/g,' ').trim().slice(0,120);if(t)return t;q='A justificação é obrigatória. Escreve o motivo (ou Cancelar para não desistir).'}}
+async function registaDesist(d,nome,motivo){const id='d'+Date.now()+Math.random().toString(36).slice(2,6),doc={nome};if(motivo)doc.motivo=motivo;
+  if(await save('propostas/'+id,{tipo:'desistencia',alvo:d,doc,por:me.id,autor:myPlayer()||'',t:Date.now(),estado:'aviso'}))
+    try{window.SB&&window.SB.functions.invoke('notificar',{body:{desistencia:id}}).catch(()=>{})}catch(x){}}
+/* justificações dadas nas desistências de uma data (a mais recente de cada jogador) */
+function motivosDes(data){const o={};for(const p of Object.values(propostas).filter(p=>p.tipo==='desistencia'&&p.alvo===data&&p.doc&&p.doc.motivo).sort((x,y)=>x.t-y.t))o[p.doc.nome]=p.doc.motivo;return o}
 /* desistências de uma data (propostas 'desistencia'), sem quem acabou por jogar ou voltou a dizer que ia */
 function desistentes(data,jogou,antes){const P=presence(data),out=[];
   const L=Object.values(propostas).filter(p=>p.tipo==='desistencia'&&p.alvo===data&&p.doc&&p.doc.nome).sort((x,y)=>x.t-y.t).map(p=>p.doc.nome);
@@ -1592,7 +1600,7 @@ function renderConv(){
   $('cnon').textContent=P.no.length;$('cnonen').textContent=P.none.length;$('cno').closest('.card').classList.toggle('hide',fimJ);
   const ds=isApo()?Object.values(propostas).filter(p=>p.tipo==='desistencia'&&p.alvo===cdate).sort((a,b)=>b.t-a.t):[];
   $('cdesist').classList.toggle('hide',!ds.length||fimJ);
-  $('cdesist').innerHTML=ds.length?`<h2 style="margin:0 0 6px">↩️ Desistências (${ds.length})</h2><p class="tag" style="margin:0 0 6px">Disseram que iam e depois mudaram para “Não vou”. Só o administrador e os apontadores veem isto.</p><ul class="plist">${ds.map(p=>`<li><span><b>${esc(p.doc.nome)}</b></span><span class="tag" style="margin:0">${new Date(p.t).toLocaleString('pt-PT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'';
+  $('cdesist').innerHTML=ds.length?`<h2 style="margin:0 0 6px">↩️ Desistências (${ds.length})</h2><p class="tag" style="margin:0 0 6px">Disseram que iam e depois mudaram para “Não vou”. Só o administrador e os apontadores veem isto.</p><ul class="plist">${ds.map(p=>`<li><span><b>${esc(p.doc.nome)}</b>${p.doc.motivo?'<br><span class="tag" style="margin:0">«'+esc(p.doc.motivo)+'»</span>':''}</span><span class="tag" style="margin:0">${new Date(p.t).toLocaleString('pt-PT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></li>`).join('')}</ul>`:'';
   const t=eqEfetivas(cdate);
   $('cteams').classList.toggle('hide',!t);
   {const k=t&&Array.isArray(t.a)&&!fimJ?classico(t.a,t.b):null;$('cclass').classList.toggle('hide',!k);$('cclass').innerHTML=classicoTxt(k)}
@@ -1735,12 +1743,11 @@ $('cfora').addEventListener('click',async e=>{const b=e.target.closest('button')
   /* jogos com a convocatória aberta onde estava confirmado: passa a desistência (avisa admin e lista de espera) */
   const afet=[];for(let d=nextThu(de);d<=ate;d=addD(d,7)){const P=presence(d);if(!convNotOpen(d)&&!convClosed(d)&&P.map[mp]&&P.map[mp].vai)afet.push(d)}
   if(afet.length&&!confirm('Estavas confirmado no jogo de '+afet.map(fdt).join(', ')+'. Ao marcar a ausência sais da convocatória. Continuar?'))return;
+  const afetC=afet.filter(d=>presence(d).go.includes(mp));let motF='';if(afetC.length&&(motF=pedeMotivo(mp,true))===null)return;
   b.disabled=true;err();const fora=[...L,{de,ate,t:Date.now()}];
   if(!await save('votos/'+me.id,{...cur,jogador:mp,v:cur.v||{},fora})){b.disabled=false;return}
   votos[me.id]={...cur,jogador:mp,fora};foraForm=false;foraSel={de:'',ate:''};note('Ausência marcada: '+foraTxt({de,ate})+'.');
-  for(const d of afet){pingEspera(d);const id='d'+Date.now()+Math.random().toString(36).slice(2,6);
-    if(await save('propostas/'+id,{tipo:'desistencia',alvo:d,doc:{nome:mp},por:me.id,autor:mp,t:Date.now(),estado:'aviso'}))
-      try{window.SB&&window.SB.functions.invoke('notificar',{body:{desistencia:id}}).catch(()=>{})}catch(x){}}
+  for(const d of afet){pingEspera(d);await registaDesist(d,mp,afetC.includes(d)?motF:'')}
   renderConv()});
 $('cprev').addEventListener('click',()=>{cAuto=false;cdate=addD(cdate||convDefault(),-7);renderConv()});
 $('cnext').addEventListener('click',()=>{cAuto=false;cdate=addD(cdate||convDefault(),7);renderConv()});
@@ -1756,22 +1763,23 @@ $('mine').addEventListener('click',async e=>{
     const c=conv[cdate]||{};if(isAdm()&&c.manual&&c.manual[myPlayer()]){const man={...c.manual};delete man[myPlayer()];await save('conv/'+cdate,{...c,manual:man})}
     pingEspera(cdate);note('Resposta retirada.');return}
   if(convClosed(cdate)){if(!isAdm()){renderConv();return note('A convocatória já fechou (quarta às 23:59).')}
-    const c=conv[cdate]||{},man={...(c.manual||{})};man[myPlayer()]={vai:b.dataset.v==='1',t:Date.now(),adm:true};if(await save('conv/'+cdate,{...c,manual:man})){conv[cdate]={...c,manual:man};pingEspera(cdate);if(b.dataset.v==='1')avisoEspera(cdate)}return}
+    const P0=presence(cdate),eu=myPlayer(),sai=b.dataset.v==='0'&&P0.go.includes(eu);let mot='';if(sai&&(mot=pedeMotivo(eu,true))===null)return;
+    const c=conv[cdate]||{},man={...(c.manual||{})};man[eu]={vai:b.dataset.v==='1',t:Date.now(),adm:true};if(await save('conv/'+cdate,{...c,manual:man})){conv[cdate]={...c,manual:man};pingEspera(cdate);if(b.dataset.v==='1')avisoEspera(cdate);if(sai)await registaDesist(cdate,eu,mot)}return}
   const cur=votos[me.id]||{},v={...(cur.v||{})},antes=presence(cdate).map[myPlayer()];v[cdate]={vai:b.dataset.v==='1',t:Date.now()};
   if(antes&&antes.vai===(b.dataset.v==='1'))return;   /* já estava assim */
+  const conv0=b.dataset.v==='0'&&antes&&antes.vai&&presence(cdate).go.includes(myPlayer());let mot='';if(conv0&&(mot=pedeMotivo(myPlayer(),true))===null)return;
   b.disabled=true;const ok=await save('votos/'+me.id,{...cur,jogador:myPlayer(),v});b.disabled=false;
   if(ok){votos[me.id]={...cur,jogador:myPlayer(),v};pingEspera(cdate);if(b.dataset.v==='1')avisoEspera(cdate);
     /* mudou de "Vou" para "Não vou": fica o aviso na app e o admin e os apontadores são notificados */
-    if(antes&&antes.vai&&b.dataset.v==='0'){const id='d'+Date.now()+Math.random().toString(36).slice(2,6);
-      if(await save('propostas/'+id,{tipo:'desistencia',alvo:cdate,doc:{nome:myPlayer()},por:me.id,autor:myPlayer()||'',t:Date.now(),estado:'aviso'}))
-        try{window.SB&&window.SB.functions.invoke('notificar',{body:{desistencia:id}}).catch(()=>{})}catch(x){}}}
+    if(antes&&antes.vai&&b.dataset.v==='0')await registaDesist(cdate,myPlayer(),mot)}
 });
 $('v-convocatoria').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-m]');if(!b||!isAdm())return;
   if(convNotOpen(cdate)){renderConv();return note('As inscrições para este jogo ainda não abriram.')}
   if(games.some(x=>x.data===cdate&&(x.r||x.cancelado))){renderConv();return note('O jogo já terminou: quem jogou está no registo do jogo, em Jogos.')}
-  const c=conv[cdate]||{},man={...(c.manual||{})};man[b.dataset.m]={vai:b.dataset.x==='1',t:Date.now(),adm:true};
-  if(await save('conv/'+cdate,{...c,manual:man}))pingEspera(cdate);
+  const n=b.dataset.m,sai=b.dataset.x==='0'&&presence(cdate).go.includes(n);let mot='';if(sai&&(mot=pedeMotivo(n,n===myPlayer()))===null)return;
+  const c=conv[cdate]||{},man={...(c.manual||{})};man[n]={vai:b.dataset.x==='1',t:Date.now(),adm:true};
+  if(await save('conv/'+cdate,{...c,manual:man})){pingEspera(cdate);if(sai)await registaDesist(cdate,n,mot)}
 });
 /* ---------- admin: dias sem jogo ---------- */
 function renderSemJogo(){if(!isAdm())return;
@@ -2320,7 +2328,7 @@ function cronicaFactos(g){if(!g||!played(g))return null;
     if(novas.length)F.conq.push([n,novas,depois])}
   const before=standings(games.filter(x=>played(x)&&x.data<g.data),roster,MVP.win).list[0],after=standings(games.filter(x=>played(x)&&x.data<=g.data),roster,MVP.win).list[0];
   if(before&&after&&before.nome!==after.nome&&after.pts>0)F.lider=after.nome;
-  F.atr=(g.atr||[]).filter(n=>n!==SUB);F.des=(g.des||[]).filter(n=>n!==SUB&&!sideOf(g,n));F.i=i;F.mes=+g.data.slice(5,7);
+  F.atr=(g.atr||[]).filter(n=>n!==SUB);F.des=(g.des||[]).filter(n=>n!==SUB&&!sideOf(g,n));F.desm=g.desm||{};F.i=i;F.mes=+g.data.slice(5,7);
   F.jornada=games.filter(x=>played(x)&&x.data<=g.data).length;
   if(F.w&&before&&F.jornada>=4&&g[F.l].includes(before.nome))F.liderCaiu=before.nome;
   /* capitão vencedor: vingança (perdeu da última vez que foi capitão) e registo como capitão */
@@ -2392,8 +2400,11 @@ function cronica(g){const F=cronicaFactos(g);if(!F)return null;
     P3.push(pick(['Medalhas novas no peito: ','Para a vitrine: ','Conquistas desbloqueadas: '])+lista(fr)+'.')}
   /* quem disse que vinha e desistiu: uma boca de balneário, sem maldade (ponto fixo da rotação: não muda com o MVP nem com as conquistas) */
   u=60;
-  const des=F.des.map(sh);
-  if(des.length===1){const n=des[0];P3.push(pick([`Uma palavra para o ${n}, que disse que vinha e depois desistiu. A desculpa oficial ainda está a ser redigida.`,`O ${n} carregou no «Vou» e depois no «Não vou». Fontes próximas falam numa lesão grave no dedo do telemóvel.`,`Desistência da semana: o ${n}. O sofá agradece a companhia.`,`O ${n} estava confirmado e mudou de ideias. Consta que a sogra marcou jantar à última hora.`,`O ${n} confirmou, desconfirmou e ficou em casa. Ninguém perguntou por ele, mas fica registado.`,`O ${n} desistiu a meio da semana. Diz que foi trabalho; o grupo diz que foi medo.`]))}
+  const des=F.des.map(sh),mo=n=>{const m=String(F.desm[n]||'').trim().replace(/[.!…\s]+$/,'');return m?'«'+m+'»':''},comM=F.des.filter(n=>mo(n));
+  if(comM.length===1&&des.length===1){const n=sh(comM[0]),m=mo(comM[0]);P3.push(pick([`O ${n} desistiu. Justificação oficial: ${m}. O júri ainda está a deliberar se aceita.`,`Desistência da semana: o ${n}, com o motivo ${m}. Já há quem peça atestado médico.`,`O ${n} estava convocado e saiu com esta: ${m}. Fica registado, para memória futura e para gozo eterno.`,`${m}: foi esta a desculpa do ${n} para faltar. O grupo deu nota 3 em 10 à criatividade.`,`O ${n} não veio porque ${m}. Acreditamos todos, claro. Claro.`,`Motivo apresentado pelo ${n} para desistir: ${m}. Em Palmeira ainda se ouvem as gargalhadas.`]))}
+  else if(comM.length>=1&&des.length<=4){const L=F.des.map(n=>mo(n)?`o ${sh(n)} (${mo(n)})`:`o ${sh(n)} (sem desculpa, pelo menos é honesto)`);
+    P3.push(pick([`Desculpas da semana: ${lista(L)}. Uma comissão independente vai avaliar a originalidade.`,`Os desistentes e as suas razões: ${lista(L)}. Quem acreditar em todas paga a próxima rodada.`,`Para memória futura ficam os desistentes ${lista(L)}. A criatividade está em alta, a presença nem por isso.`]))}
+  else if(des.length===1){const n=des[0];P3.push(pick([`Uma palavra para o ${n}, que disse que vinha e depois desistiu. A desculpa oficial ainda está a ser redigida.`,`O ${n} carregou no «Vou» e depois no «Não vou». Fontes próximas falam numa lesão grave no dedo do telemóvel.`,`Desistência da semana: o ${n}. O sofá agradece a companhia.`,`O ${n} estava confirmado e mudou de ideias. Consta que a sogra marcou jantar à última hora.`,`O ${n} confirmou, desconfirmou e ficou em casa. Ninguém perguntou por ele, mas fica registado.`,`O ${n} desistiu a meio da semana. Diz que foi trabalho; o grupo diz que foi medo.`]))}
   else if(des.length>1&&des.length<=4)P3.push(pick([`Menção honrosa para os desistentes da semana: ${lista(des)}. Disseram que vinham, mas o sofá foi mais convincente.`,`${lista(des)} disseram «Vou» e depois evaporaram-se. Já foi aberto um inquérito no grupo.`,`Os desistentes de serviço: ${lista(des)}. Prometeram vir com a mesma convicção com que se promete ir ao ginásio em janeiro.`,`Lista dos que fugiram à chamada: ${lista(des)}. Consta que houve um surto de constipações repentinas.`]));
   else if(des.length>4)P3.push(pick([`${des.length} desistências esta semana. Se isto fosse a tropa, havia castigo para todos.`,`${des.length} jogadores disseram que vinham e depois arranjaram melhor programa. A convocatória agradece o exercício de paciência.`]));
   /* quiz da semana anterior (já fechado no domingo): quem acertou e quem falhou */
