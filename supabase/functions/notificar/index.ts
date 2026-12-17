@@ -493,7 +493,7 @@ if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
     const e = (D.conv[data] || {}).equipas;
     if (!e) return json({ erro: "sem equipas" }, 400);
     // uma vez por cada versão das equipas (se forem republicadas diferentes, avisa que mudaram)
-    const assin = JSON.stringify([e.a, e.b, e.capA, e.capB, e.coletes]);
+    const assin = JSON.stringify([e.a, e.b, e.capA, e.capB, e.coletes, ((D.conv[data] || {}).eqCanc || {}).t || 0]); // republicadas depois de canceladas: avisa outra vez
     let h = 0; for (let i = 0; i < assin.length; i++) h = (h * 31 + assin.charCodeAt(i)) | 0;
     const { data: ant } = await sb.from("notif_log").select("chave").like("chave", `equipas-pub|${data}|%`);
     const forcar = !!body.forcar; // botão "Avisar convocados": envia sempre, sem mexer nas equipas
@@ -509,6 +509,32 @@ if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
     const n = await enviar(sb, para, { title: (!forcar && ant && ant.length ? "Equipas atualizadas para o jogo " : "Equipas para o jogo ") + dia + " ⚽", body: corpo, url: "/#convocatoria" }, det);
     await sb.from("notif_log").update({ n, det }).eq("chave", chave);
     return json({ enviados: n, det });
+  }
+
+  // admin/apontador cancelou as equipas publicadas: tira o pré-registo do jogo e avisa os convocados com a razão
+  if (body.eqcanc) {
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer /i, "");
+    const { data: u } = await sb.auth.getUser(token);
+    if (!u || !u.user) return json({ erro: "sessão inválida" }, 401);
+    const data = String(body.eqcanc);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return json({ erro: "data inválida" }, 400);
+    const D = await carregar(sb);
+    const { data: dn } = await sb.from("donos").select("user_id");
+    const donos = (dn || []).map((d: Any) => d.user_id);
+    const a = D.acessos[u.user.id] || {}, pp = Array.isArray(a.papeis) ? a.papeis : a.papel ? [a.papel] : [];
+    if (!donos.includes(u.user.id) && !pp.includes("admin") && !pp.includes("apontador")) return json({ erro: "sem permissão" }, 403);
+    const c = D.conv[data] || {}, ec = c.eqCanc;
+    if (!ec || c.equipas) return json({ erro: "as equipas não estão canceladas" }, 400);
+    const gid = `g${data.replace(/-/g, "")}`, g = D.jogos[gid];
+    if (g && !g.r && !g.cancelado) await sb.from("docs").delete().eq("col", "jogos").eq("id", gid); // pré-registo com as equipas canceladas
+    const chave = `eq-canc|${data}|${ec.t}`;
+    if ((await sb.from("notif_log").insert({ chave })).error) return json({ feito: [] });
+    const P = presenca(D, data);
+    const para = Object.entries(D.acessos as Record<string, Any>).filter(([uid, x]) => uid !== u.user.id && x && x.jogador && P.go.includes(x.jogador)).map(([uid]) => uid);
+    const dia = data === lisboa(new Date()).data ? "de hoje" : `de quinta, ${fdt(data)}`;
+    const n = await enviar(sb, para, { title: `❌ Equipas do jogo ${dia} canceladas`, body: `${ec.por || "O administrador"} cancelou as equipas. Razão: ${ec.motivo || "—"}. O jogo mantém-se: as novas equipas vão ser publicadas.`, url: "/#convocatoria" });
+    await sb.from("notif_log").update({ n }).eq("chave", chave);
+    return json({ enviados: n });
   }
 
   // o tesoureiro confirmou (ou não) um "Já paguei": avisar quem pagou
@@ -546,9 +572,15 @@ if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
     const { data: dn } = await sb.from("donos").select("user_id");
     const donos = (dn || []).map((d: Any) => d.user_id);
     const papeis = (uid: string) => { const a = D.acessos[uid] || {}; const q = Array.isArray(a.papeis) ? [...a.papeis] : a.papel ? [a.papel] : []; if (donos.includes(uid)) q.push("admin"); return q; };
-    const para = [...new Set([...Object.keys(D.acessos), ...donos])].filter((uid) => uid !== u.user.id && papeis(uid).some((x: string) => x === "admin" || x === "apontador"));
+    const para = [...new Set([...Object.keys(D.acessos), ...donos])].filter((uid) => uid !== u.user.id && !(p.doc.adm && (D.acessos[uid] || {}).jogador === p.doc.nome) && papeis(uid).some((x: string) => x === "admin" || x === "apontador"));
     const P = presenca(D, p.alvo);
-    const n = await enviar(sb, para, { title: "↩️ Desistência", body: `${p.doc.nome} mudou para “Não vou” no jogo de quinta, ${fdt(p.alvo)}. Vão ${P.go.length} de ${MAXJ}.`, url: "/#convocatoria" });
+    const mot = p.doc.motivo ? ` Motivo: ${String(p.doc.motivo).slice(0, 120)}` : "";
+    let n = await enviar(sb, para, { title: "↩️ Desistência", body: p.doc.adm ? `O administrador tirou o ${p.doc.nome} da convocatória de quinta, ${fdt(p.alvo)}.${mot} Vão ${P.go.length} de ${MAXJ}.` : `${p.doc.nome} mudou para “Não vou” no jogo de quinta, ${fdt(p.alvo)}.${mot} Vão ${P.go.length} de ${MAXJ}.`, url: "/#convocatoria" });
+    // o admin tirou o jogador: o próprio jogador é avisado, com o motivo
+    if (p.doc.adm && papeis(u.user.id).includes("admin")) {
+      const dele = Object.keys(D.acessos).filter((uid) => uid !== u.user.id && (D.acessos[uid] || {}).jogador === p.doc.nome);
+      if (dele.length) n += await enviar(sb, dele, { title: "❌ Convocatória cancelada", body: `O administrador cancelou a tua convocatória para quinta, ${fdt(p.alvo)}.${mot}`, url: "/#convocatoria" });
+    }
     await sb.from("notif_log").update({ n }).eq("chave", `desist|${body.desistencia}`);
     return json({ enviados: n });
   }
