@@ -297,14 +297,55 @@ export function tempoPlano(L: Any, _D: Any, wx: Any) {
   const chuva = mm >= CHUVA_MM && prob >= CHUVA_PROB, frio = tmin != null && tmin <= FRIO_C, calor = tmax != null && tmax > CALOR_C;
   const base = { mm, prob, tmin, tmax, chuva, frio, calor };
   if (!chuva && !frio && !calor) return { ...base, enviar: false };
+  // números secos + gozo sorteado (fixo para a data: a mesma quinta dá sempre a mesma frase)
   const partes: string[] = [];
-  if (chuva) partes.push(`chuva forte (${n1(mm)} mm/h, probabilidade ${prob}%)`);
-  if (frio) partes.push(`muito frio (${n1(tmin!)} °C)`);
-  if (calor) partes.push(`calor (${n1(tmax!)} °C)`);
-  const conselho = [chuva ? "calçado para piso molhado e roupa extra" : "", frio ? "roupa quente para antes e depois do jogo" : "", calor ? "água a mais" : ""].filter(Boolean).join(", ");
-  const titulo = chuva ? "🌧️ Chuva forte prevista para o jogo" : frio ? "🥶 Muito frio previsto para o jogo" : "🥵 Calor previsto para o jogo";
-  return { ...base, enviar: true, titulo, texto: `Previsão para hoje às 21h no campo: ${partes.join(" e ")}. Leva ${conselho}.` };
+  if (chuva) partes.push(`chuva forte (${n1(mm)} mm/h, ${prob}%)`);
+  if (frio) partes.push(`${n1(tmin!)} °C`);
+  if (calor) partes.push(`${n1(tmax!)} °C`);
+  const tipo = chuva ? "chuva" : frio ? "frio" : "calor";
+  const T = TEMPO_FRASES[tipo];
+  const titulo = sorteia(T.titulos, L.data + tipo);
+  const gozo = (["chuva", "frio", "calor"] as const).filter((k) => base[k]).map((k) => sorteia(TEMPO_FRASES[k].frases, L.data + k + "f"));
+  return { ...base, enviar: true, titulo, texto: `Hoje às 21h: ${partes.join(" e ")}. ${gozo.join(" ")}` };
 }
+// sorteio estável: a mesma chave dá sempre a mesma frase (o aviso só sai uma vez por quinta)
+function sorteia(a: string[], chave: string) {
+  let h = 0;
+  for (const ch of chave) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return a[Math.abs(h) % a.length];
+}
+export const TEMPO_FRASES: Record<"chuva" | "frio" | "calor", { titulos: string[]; frases: string[] }> = {
+  chuva: {
+    titulos: ["🌧️ Hoje há polo aquático às 21h", "🌧️ Chove a potes em Palmeira", "🌧️ Quinta molhada, desculpas a secar"],
+    frases: [
+      "Ótima noite para descobrir quem tem mesmo vontade de jogar.",
+      "Já há quem esteja a escrever o «hoje não dá». Não sejas tu.",
+      "Se escorregares, diz que foi finta.",
+      "Finalmente uma desculpa decente para os passes falhados.",
+      "A relva é sintética, tu não és de açúcar.",
+    ],
+  },
+  frio: {
+    titulos: ["🥶 Hoje joga-se na Sibéria", "🥶 Frio de rachar em Palmeira", "🥶 Palmeira em modo congelador"],
+    frases: [
+      "Os calções vão ser a decisão mais corajosa da tua semana.",
+      "Se o pé não sentir a bola, ao menos o falhanço já tem desculpa.",
+      "Cada pancada nas canelas vale a dobrar. Bom jogo!",
+      "Ótimo para quem corre. Os do costume, a passo, vão congelar.",
+      "Quem ficar à baliza que se despeça dos dedos.",
+    ],
+  },
+  calor: {
+    titulos: ["🥵 Hoje joga-se na sauna", "🥵 Palmeira em modo Algarve", "🥵 Calor de agosto às 21h"],
+    frases: [
+      "Quem costuma andar a passo hoje tem desculpa oficial.",
+      "Vai haver mais suor do que golos de alguns.",
+      "Água há na torneira; pulmões, cada um traz os seus.",
+      "Ótima noite para ver quem treinou e quem só disse que treinou.",
+      "Hoje até a bola vai pedir para sair.",
+    ],
+  },
+};
 // compatível com o nome antigo
 export const chuvaPlano = tempoPlano;
 async function tratarTempo(sb: Any, D: Any, agora: Date) {
