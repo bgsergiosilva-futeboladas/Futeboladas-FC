@@ -210,7 +210,7 @@ export function planear(now: Date, D: Any) {
   }
   if (L.hora >= 18 && L.hora < 21 && L.dow === 4) {
     const e = (D.conv[L.data] || {}).equipas;
-    if (e) {
+    if (e && !jogoFechado(L.data)) { // jogo cancelado depois de publicar as equipas: não lembra
       const P = presenca(D, L.data);
       add("equipas", deJog(P.go), "Já viste a convocatória de hoje? ⚽", "Hoje há jogo às 21h no FUT7 Palmeira. Vê na app em que equipa jogas.", "/#convocatoria");
     }
@@ -468,6 +468,39 @@ if (typeof Deno !== "undefined" && Deno.serve) Deno.serve(async (req) => {
     const n = await enviar(sb, para, { title: (!forcar && ant && ant.length ? "Equipas atualizadas para o jogo " : "Equipas para o jogo ") + dia + " ⚽", body: corpo, url: "/#convocatoria" }, det);
     await sb.from("notif_log").update({ n, det }).eq("chave", chave);
     return json({ enviados: n, det });
+  }
+
+  // admin/apontador cancelou a convocatória (ou repôs o jogo): avisar todos, menos quem o fez
+  if (body.cancelado || body.reposto) {
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer /i, "");
+    const { data: u } = await sb.auth.getUser(token);
+    if (!u || !u.user) return json({ erro: "sessão inválida" }, 401);
+    const data = String(body.cancelado || body.reposto);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return json({ erro: "data inválida" }, 400);
+    const D = await carregar(sb);
+    const { data: dn } = await sb.from("donos").select("user_id");
+    const donos = (dn || []).map((d: Any) => d.user_id);
+    const a = D.acessos[u.user.id] || {}, pp = Array.isArray(a.papeis) ? a.papeis : a.papel ? [a.papel] : [];
+    if (!donos.includes(u.user.id) && !pp.includes("admin") && !pp.includes("apontador")) return json({ erro: "sem permissão" }, 403);
+    const g = D.jogos["g" + data.replace(/-/g, "")];
+    const dia = data === lisboa(new Date()).data ? "de hoje" : `de quinta, ${fdt(data)}`;
+    let chave: string, msg: Any;
+    if (body.cancelado) {
+      if (!g || !g.cancelado || g.r || !g.canc) return json({ erro: "o jogo não está cancelado" }, 400);
+      chave = `cancel|${data}|${g.canc.t}`;
+      msg = { title: `❌ Jogo ${dia} cancelado`, body: `A convocatória foi cancelada${g.motivo ? ": " + g.motivo : "."}`, url: "/#convocatoria" };
+    } else {
+      if (g && g.cancelado) return json({ erro: "o jogo continua cancelado" }, 400);
+      const { data: ant } = await sb.from("notif_log").select("chave").like("chave", `cancel|${data}|%`);
+      if (!ant || !ant.length) return json({ feito: [] });
+      chave = `repor|${data}|${Date.now()}`;
+      msg = { title: `✅ Afinal há jogo ${dia}`, body: "A convocatória voltou: confirma na app se continuas a ir.", url: "/#convocatoria" };
+    }
+    if ((await sb.from("notif_log").insert({ chave })).error) return json({ feito: [] });
+    const para = [...new Set([...Object.keys(D.acessos), ...donos])].filter((uid) => uid !== u.user.id);
+    const n = await enviar(sb, para, msg);
+    await sb.from("notif_log").update({ n }).eq("chave", chave);
+    return json({ enviados: n });
   }
 
   // o tesoureiro confirmou (ou não) um "Já paguei": avisar quem pagou
