@@ -148,7 +148,10 @@ function natRerender(){const el=document.querySelector('.sheet[data-nat]');if(!e
    e fica no Supabase Storage (bucket «filmes», <ano>/<n>.mp4; ver supabase/filmes.sql). ---------- */
 const FILME_CR={bancada:'A bola ainda não aterrou. Suspeita-se que esteja em Espanha.',mergulho:'Cai com estilo e levanta-se com a falta marcada.',mister:'Dá mais instruções do que toques na bola.',finta:'Fintou três. Perdeu a bola no quarto.',muralha:'Por ali não passava ninguém. Às vezes nem os colegas.',desculpa:'A bola, o piso, as botas, a lua. Nunca é culpa sua.',golo:'Ainda hoje se fala dele no grupo. Sobretudo quem o marcou.',fairplay:'Joga duro, mas sempre a sorrir.'};
 const filmeHash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
-const filmeQual=Y=>1+filmeHash((me.id||myPlayer()||'')+':'+Y)%5;
+/* qual dos 5 filmes: cada jogador tem um sorteado pela conta (fixo ao reentrar). Só o admin escolhe qual quer ver e partilhar
+   (fica guardado neste aparelho, filmeAdm.<ano>); não muda o dos jogadores */
+const filmeAdm=Y=>{let e=0;try{e=+localStorage.getItem('filmeAdm.'+Y)||0}catch(x){}return me.owner&&e>=1&&e<=5?e:0};
+const filmeQual=Y=>filmeAdm(Y)||1+filmeHash((me.id||myPlayer()||'')+':'+Y)%5;
 function filmeRng(seed){let s=seed>>>0||1;return()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296}
 function filmeMistura(L,r){const a=[...L];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const filmeEnche=(L,n)=>{if(!L.length)return L;const o=[];for(let i=0;o.length<n;i++)o.push(L[i%L.length]);return o};
@@ -179,7 +182,9 @@ function filmeEcra(label,botoes){const el=document.createElement('div');el.id='f
 async function filmeOpen(){const Y=natalYear();if(!Y||!natRes||!natRes.gala){note('O filme sai a 31 de dezembro, depois da Gala.');return}
   natSetSeen('f'+Y);if(document.getElementById('filme'))return;
   const el=filmeEcra('O filme da época',`<button type="button" data-f="rep">↻ Repetir</button><button type="button" class="pri" data-f="sh">📤 Partilhar vídeo</button>`);
-  const cv=el.querySelector('canvas'),au=new Audio(),v=filmeQual(Y);au.preload='auto';au.src='assets/reel/'+v+'.aac';
+  const cv=el.querySelector('canvas'),au=new Audio(),v=filmeQual(Y);
+  if(me.owner){const k=document.createElement('div');k.className='fesc';k.innerHTML=`<span>Filme</span>${[1,2,3,4,5].map(n=>`<button type="button" data-fesc="${n}" class="${n===v?'on':''}" aria-pressed="${n===v}" aria-label="Filme ${n}">${n}</button>`).join('')}`;el.appendChild(k);
+    k.onclick=e=>{const b=e.target.closest('[data-fesc]');if(!b||+b.dataset.fesc===v)return;try{localStorage.setItem('filmeAdm.'+Y,b.dataset.fesc)}catch(x){}fecha();filmeOpen()}}au.preload='auto';au.src='assets/reel/'+v+'.aac';
   au.play().then(()=>{au.pause();au.currentTime=0}).catch(()=>{}); /* desbloqueia o som no iPhone enquanto ainda há toque */
   let film,stop=null,t0=0,fechado=false,mp4=null,erro=false,espera=false;
   /* o MP4 descarrega já em fundo: a partilha tem de abrir logo no toque, senão o iPhone recusa */
