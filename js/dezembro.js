@@ -204,7 +204,14 @@ function filmeAdts(buf){const u=new Uint8Array(buf),fr=[];let i=0;
   while(i+7<=u.length&&u[i]===0xFF&&(u[i+1]&0xF0)===0xF0){const hl=(u[i+1]&1)?7:9,len=((u[i+3]&3)<<11)|(u[i+4]<<3)|(u[i+5]>>5);if(len<hl)break;fr.push(u.slice(i+hl,i+len));i+=len}
   const prof=(u[2]>>6)+1,sfi=(u[2]>>2)&15,ch=((u[2]&1)<<2)|(u[3]>>6);
   return {fr,sr:[96000,88200,64000,48000,44100,32000,24000,22050,16000,12000,11025,8000][sfi],ch,asc:new Uint8Array([(prof<<3)|(sfi>>1),((sfi&1)<<7)|(ch<<3)])}}
-async function filmeCodec(){if(!window.VideoEncoder||!window.VideoFrame)return null;for(const c of ['avc1.640028','avc1.4d0028','avc1.42002a'])try{if((await VideoEncoder.isConfigSupported({codec:c,width:1080,height:1920,bitrate:4e6,framerate:30})).supported)return c}catch(x){}return null}
+/* codec H.264 que este browser consegue gravar num MP4. Não basta dizer que suporta: grava 1 imagem de teste e confirma que
+   o codificador entrega a configuração (decoderConfig com description), que o mp4-muxer precisa. O Firefox não a entrega. */
+async function filmeCodecOk(codec){try{let cfg=null,err=null;const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;cv.getContext('2d').fillRect(0,0,8,8);
+  const enc=new VideoEncoder({output:(c,m)=>{if(m&&m.decoderConfig)cfg=m.decoderConfig},error:e=>err=e});
+  enc.configure({codec,width:1080,height:1920,bitrate:4e6,framerate:30,avc:{format:'avc'}});
+  const f=new VideoFrame(cv,{timestamp:0,duration:33333});enc.encode(f,{keyFrame:true});f.close();await enc.flush();enc.close();
+  return !err&&!!cfg&&!!cfg.description}catch(x){return false}}
+async function filmeCodec(){if(!window.VideoEncoder||!window.VideoFrame)return null;for(const c of ['avc1.640028','avc1.4d0028','avc1.42002a'])try{if((await VideoEncoder.isConfigSupported({codec:c,width:1080,height:1920,bitrate:4e6,framerate:30})).supported&&await filmeCodecOk(c))return c}catch(x){}return null}
 async function filmeGerar(){const Y=natalYear();if(!Y||!me.owner||!natRes||!natRes.gala)return;if(document.getElementById('filme'))return;
   const codec=await filmeCodec();if(!codec){note('Este browser não consegue gerar os vídeos. Usa o Chrome ou o Edge num computador.');return}
   const el=filmeEcra('Gerar vídeos',`<button type="button" class="pri" disabled data-f="st">A preparar…</button>`),cv=el.querySelector('canvas'),x=cv.getContext('2d'),st=el.querySelector('[data-f=st]');
