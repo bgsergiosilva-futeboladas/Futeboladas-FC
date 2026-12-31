@@ -350,6 +350,10 @@ button.qz-op{cursor:pointer}.qz-op.sel{border-color:var(--red);background:light-
 #filme .fx{position:absolute;top:max(48px,calc(env(safe-area-inset-top) + 34px));right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:20px}
 #filme .fb{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;padding:0 16px}
 #filme .fb button{border:0;border-radius:999px;padding:12px 18px;font:700 15px/1 Inter,system-ui,sans-serif;background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#filme .fesc{position:absolute;top:max(48px,calc(env(safe-area-inset-top) + 34px));left:12px;right:64px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#filme .fesc span{font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#f3d9a4;margin-right:2px}
+#filme .fesc button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font:700 15px/1 Inter,system-ui,sans-serif}
+#filme .fesc button.on{background:var(--gold);color:#1d1214}
 #filme .fb button.pri{background:var(--gold);color:#1d1214}
 #filme .fb button:disabled{opacity:.5}
 #filme .fmsg{position:absolute;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);margin:0 auto;max-width:420px;background:rgba(246,239,226,.96);color:#1d1214;font:600 14px/1.35 Inter,system-ui,sans-serif;padding:10px 14px;border-radius:14px;text-align:center}
