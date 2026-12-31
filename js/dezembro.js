@@ -209,7 +209,7 @@ async function filmeGerar(){const Y=natalYear();if(!Y||!me.owner||!natRes||!natR
   const codec=await filmeCodec();if(!codec){note('Este browser não consegue gerar os vídeos. Usa o Chrome ou o Edge num computador.');return}
   const el=filmeEcra('Gerar vídeos',`<button type="button" class="pri" disabled data-f="st">A preparar…</button>`),cv=el.querySelector('canvas'),x=cv.getContext('2d'),st=el.querySelector('[data-f=st]');
   let fechado=false;el.querySelector('.fx').onclick=()=>{fechado=true;el.remove();document.body.style.overflow='';renderWrap()};
-  try{await filmeLoad();const {Muxer,ArrayBufferTarget}=await import('./assets/vendor/mp4-muxer.mjs');const D=await filmeDados(Y,true),FPS=30;
+  try{await filmeLoad();const {Muxer,ArrayBufferTarget}=await import(new URL('assets/vendor/mp4-muxer.mjs',document.baseURI).href);const D=await filmeDados(Y,true),FPS=30;
     for(let v=1;v<=5&&!fechado;v++){const film=await Reel.build(v,D),N=Math.round(film.T*FPS);
       const A=filmeAdts(await (await fetch('assets/reel/'+v+'.aac')).arrayBuffer());
       const target=new ArrayBufferTarget(),mux=new Muxer({target,video:{codec:'avc',width:1080,height:1920,frameRate:FPS},audio:{codec:'aac',numberOfChannels:A.ch,sampleRate:A.sr},fastStart:'in-memory'});
