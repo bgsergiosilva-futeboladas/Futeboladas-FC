@@ -95,16 +95,14 @@ document.addEventListener('click',e=>{const img=e.target.closest('.brand img');i
   if(egg.n>=3){egg={n:0,t:0};img.classList.remove('shake');void img.offsetWidth;img.classList.add('shake');roast()}});
 /* ---------- novidades da versão: aparece uma vez por versão, ao entrar ---------- */
 const NOVIDADES={'1.5':{
-  todos:[['🎬','<b>Filme da época</b>: a 31 dez, depois da Gala, cada um recebe o seu filme com as Prendas e a Gala, pronto a partilhar em vídeo. Pipocas por tua conta 🍿'],
-    ['🔁','<b>Desistiu depois das equipas feitas?</b> Entra logo quem está em lista de espera (ou um substituto) para o lugar dele. Ninguém fica a jogar 6 contra 7.'],
+  todos:[['🔁','<b>Desistiu depois das equipas feitas?</b> Entra logo quem está em lista de espera (ou um substituto) para o lugar dele. Ninguém fica a jogar 6 contra 7.'],
     ['🤡','A <b>crónica goza com quem desiste</b> da convocatória. E o texto já não muda quando sai o MVP, por isso o que lá está fica para a história.'],
     ['🧠','<b>As equipas aprendem</b> com os resultados e com as trocas feitas depois de publicadas. Cada jogo afina um bocadinho o equilíbrio.'],
     ['❓','<b>Quiz da semana</b> a partir de <b>11 jan</b>: uma pergunta sobre o grupo, quatro opções, 2 minutos e ranking da época. Quem falhar aparece na crónica 😅'],
     ['💪','Nas <b>semanas sem jogo</b>, a Convocatória deixa-te uma frase motivacional com o teu nome. Descansa, mas não muito.'],
     ['📊','<b>Média de substitutos</b> por jogo corrigida: agora só conta quem entrou mesmo como Substituto.']],
   gestao:[]},'1.4':{
-  todos:[['🎄','<b>Natal nas Futeboladas</b>: <b>Amigo secreto</b> (prendas abertas a <b>24 dez, 21h</b>) e <b>Gala</b> de prémios a brincar (<b>31 dez, 21h</b>). Está no Início. Tudo em segredo, por isso nada de bufar no grupo.'],
-    ['📅','<b>Dias sem jogo</b>: aviso na segunda, com o motivo e a data do próximo jogo. Acabaram as viagens à Palmeira para dar com o campo vazio.'],
+  todos:[['📅','<b>Dias sem jogo</b>: aviso na segunda, com o motivo e a data do próximo jogo. Acabaram as viagens à Palmeira para dar com o campo vazio.'],
     ['👕','Jogos antigos sem coletes: agora é a <b>Equipa do &lt;capitão&gt;</b>. Adeus «Equipa 1» e «Equipa 2».'],
     ['🗂️','O Início está em separadores: <b>Início</b>, <b>Último jogo</b>, <b>Tabela</b> e <b>Prémios</b>. Mudas de separador a <b>arrastar para o lado</b>.'],
     ['🎯','<b>Missões do mês</b> no Início (e as da época no teu cartão). Cumpre-as e ganha selos.'],
@@ -123,8 +121,7 @@ const NOVIDADES={'1.5':{
     ['✈️','<b>Vou estar fora</b>: na Convocatória marcas as datas de férias ou lesão e ficas como “Não vou” nesses jogos, sem lembretes.'],
     ['📰','<b>Crónica da jornada</b>: depois do resultado, as manchetes do jogo aparecem em Jogos.'],
     ['📤','<b>Partilhar como imagem</b> no WhatsApp: equipas, resultado e tabela.'],
-    ['🌦️','No dia do jogo recebes um aviso se a previsão para as 21h for de <b>chuva forte</b>, <b>muito frio</b> (4 °C ou menos) ou <b>calor</b> (mais de 25 °C).'],
-    ['🎁','Em dezembro chega <b>o teu ano nas Futeboladas</b>, pronto para partilhar no Instagram.']],
+    ['🌦️','No dia do jogo recebes um aviso se a previsão para as 21h for de <b>chuva forte</b>, <b>muito frio</b> (4 °C ou menos) ou <b>calor</b> (mais de 25 °C).']],
   gestao:[]},'1.2':{
   todos:[['📋','Convocatória arrumada em separadores: <b>Jogo</b> (a tua resposta e as equipas) e <b>Lista</b> (quem vai, quem não vai e quem falta responder).'],
     ['🏆','No fim do jogo o campo mostra a <b>equipa vencedora</b> em destaque.'],

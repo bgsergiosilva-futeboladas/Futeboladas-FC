@@ -27,7 +27,6 @@ let mvpPub={},mvpAbertos={},privT=0,privBusy=false,pagsSnap={},caixaSnap={};
 async function syncPrivados(force){if(!window.SB||privBusy||(!force&&Date.now()-privT<60e3))return;privBusy=true;privT=Date.now();
   try{const [mv,mq]=await Promise.all([window.SB.rpc('mvp_votos'),isTes()?Promise.resolve(null):window.SB.rpc('minhas_quotas')]);
     if(mv&&!mv.error){const pub={},ab={};(mv.data||[]).forEach((r,i)=>{if(r.nome){pub['r'+i]={ok:r.ok,jogador:r.jogador,v:{[r.g]:{nome:r.nome,t:r.t}}}}else ab[r.g]=(ab[r.g]||0)+1});mvpPub=pub;mvpAbertos=ab}
-    const NY=natalYear();if(NY&&me.id){const nr=await window.SB.rpc('natal_resultados',{ano:NY});if(nr&&!nr.error&&nr.data){const nv=NY+JSON.stringify(nr.data);if(nv!==natResS){natResS=nv;natRes={...nr.data,y:NY};natRerender()}}}
     if(isTes()){pags=pagsSnap;caixa=caixaSnap}else if(mq&&!mq.error&&mq.data){pags=mq.data.pags||{};caixa=mq.data.caixa||{}}
   }catch(x){}privBusy=false;refresh()}
 /* equipas já publicadas e alguém saiu (desistiu, ficou fora, o admin tirou-o) ou um substituto foi retirado:
@@ -57,7 +56,7 @@ function refresh(){
   ajustaPublicadas();
   MVP=mvpResults(games,roster,mvpPub,Date.now(),g=>presence(g.data).go);
   for(const [g,n] of Object.entries(mvpAbertos))if(MVP.by[g]&&MVP.by[g].open)MVP.by[g].total=n;
-  renderAsk();renderMyCard();renderMVP();renderWrap();renderQuiz();renderTable();renderHof();renderHome();renderMissoes();renderGames();renderPending();renderConv();renderPay();renderRoster();refreshSelects();if(cancOk)alertaCancel();
+  renderAsk();renderMyCard();renderMVP();renderQuiz();renderTable();renderHof();renderHome();renderMissoes();renderGames();renderPending();renderConv();renderPay();renderRoster();refreshSelects();if(cancOk)alertaCancel();
 }
 (async()=>{
   buildNav();
