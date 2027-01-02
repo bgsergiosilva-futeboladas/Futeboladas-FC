@@ -94,11 +94,20 @@ document.addEventListener('click',e=>{const img=e.target.closest('.brand img');i
   egg=now-egg.t<700?{n:egg.n+1,t:now}:{n:1,t:now};
   if(egg.n>=3){egg={n:0,t:0};img.classList.remove('shake');void img.offsetWidth;img.classList.add('shake');roast()}});
 /* ---------- novidades da versão: aparece uma vez por versão, ao entrar ---------- */
-const NOVIDADES={'1.5':{
+const NOVIDADES={'1.6':{
+  todos:[['❓','<b>Quiz da semana</b> a partir de <b>segunda, 4 jan</b>: uma pergunta sobre o grupo, quatro opções e 2 minutos. Está no Início, ao lado das Missões, com ranking da época. Quem falhar aparece na crónica 😅'],
+    ['📸','No fim do jogo há um <b>botão do Instagram</b> no campo da Convocatória: a imagem com as equipas e os vencedores em destaque.'],
+    ['✍️','Quem <b>desiste</b> da convocatória tem de dizer <b>porquê</b>. A crónica cita o motivo, por isso escolhe bem a desculpa.'],
+    ['🤐','Quem <b>não responde</b> à convocatória até quarta às 23:59 não perde pontos, mas leva com uma frase na crónica.'],
+    ['🌧️','O <b>aviso do tempo</b> de quinta ao meio-dia ganhou ironia. A chuva continua a molhar na mesma.'],
+    ['🙋','<b>Substitutos com nome</b>: a app lembra-se de quem já veio e do nível de cada um, para as equipas saírem mais certas.'],
+    ['🎯','Missões: <b>«Ver quais»</b> mostra o que falta, as impossíveis aparecem como falhadas e no teu cartão vês o histórico mês a mês.'],
+    ['❌','Se as <b>equipas forem canceladas</b>, vês o aviso com a razão. O jogo mantém-se e as equipas são refeitas.']],
+  gestao:[]},'1.5':{
   todos:[['🔁','<b>Desistiu depois das equipas feitas?</b> Entra logo quem está em lista de espera (ou um substituto) para o lugar dele. Ninguém fica a jogar 6 contra 7.'],
     ['🤡','A <b>crónica goza com quem desiste</b> da convocatória. E o texto já não muda quando sai o MVP, por isso o que lá está fica para a história.'],
     ['🧠','<b>As equipas aprendem</b> com os resultados e com as trocas feitas depois de publicadas. Cada jogo afina um bocadinho o equilíbrio.'],
-    ['❓','<b>Quiz da semana</b> a partir de <b>11 jan</b>: uma pergunta sobre o grupo, quatro opções, 2 minutos e ranking da época. Quem falhar aparece na crónica 😅'],
+    ['❓','<b>Quiz da semana</b> a partir de <b>4 jan</b>: uma pergunta sobre o grupo, quatro opções, 2 minutos e ranking da época. Quem falhar aparece na crónica 😅'],
     ['💪','Nas <b>semanas sem jogo</b>, a Convocatória deixa-te uma frase motivacional com o teu nome. Descansa, mas não muito.'],
     ['📊','<b>Média de substitutos</b> por jogo corrigida: agora só conta quem entrou mesmo como Substituto.']],
   gestao:[]},'1.4':{
@@ -137,8 +146,13 @@ const NOVIDADES={'1.5':{
     ['🔁','Sorteio de capitães com rotação: saem os que foram capitães menos vezes.','apo'],
     ['🔑','Repor a password de um jogador e ver quem recebeu os avisos das equipas.','adm']]}};
 /* NOVID muda sempre que há novidades novas, mesmo sem mudar a versão: quem já viu volta a ver o quadro */
-const NOVID='1.5';
-function mostraNovidades(){const N=NOVIDADES[APPVER];if(!N||!me.id||!roles.length)return;let visto='';try{visto=localStorage.getItem('novVista')||''}catch(x){}if(visto===NOVID)return;
+const NOVID='1.6';
+/* quadros já vistos: lista novVistas, que as versões antigas da app não apagam (uma cópia antiga em cache escrevia novVista com o
+   número dela e o quadro novo voltava a aparecer). Antes de mostrar confirma no servidor que esta é a versão atual. */
+const novVistos=()=>{let l=[];try{l=JSON.parse(localStorage.getItem('novVistas')||'[]');const u=localStorage.getItem('novVista');if(Array.isArray(l)&&u&&!l.includes(u))l.push(u)}catch(x){}return Array.isArray(l)?l:[]};
+async function mostraNovidades(){const N=NOVIDADES[APPVER];if(!N||!me.id||!roles.length)return;if(novVistos().includes(NOVID))return;
+  if(BUILD!=='dev'){try{const r=await fetch('/version.json?'+Date.now(),{cache:'no-store'});const v=r.ok?await r.json():null;if(v&&v.b&&v.b!==BUILD){let t=0;try{t=+sessionStorage.getItem('novRel')||0;sessionStorage.setItem('novRel',Date.now())}catch(x){}if(Date.now()-t>60e3)location.reload();return}}catch(x){}}
+  if(document.getElementById('novid'))return;
   const ok=r=>r==='adm'?isAdm():r==='tes'?isTes():r==='apo'?isApo():true;
   const g=N.gestao.filter(x=>ok(x[2])),li=([i,t])=>`<li style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)"><span style="flex:none;font-size:20px;line-height:1.3">${i}</span><span style="font-size:15px;line-height:1.4">${t}</span></li>`;
   const el=document.createElement('div');el.className='sheet';el.id='novid';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Novidades da versão '+APPVER);
@@ -148,7 +162,7 @@ function mostraNovidades(){const N=NOVIDADES[APPVER];if(!N||!me.id||!roles.lengt
     ${g.length?`<h3 style="margin:16px 0 0;font-size:15px;color:var(--mute)">Para ti, na gestão</h3><ul style="list-style:none;margin:0;padding:0">${g.map(li).join('')}</ul>`:''}
     <button class="btn pri" type="button" data-novx style="width:100%;margin-top:16px">Fechar</button></div>`;
   document.body.appendChild(el);
-  const fecha=()=>{try{localStorage.setItem('novVista',NOVID)}catch(x){}el.remove()};
+  const fecha=()=>{try{const l=novVistos();if(!l.includes(NOVID))l.push(NOVID);localStorage.setItem('novVistas',JSON.stringify(l.slice(-20)));localStorage.setItem('novVista',NOVID)}catch(x){}el.remove()};
   el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-novx]'))fecha()});
   document.addEventListener('keydown',function k(e){if(e.key==='Escape'){fecha();document.removeEventListener('keydown',k)}})}
 const roleLabel=()=>roles.length?roles.map(r=>PAPEL[r]).join(' + '):'Sem acesso aprovado';
@@ -190,8 +204,8 @@ function trocasJogo(g){const t=(conv[g.data]||{}).equipas;if(!t||t.modo!=='auto'
   const sw=!!(t.coletes&&g.coletes&&t.coletes!==g.coletes),A=sw?t.bn:t.an,B=sw?t.an:t.bn;/* A/B publicados alinhados com g.a/g.b */
   const ab=A.filter(n=>n!==SUB&&g.b.includes(n)),ba=B.filter(n=>n!==SUB&&g.a.includes(n));
   if(!ab.length&&!ba.length)return null;const AL=sw?t.b:t.a,BL=sw?t.a:t.b;return{A,B,ab,ba,AL:Array.isArray(AL)?AL:A,BL:Array.isArray(BL)?BL:B}}
-function aprendido(){const aj={},info={},trocas=[],can={};
-  const G=games.filter(g=>played(g)&&g.modo==='auto'&&Array.isArray(g.a)).sort((a,b)=>a.data<b.data?-1:1);
+function aprendido(ate){const aj={},info={},trocas=[],can={};
+  const G=games.filter(g=>played(g)&&g.modo==='auto'&&Array.isArray(g.a)&&(!ate||g.data<ate)).sort((a,b)=>a.data<b.data?-1:1);
   /* substitutos com nome: a mesma pessoa em jogos diferentes junta-se numa só chave «Substituto · Nome» (grafia da 1.ª vez) */
   const key=n=>{n=String(n);if(!n.startsWith(SUBP))return n;const k=nk(n);return can[k]||(can[k]=n)};
   const add=(n,v,k)=>{if(!n||n===SUB)return;n=key(n);aj[n]=(aj[n]||0)+v;const x=info[n]||(info[n]={t:0,j:0});x[k]++};
