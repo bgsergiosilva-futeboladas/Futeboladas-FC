@@ -6,7 +6,6 @@ async function cvStart(W,H){try{await document.fonts.ready;await document.fonts.
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.textBaseline='alphabetic';return [c,x]}
 function cvLogo(){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=document.querySelector('.brand img').src})}
 function cvFit(x,t,max,size,font,weight=''){let s=size;do{x.font=`${weight} ${s}px ${font}`;s-=2}while(x.measureText(t).width>max&&s>10);return t}
-function cvWrap(x,t,X,Y,max,lh){const w=t.split(' ');let l='',y=Y;for(const p of w){const tt=l?l+' '+p:p;if(x.measureText(tt).width>max&&l){x.fillText(l,X,y);l=p;y+=lh}else l=tt}if(l)x.fillText(l,X,y);return y+lh}
 function cvRound(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
 async function cvHeader(x,W,sub,h=230){const g=x.createLinearGradient(0,0,W,h);g.addColorStop(0,CV.red);g.addColorStop(1,CV.red2);x.fillStyle=g;x.fillRect(0,0,W,h);
   x.fillStyle=CV.gold;x.fillRect(0,h-8,W,8);const lg=await cvLogo();if(lg)x.drawImage(lg,50,(h-140)/2-4,140,140);

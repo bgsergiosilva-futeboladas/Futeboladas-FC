@@ -1,4 +1,12 @@
 /* Futeboladas FC — gestos (arrastar entre separadores) e recortar a foto */
+/* separador aberto no cartão do jogador */
+var pctab='epoca';
+document.addEventListener('change',e=>{if(e.target.name!=='pctab')return;pctab=e.target.value;for(const d of document.querySelectorAll('#pcbody [data-pt]'))d.classList.toggle('hide',d.dataset.pt!==pctab)});
+/* folha (janela por cima da página) com ✕; usada pelo quiz */
+function folha(html,label){const el=document.createElement('div');el.className='sheet';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',label);
+  el.innerHTML=`<div class="pcard folha"><button class="pc-x" type="button" data-wx aria-label="Fechar">✕</button><div class="folha-c">${html}</div></div>`;
+  document.body.appendChild(el);document.body.style.overflow='hidden';
+  el.addEventListener('click',ev=>{if(ev.target===el||ev.target.closest('[data-wx]')){el.remove();document.body.style.overflow=''}});return el}
 /* ---------- arrastar para o lado muda de separador (Início, Convocatória, Quotas, Jogadores, Jogos e o cartão do jogador) ---------- */
 (()=>{let x0=null,y0=0,t0=0,alvo=null;
   const vis=el=>el&&!el.classList.contains('hide')&&el.offsetParent!==null;

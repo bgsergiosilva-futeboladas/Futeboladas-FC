@@ -45,7 +45,7 @@ const QUIZ_T=[
     const ok=c>s?'Coletes':s>c?'S/ Coletes':'Empatados';return {ok,ops:['Coletes','S/ Coletes','Empatados'],val:[c,s,e],txt:'Esta época, quem ganhou mais jogos: os Coletes ou os S/ Coletes?'}},x=>`Coletes ${x.val[0]}, S/ Coletes ${x.val[1]}${x.val[2]?', '+x.val[2]+' empate'+(x.val[2]>1?'s':''):''}.`]
 ];
 /* ordem fixa e baralhada dos tipos; cada semana avança um, e cada troca do admin avança mais um */
-/* o quiz arranca depois de saírem as brincadeiras de dezembro (Prendas e Gala até 6 jan) */
+/* primeira segunda-feira com quiz */
 const QUIZ_INI='2027-01-11';
 const QUIZ_ORD=qShuffle(QUIZ_T.map((_,i)=>i),seeded('futeboladas-quiz'));
 function quizQ(wk,n){n=n==null?quizTroca(wk):n;if(!quizHistOk)return null;const ck=wk+'|'+n+'|'+games.length+'|'+Object.keys(hist).length+'|'+roster.length+'|'+Object.keys(MVP.win).length;if(quizCache[ck]!==undefined)return quizCache[ck];
@@ -113,10 +113,10 @@ function quizHTML(){const wk=quizWk(),a=quizMine(wk),q=a?quizQ(wk,a.n||0):quizOf
   <div class="qz-stat"><div><b>${resp.length}</b><small>${resp.length===1?'resposta':'respostas'}</small></div><div><b>${resp.length?Math.round(cert/resp.length*100):0}%</b><small>acertaram</small></div></div>`+quizRankHTML()+quizAdmHTML(wk)}
 function quizAdmHTML(wk){if(!isAdm())return'';const n=quizRespostas(wk).length+Object.values(votos).filter(v=>v&&v.quiz&&v.quiz[wk]&&!quizFeito(v.quiz[wk])).length;
   return `<div class="qz-adm"><b>⚙️ Administrador</b><p>Se a pergunta não presta, troca-a. ${n?`<b>${n} já começaram</b> e ficam com a que lhes saiu.`:'Ainda ninguém começou.'}</p><div class="row" style="gap:8px"><button class="btn" type="button" data-qadm="troca">🔀 Trocar pergunta</button><button class="btn" type="button" data-qadm="off">${quizOff(wk)?'Repor':'🚫 Sem pergunta'}</button></div></div>`}
-function quizRerender(){const el=document.querySelector('.sheet[data-quiz]');if(!el)return;const b=el.querySelector('.natbody'),st=el.querySelector('.pcard').scrollTop;b.innerHTML=quizHTML();
+function quizRerender(){const el=document.querySelector('.sheet[data-quiz]');if(!el)return;const b=el.querySelector('.folha-c'),st=el.querySelector('.pcard').scrollTop;b.innerHTML=quizHTML();
   const x=el.querySelector('[data-wx]');if(x)x.classList.toggle('hide',quizPreso());quizRelogio();el.querySelector('.pcard').scrollTop=st}
-function quizAbrir(){quizSel=null;const el=natSheet(quizHTML(),'Quiz semanal');el.dataset.quiz='1';el.classList.add('qz-sheet');el.querySelector('.pcard').classList.add('qzp');
-  /* enquanto estiver preso, nem o ✕ nem tocar fora fecham (o natSheet fecha no clique; aqui interceptamos antes) */
+function quizAbrir(){quizSel=null;const el=folha(quizHTML(),'Quiz semanal');el.dataset.quiz='1';el.classList.add('qz-sheet');el.querySelector('.pcard').classList.add('qzp');
+  /* enquanto estiver preso, nem o ✕ nem tocar fora fecham (a folha fecha no clique; aqui interceptamos antes) */
   el.addEventListener('click',ev=>{if(quizPreso()&&(ev.target===el||ev.target.closest('[data-wx]'))){ev.stopImmediatePropagation();note('Responde primeiro à pergunta.')}},true);
   el.addEventListener('click',ev=>{if(ev.target===el||ev.target.closest('[data-wx]'))renderQuiz()});quizRerender()}
 /* contagem decrescente: atualiza o relógio a cada segundo; ao chegar a 0 mostra «acabou o tempo» e solta a app */
