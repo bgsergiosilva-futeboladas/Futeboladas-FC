@@ -46,7 +46,7 @@ const QUIZ_T=[
 ];
 /* ordem fixa e baralhada dos tipos; cada semana avança um, e cada troca do admin avança mais um */
 /* primeira segunda-feira com quiz */
-const QUIZ_INI='2027-01-11';
+const QUIZ_INI='2027-01-04';
 const QUIZ_ORD=qShuffle(QUIZ_T.map((_,i)=>i),seeded('futeboladas-quiz'));
 function quizQ(wk,n){n=n==null?quizTroca(wk):n;if(!quizHistOk)return null;const ck=wk+'|'+n+'|'+games.length+'|'+Object.keys(hist).length+'|'+roster.length+'|'+Object.keys(MVP.win).length;if(quizCache[ck]!==undefined)return quizCache[ck];
   const G=careerGames().filter(g=>g.data<wk).map(g=>{const j=games.find(x=>x.id&&x.id===g.id);return j&&j.coletes?{...g,coletes:j.coletes}:g}),Gep=G.filter(g=>g.ep===EPOCA);
